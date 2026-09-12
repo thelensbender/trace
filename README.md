@@ -22,7 +22,9 @@ Next.js handles request/response — a page loads, runs code, sends a response, 
 The bus simulation needs to run 24/7, ticking forward bus positions every few seconds, independent of whether anyone's looking. That needs a long-running process — which is what the Node.js + Socket.io backend is for.
 
 So:
+
 - `backend/` — runs continuously, simulates bus movement, broadcasts positions over WebSockets
+
 - `frontend/` — Next.js app, renders the Leaflet map, listens for live updates
 
 ## Project Structure
