@@ -47,7 +47,7 @@ function tick(trip, secondsSinceLastTick) {
 
     if (pointDistance > distanceBeforeTick && pointDistance <= newDistance && route[i + 1].isStop) {
       trip.distanceTraveled = pointDistance; // snap exactly to the stop
-      trip.currentPosition = { lat: route[i + 1].lat, lng: route[i + 1].lng };
+      trip.currentPosition = { lat: route[i + 1].lat, lng: route[i + 1].lng, stopName: route[i + 1]?.stopName };
       trip.status = "stopped";
       trip.stopUntil = Date.now() + (20 + Math.random() * 40) * 1000;
       return trip.currentPosition;
@@ -66,7 +66,7 @@ function tick(trip, secondsSinceLastTick) {
     if (accumulated + segLength >= trip.distanceTraveled) {
       const distanceIntoSegment = trip.distanceTraveled - accumulated;
       const fraction = segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
-      trip.currentPosition = lerp(route[i], route[i + 1], fraction);
+      trip.currentPosition = { ...lerp(route[i], route[i + 1], fraction), stopName: null };
       return trip.currentPosition;
     }
 
