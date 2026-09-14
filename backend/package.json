@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "express": "^5.2.1",
+    "geolib": "^3.3.14",
     "socket.io": "^4.8.3"
   }
 }

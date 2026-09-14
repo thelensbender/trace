@@ -10,7 +10,7 @@ const gateToSUB = [
   {lat: 7.497424271407656, lng: 4.522573503122784, isStop:false}, // Campus gate bus stop entrance
   {lat: 7.499357750681761, lng: 4.523423939474408, isStop:false},
   {lat: 7.5084303380949, lng: 4.525782028808737, isStop:true, stopName:"National Centre for Technology Management"}, // National center for technology management bus stop opposite
-  {lat: 7.511053142522024, lng: 4.524145478591336, isStoptrue, stopName:"CTLW"}, // CTLW entrance
+  {lat: 7.511053142522024, lng: 4.524145478591336, isStop:true, stopName:"CTLW"}, // CTLW entrance
   {lat: 7.512775650440465, lng: 4.523020188662745, isStop:true, stopName:"Religious ground"}, // Religious ground bus stop opposite
   {lat: 7.513933354290315, lng: 4.522487703566677, isStop:true, stopName:"Banking Area"}, // Banking Area Bus stop
   {lat: 7.517186768435721, lng: 4.523100951873697, isStop:true, stopName:"SUB 1"}, // SUB Bus stop 1
