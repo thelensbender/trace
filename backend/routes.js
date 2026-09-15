@@ -31,14 +31,19 @@ const subToHall = [
   {lat: 7.521191522618776, lng: 4.5163333926780105, isStop:true, stopName:"Awo Hall"}, // Awo  Hall Bus stop
   {lat: 7.521345087501109, lng: 4.516220069347, isStop:false}, // Awo  Hall to PG  Hall turn
   {lat: 7.521696092751785, lng: 4.516212693272413, isStop:true, stopName:"PG Hall"}, // PG Hall stop
-  {lat: 7.522128741484209, lng: 4.514049579274785, isStop:true, stopName:"Moxambique Hall"}, // Moxambique Hall stop
+  {lat: 7.522128741484209, lng: 4.514049579274785, isStop:true, stopName:"Mozambique Hall"}, // Mozambique Hall stop
   {lat: 7.5222503965230025, lng: 4.513240222703963, isStop:true, stopName:"Angola Hall"} // Angola Hall stop
 ]
+
+const subToGate = [...gateToSUB].reverse();
+const hallToSub = [...subToHall].reverse();
 
 // Registry of all known segments, keyed by name.
 const segments = {
   gateToSUB,
   subToHall,
+  subToGate,
+  hallToSub
 };
 
 // Builds a full trip route by chaining segment names together.

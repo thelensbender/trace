@@ -23,6 +23,7 @@ type BusPosition = {
   lng: number;
   stopName: string | null;
   status: string
+  finished: boolean
 };
 
 type routePoint = {
@@ -45,7 +46,7 @@ export default function BusMap() {
 
     // Updates the current position of the bus
     socket.on("busUpdate", (data) => {
-      setCurrentPosition({...data.pos, status: data.status}); // matches the { pos, status, distance } shape the server emits
+      setCurrentPosition({...data.pos, status: data.status, finished: data.finished}); // matches the { pos, status, distance } shape the server emits
     });
 
     // Updates the route of the bus
@@ -74,6 +75,10 @@ export default function BusMap() {
         {currentPosition.status === "stopped" &&
         <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
           {`Stopped at ${currentPosition.stopName}`}
+        </Tooltip>}
+        {currentPosition.finished &&
+        <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+          Trip Finished
         </Tooltip>}
       </Marker>
       <Polyline positions={route}/>

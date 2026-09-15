@@ -26,6 +26,29 @@ function createTrip(route, speed = 8) {
   };
 }
 
+function getRouteProgress(route, distanceTraveled) {
+  let  accumulated = 0;
+  for (let i = 0; i < route.length - 1; i++) {
+    const segLength = segmentDistance(route[i], route[i + 1])
+    accumulated += segLength;
+    const distanceIntoSegment = segLength - (accumulated - distanceTraveled);
+    const fraction = segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
+    if(distanceTraveled >= accumulated) {
+      return {
+        traveled: route,
+        remaining:[]
+      }
+    }
+
+    if(accumulated > distanceTraveled) {
+      return {
+        traveled: [...route.slice(0, i + 1), lerp(route[i], route[i + 1], fraction)],
+        remaining:[lerp(route[i], route[i + 1], fraction), ...route.slice(i + 1, route.length)]
+      }
+    }
+  }
+}
+
 function tick(trip, secondsSinceLastTick) {
   if (trip.finished) return trip.currentPosition;
 

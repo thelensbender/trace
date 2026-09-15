@@ -12,17 +12,33 @@ const { buildRoute } = require("./routes.js");
 const { createTrip, tick } = require("./simulation.js");
 
 let i = 0
-const route = buildRoute(["gateToSUB", "subToHall"]);
-const trip = createTrip(route, 8); // 8 m/s
+let route = buildRoute(["gateToSUB", "subToHall"]);
+let direction = "to";
+let trip = createTrip(route, 8);
 
 const emitTick = () => {
+
+  if(trip.finished) {
+    if(direction === "to") {
+      route = buildRoute(["hallToSub", "subToGate"]);
+      direction = "fro";
+    } else if(direction === "fro") {
+      route = buildRoute(["gateToSUB", "subToHall"]);
+      direction = "to";
+    }
+    io.emit("busRoute", route);
+    trip = createTrip(route, 8)
+  }
+
   const pos = tick(trip, 5); // simulate a 5-second tick
   i++;
+
   return {
-    tick: `Tick ${i + 1}:`,
+    tick: `Tick ${i}:`,
     pos: pos,
     status: trip.status,
-    distance: trip.distanceTraveled.toFixed(1)
+    distance: trip.distanceTraveled.toFixed(1),
+    finished: trip.finished
   };
 }
 
