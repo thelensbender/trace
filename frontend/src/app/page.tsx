@@ -1,7 +1,9 @@
-
+import DynamicBusMap from "@/components/dynamicMap";
 
 export default function Home() {
   return (
-    <div></div>
+    <div>
+      <DynamicBusMap/>
+    </div>
   );
 }

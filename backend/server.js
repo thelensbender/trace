@@ -5,7 +5,7 @@ const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app); // wrap Express in a raw HTTP server
 const io = new Server(server, {
-  cors: { origin: "*" }, // allows your Next.js frontend (different port) to connect
+  cors: { origin: "*" }, // allows the Next.js frontend (different port) to connect
 });
 
 const { buildRoute } = require("./routes.js");
@@ -26,18 +26,17 @@ const emitTick = () => {
   };
 }
 
-// This fires once per client that connects
+// This fires once per client that connects.
 io.on("connection", (socket) => {
+  socket.emit("busRoute", route);
   console.log("A client connected:", socket.id);
 });
 
-
-
+// Fires every 5 seconds. It sends the current location of the bus to the users
 setInterval(() => {
-  io.emit('busUpdate', emitTick())
+  io.emit("busUpdate", emitTick())
 }, 5000);
 
 server.listen(5000, () => {
   console.log("Server running on port 5000");
 });
-
