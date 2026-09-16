@@ -1,6 +1,5 @@
 "use client"
 
-
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, Polyline, Tooltip } from 'react-leaflet';
 import { io } from "socket.io-client";
@@ -18,13 +17,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-type BusPosition = {
-  lat: number;
-  lng: number;
-  stopName: string | null;
-  status: string
-  finished: boolean
-};
 
 type routePoint = {
   lat: number;
@@ -33,6 +25,16 @@ type routePoint = {
   stopName?: string | null;
 };
 
+type BusPosition = {
+  lat: number;
+  lng: number;
+  stopName: string | null;
+  status: string
+  finished: boolean
+  progress: {traveled: routePoint[], remaining: routePoint[]}
+};
+
+
 export default function BusMap() {
   // Current position of the bus
   const [currentPosition, setCurrentPosition] = useState<BusPosition | null>(null);
@@ -40,13 +42,23 @@ export default function BusMap() {
   // Bus Route
   const [route, setRoute] = useState<[number, number][] | []>([]);
 
+  // Trip progres: Traveled and remaining
+  const [progress, setProgress] = useState<{traveled:[number, number][], remaining: [number, number][]} | {traveled:[], remaining:[]}>({traveled:[], remaining:[]})
+
 
   useEffect(() => {
     const socket = io("http://localhost:5000");
 
     // Updates the current position of the bus
     socket.on("busUpdate", (data) => {
+      const cleanedTraveled = data.progress.traveled.map((each:routePoint) => {
+        return [each.lat, each.lng];
+      })
+      const cleanedRemaining = data.progress.remaining.map((each:routePoint) => {
+        return [each.lat, each.lng];
+      })
       setCurrentPosition({...data.pos, status: data.status, finished: data.finished}); // matches the { pos, status, distance } shape the server emits
+      setProgress({traveled: cleanedTraveled, remaining: cleanedRemaining});
     });
 
     // Updates the route of the bus
@@ -81,7 +93,8 @@ export default function BusMap() {
           Trip Finished
         </Tooltip>}
       </Marker>
-      <Polyline positions={route}/>
+      <Polyline key = {progress.traveled.length} pathOptions={{color: "blue"}} positions={progress.traveled}/>
+      <Polyline key = {progress.remaining.length} pathOptions={{color: "grey"}} positions={progress.remaining}/>
     </MapContainer>
   );
 }

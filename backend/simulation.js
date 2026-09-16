@@ -26,19 +26,27 @@ function createTrip(route, speed = 8) {
   };
 }
 
+// Calculates the distance traveled and remaining and return their lat and lng points
 function getRouteProgress(route, distanceTraveled) {
   let  accumulated = 0;
+  let totalDistance = 0
+  for (let i = 0; i < route.length - 1; i++) {
+    const segLength = segmentDistance(route[i], route[i + 1])
+    totalDistance += segLength;
+  }
+
+  if(distanceTraveled >= totalDistance) {
+    return {
+      traveled: route,
+      remaining:[]
+    }
+  }
+
   for (let i = 0; i < route.length - 1; i++) {
     const segLength = segmentDistance(route[i], route[i + 1])
     accumulated += segLength;
     const distanceIntoSegment = segLength - (accumulated - distanceTraveled);
     const fraction = segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
-    if(distanceTraveled >= accumulated) {
-      return {
-        traveled: route,
-        remaining:[]
-      }
-    }
 
     if(accumulated > distanceTraveled) {
       return {
@@ -101,4 +109,4 @@ function tick(trip, secondsSinceLastTick) {
   return trip.currentPosition;
 }
 
-module.exports = { createTrip, tick, segmentDistance, lerp };
+module.exports = { createTrip, tick, segmentDistance, lerp, getRouteProgress };

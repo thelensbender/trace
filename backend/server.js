@@ -9,7 +9,7 @@ const io = new Server(server, {
 });
 
 const { buildRoute } = require("./routes.js");
-const { createTrip, tick } = require("./simulation.js");
+const { createTrip, tick, getRouteProgress } = require("./simulation.js");
 
 let i = 0
 let route = buildRoute(["gateToSUB", "subToHall"]);
@@ -31,6 +31,7 @@ const emitTick = () => {
   }
 
   const pos = tick(trip, 5); // simulate a 5-second tick
+  const progress = getRouteProgress(route, trip.distanceTraveled)
   i++;
 
   return {
@@ -38,7 +39,8 @@ const emitTick = () => {
     pos: pos,
     status: trip.status,
     distance: trip.distanceTraveled.toFixed(1),
-    finished: trip.finished
+    finished: trip.finished,
+    progress: progress
   };
 }
 
