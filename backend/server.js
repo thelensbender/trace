@@ -9,50 +9,74 @@ const io = new Server(server, {
 });
 
 const { buildRoute } = require("./routes.js");
-const { createTrip, tick, getRouteProgress } = require("./simulation.js");
+const { createBus, createTrip, generateSpeed, tick, getRouteProgress } = require("./simulation.js");
 
-let i = 0
-let route = buildRoute(["gateToSUB", "subToHall"]);
-let direction = "to";
-let trip = createTrip(route, 8);
+const buses = {
+  MX7JK: createBus("MX7JK", ["gateToSUB", "subToHall"]),
+  UJW8I: createBus("UJW8I", ["hallToSub", "subToGate"]),
+  B4AAL: createBus("B4AAL", ["gateToSUB", "subToHall"]),
+}
 
-const emitTick = () => {
+function addBus(id, segments) {
+  buses[id] = createBus(id, segments);
+  io.emit("busList", Object.keys(buses));
+}
 
-  if(trip.finished) {
-    if(direction === "to") {
-      route = buildRoute(["hallToSub", "subToGate"]);
-      direction = "fro";
-    } else if(direction === "fro") {
-      route = buildRoute(["gateToSUB", "subToHall"]);
-      direction = "to";
+function deleteBus(id) {
+  delete buses[id];
+  io.emit("busList", Object.keys(buses));
+}
+
+const emitTick = (bus) => {
+
+  if(bus.trip.finished) {
+    if(bus.direction === "to") {
+      bus.route = buildRoute(["hallToSub", "subToGate"]);
+      bus.direction = "fro";
+    } else if(bus.direction === "fro") {
+      bus.route = buildRoute(["gateToSUB", "subToHall"]);
+      bus.direction = "to";
     }
-    io.emit("busRoute", route);
-    trip = createTrip(route, 8)
+    bus.trip = createTrip(bus.route, generateSpeed());
+    io.emit(`busRoute${bus.id}`, bus.route);
   }
 
-  const pos = tick(trip, 5); // simulate a 5-second tick
-  const progress = getRouteProgress(route, trip.distanceTraveled)
-  i++;
+  const pos = tick(bus.trip, 5); // simulate a 5-second tick
+  const progress = getRouteProgress(bus.route, bus.trip.distanceTraveled)
+  bus.i++;
 
   return {
-    tick: `Tick ${i}:`,
+    tick: `Tick ${bus.i}:`,
     pos: pos,
-    status: trip.status,
-    distance: trip.distanceTraveled.toFixed(1),
-    finished: trip.finished,
+    status: bus.trip.status,
+    distance: bus.trip.distanceTraveled.toFixed(1),
+    finished: bus.trip.finished,
     progress: progress
   };
 }
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
-  socket.emit("busRoute", route);
+  socket.emit("busList", Object.keys(buses));
+  for(const key of Object.keys(buses)) {
+    socket.emit(`busRoute-${buses[key].id}`, buses[key].route);
+  }
   console.log("A client connected:", socket.id);
+
+  setTimeout(() => {
+    addBus("TU4EN", ["gateToSUB", "subToHall"])
+  }, 34000);
+  setTimeout(() => {
+    deleteBus("UJW8I")
+  }, 60000);
+
 });
 
-// Fires every 5 seconds. It sends the current location of the bus to the users
+// Fires every 5 seconds. It sends the current location of the buses to the users
 setInterval(() => {
-  io.emit("busUpdate", emitTick())
+  for(const key of Object.keys(buses)) {
+    io.emit(`busUpdate-${buses[key].id}`, emitTick(buses[key]));
+  }
 }, 5000);
 
 server.listen(5000, () => {

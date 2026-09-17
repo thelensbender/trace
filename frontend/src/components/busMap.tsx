@@ -1,5 +1,6 @@
 "use client"
 
+import React from "react";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, Polyline, Tooltip } from 'react-leaflet';
 import { io } from "socket.io-client";
@@ -8,6 +9,7 @@ import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import MapClickHandler from "./mapClickHandler";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
 
@@ -25,76 +27,90 @@ type routePoint = {
   stopName?: string | null;
 };
 
-type BusPosition = {
+type BusData = {
   lat: number;
   lng: number;
   stopName: string | null;
   status: string
   finished: boolean
-  progress: {traveled: routePoint[], remaining: routePoint[]}
+  route: [number, number][]
+  progress: {traveled: [number, number][], remaining: [number, number][]}
 };
 
 
 export default function BusMap() {
-  // Current position of the bus
-  const [currentPosition, setCurrentPosition] = useState<BusPosition | null>(null);
-
-  // Bus Route
-  const [route, setRoute] = useState<[number, number][] | []>([]);
-
-  // Trip progres: Traveled and remaining
-  const [progress, setProgress] = useState<{traveled:[number, number][], remaining: [number, number][]} | {traveled:[], remaining:[]}>({traveled:[], remaining:[]})
-
+  // List of Buses
+  const [buses, setBuses] = useState<{[id: string]: BusData}>({});
+  const [selectedBus, setSelectedBus] = useState<string | null>(null);
 
   useEffect(() => {
     const socket = io("http://localhost:5000");
 
-    // Updates the current position of the bus
-    socket.on("busUpdate", (data) => {
-      const cleanedTraveled = data.progress.traveled.map((each:routePoint) => {
-        return [each.lat, each.lng];
+    // Gets the list of buses
+    socket.on("busList", (data) => {
+      data.forEach((id:string) => {
+        // Updates the current position of each bus
+        socket.on(`busUpdate-${id}`, (update) => {
+          const cleanedTraveled = update.progress.traveled.map((each:routePoint) => {
+            return [each.lat, each.lng];
+          })
+          const cleanedRemaining = update.progress.remaining.map((each:routePoint) => {
+            return [each.lat, each.lng];
+          })
+          setBuses(prev => ({...prev, [id]: {...update.pos, status: update.status, finished: update.finished, progress:{traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
+        });
+
+        // Updates the route of each bus
+        socket.on(`busRoute-${id}`, (route) => {
+          const cleanedRoute =  route.map((each:routePoint) => {
+            return [each.lat, each.lng]
+          });
+          setBuses(prev=> ({...prev, [id]:{...prev[id], route: cleanedRoute}}));
+
+        });
       })
-      const cleanedRemaining = data.progress.remaining.map((each:routePoint) => {
-        return [each.lat, each.lng];
-      })
-      setCurrentPosition({...data.pos, status: data.status, finished: data.finished}); // matches the { pos, status, distance } shape the server emits
-      setProgress({traveled: cleanedTraveled, remaining: cleanedRemaining});
     });
 
-    // Updates the route of the bus
-    socket.on("busRoute", (data) => {
-      const cleanedRoute =  data.map((each:routePoint) => {
-        return [each.lat, each.lng]
-      });
-      setRoute(cleanedRoute);
-    });
 
     return () => {
       socket.disconnect();
     };
   }, []);
 
-
-  if (!currentPosition) {
+  if (Object.keys(buses).length < 1) {
     return <div>Waiting for bus data...</div>;
   }
 
-
   return (
-    <MapContainer center={[currentPosition.lat, currentPosition.lng]} zoom={16} style={{ height: "100vh", width: "100%" }}>
+    <MapContainer center={[7.517795924487287, 4.52146822874007]} zoom={16} style={{ height: "100vh", width: "100%" }}>
+    <MapClickHandler setSelectedBus = {setSelectedBus}/>
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <Marker position={[currentPosition.lat, currentPosition.lng]}>
-        {currentPosition.status === "stopped" &&
-        <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
-          {`Stopped at ${currentPosition.stopName}`}
-        </Tooltip>}
-        {currentPosition.finished &&
-        <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
-          Trip Finished
-        </Tooltip>}
-      </Marker>
-      <Polyline key = {progress.traveled.length} pathOptions={{color: "blue"}} positions={progress.traveled}/>
-      <Polyline key = {progress.remaining.length} pathOptions={{color: "grey"}} positions={progress.remaining}/>
+      {
+        Object.entries(buses).map(([id, busData]) => {
+          return (
+            <React.Fragment key={id}>
+              {busData.lat &&
+                <Marker eventHandlers={{ click: () => { setSelectedBus(id) } }}
+                position={[busData.lat, busData.lng]}>
+                  {busData.status === "stopped" &&
+                  <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                    {`Stopped at ${busData.stopName}`}
+                  </Tooltip>}
+                  {busData.finished &&
+                  <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                    Trip Finished
+                  </Tooltip>}
+                </Marker>
+              }
+
+              {(selectedBus === id && busData.progress?.traveled) && <Polyline key = {busData.progress.traveled.length} pathOptions={{color: "blue"}} positions={busData.progress.traveled}/>}
+              {(selectedBus === id && busData.progress?.remaining) && <Polyline key = {busData.progress.remaining.length} pathOptions={{color: "grey"}} positions={busData.progress.remaining}/>}
+
+            </React.Fragment>
+          )
+        })
+      }
+
     </MapContainer>
   );
 }

@@ -1,4 +1,10 @@
+const { buildRoute } = require("./routes.js");
+
 const { getDistance } = require("geolib");
+
+function generateSpeed() {
+  return Math.random() * (19 - 8) + 8;
+}
 
 function segmentDistance(p1, p2) {
   return getDistance(
@@ -12,6 +18,12 @@ function lerp(p1, p2, fraction) {
     lat: p1.lat + (p2.lat - p1.lat) * fraction,
     lng: p1.lng + (p2.lng - p1.lng) * fraction,
   };
+}
+
+function createBus(id, initialSegments) {
+  const route = buildRoute(initialSegments);
+  const trip = createTrip(route, generateSpeed()); // speed here for now
+  return { id, route, trip, direction: "to", i: 0 };
 }
 
 function createTrip(route, speed = 8) {
@@ -109,4 +121,4 @@ function tick(trip, secondsSinceLastTick) {
   return trip.currentPosition;
 }
 
-module.exports = { createTrip, tick, segmentDistance, lerp, getRouteProgress };
+module.exports = { createBus, createTrip, generateSpeed, tick, segmentDistance, lerp, getRouteProgress };
