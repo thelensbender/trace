@@ -14,7 +14,7 @@ const { createBus, createTrip, generateSpeed, tick, getRouteProgress } = require
 const buses = {
   MX7JK: createBus("MX7JK", ["gateToSUB", "subToHall"]),
   UJW8I: createBus("UJW8I", ["hallToSub", "subToGate"]),
-  B4AAL: createBus("B4AAL", ["gateToSUB", "subToHall"]),
+  B4AAL: createBus("B4AAL", ["gateToSUB", "subToHall"])
 }
 
 function addBus(id, segments) {
@@ -28,6 +28,7 @@ function deleteBus(id) {
 }
 
 const emitTick = (bus) => {
+  const speed = bus.trip.status === "stopped" ? 0 : generateSpeed();
 
   if(bus.trip.finished) {
     if(bus.direction === "to") {
@@ -37,21 +38,25 @@ const emitTick = (bus) => {
       bus.route = buildRoute(["gateToSUB", "subToHall"]);
       bus.direction = "to";
     }
-    bus.trip = createTrip(bus.route, generateSpeed());
+    bus.trip = createTrip(bus.route, speed);
     io.emit(`busRoute${bus.id}`, bus.route);
   }
 
   const pos = tick(bus.trip, 5); // simulate a 5-second tick
-  const progress = getRouteProgress(bus.route, bus.trip.distanceTraveled)
+  const getRoute = getRouteProgress(bus.route, bus.trip.distanceTraveled, speed);
+  const progress = getRoute.progress
+  const eta = getRoute.eta
   bus.i++;
 
   return {
     tick: `Tick ${bus.i}:`,
     pos: pos,
     status: bus.trip.status,
-    distance: bus.trip.distanceTraveled.toFixed(1),
+    distance: bus.trip.distanceTraveled.toFixed(0),
     finished: bus.trip.finished,
-    progress: progress
+    progress: progress,
+    eta: eta,
+    speed: speed
   };
 }
 

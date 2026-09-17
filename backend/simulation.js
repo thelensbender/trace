@@ -39,7 +39,7 @@ function createTrip(route, speed = 8) {
 }
 
 // Calculates the distance traveled and remaining and return their lat and lng points
-function getRouteProgress(route, distanceTraveled) {
+function getRouteProgress(route, distanceTraveled, speed) {
   let  accumulated = 0;
   let totalDistance = 0
   for (let i = 0; i < route.length - 1; i++) {
@@ -47,10 +47,14 @@ function getRouteProgress(route, distanceTraveled) {
     totalDistance += segLength;
   }
 
+  // Estimated time of Arrival
+  const eta = (totalDistance - distanceTraveled)/speed;
+
   if(distanceTraveled >= totalDistance) {
     return {
-      traveled: route,
-      remaining:[]
+      progress: {traveled: route,
+      remaining:[]},
+      eta: eta
     }
   }
 
@@ -62,8 +66,9 @@ function getRouteProgress(route, distanceTraveled) {
 
     if(accumulated > distanceTraveled) {
       return {
-        traveled: [...route.slice(0, i + 1), lerp(route[i], route[i + 1], fraction)],
-        remaining:[lerp(route[i], route[i + 1], fraction), ...route.slice(i + 1, route.length)]
+        progress: {traveled: [...route.slice(0, i + 1), lerp(route[i], route[i + 1], fraction)],
+        remaining:[lerp(route[i], route[i + 1], fraction), ...route.slice(i + 1, route.length)]},
+        eta: eta
       }
     }
   }

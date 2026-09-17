@@ -34,7 +34,10 @@ type BusData = {
   status: string
   finished: boolean
   route: [number, number][]
+  distance: number
   progress: {traveled: [number, number][], remaining: [number, number][]}
+  eta: number
+  speed: number
 };
 
 
@@ -57,7 +60,7 @@ export default function BusMap() {
           const cleanedRemaining = update.progress.remaining.map((each:routePoint) => {
             return [each.lat, each.lng];
           })
-          setBuses(prev => ({...prev, [id]: {...update.pos, status: update.status, finished: update.finished, progress:{traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
+          setBuses(prev => ({...prev, [id]: {...update.pos, status: update.status, eta: ((update.eta)/(60)).toFixed(1), finished: update.finished, progress:{traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
         });
 
         // Updates the route of each bus
@@ -70,7 +73,6 @@ export default function BusMap() {
         });
       })
     });
-
 
     return () => {
       socket.disconnect();
@@ -92,12 +94,21 @@ export default function BusMap() {
               {busData.lat &&
                 <Marker eventHandlers={{ click: () => { setSelectedBus(id) } }}
                 position={[busData.lat, busData.lng]}>
-                  {busData.status === "stopped" &&
+                  {/* Tooltip for selected bus */}
+                  {selectedBus === id && <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                    {id} <br />
+                    {`Estimated time of arrival is ${busData.eta} mins`}
+                  </Tooltip>}
+
+                  {/* Tool tip to show stop */}
+                  {selectedBus !== id && busData.status === "stopped" &&
                   <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                    {id} <br />
                     {`Stopped at ${busData.stopName}`}
                   </Tooltip>}
                   {busData.finished &&
                   <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                    {id} <br />
                     Trip Finished
                   </Tooltip>}
                 </Marker>
