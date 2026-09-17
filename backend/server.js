@@ -28,7 +28,6 @@ function deleteBus(id) {
 }
 
 const emitTick = (bus) => {
-  const speed = bus.trip.status === "stopped" ? 0 : generateSpeed();
 
   if(bus.trip.finished) {
     if(bus.direction === "to") {
@@ -38,12 +37,12 @@ const emitTick = (bus) => {
       bus.route = buildRoute(["gateToSUB", "subToHall"]);
       bus.direction = "to";
     }
-    bus.trip = createTrip(bus.route, speed);
+    bus.trip = createTrip(bus.route, generateSpeed());
     io.emit(`busRoute${bus.id}`, bus.route);
   }
 
   const pos = tick(bus.trip, 5); // simulate a 5-second tick
-  const getRoute = getRouteProgress(bus.route, bus.trip.distanceTraveled, speed);
+  const getRoute = getRouteProgress(bus.route, bus.trip.distanceTraveled, bus.trip.speed);
   const progress = getRoute.progress
   const eta = getRoute.eta
   bus.i++;
@@ -56,7 +55,7 @@ const emitTick = (bus) => {
     finished: bus.trip.finished,
     progress: progress,
     eta: eta,
-    speed: speed
+    speed: bus.trip.speed
   };
 }
 

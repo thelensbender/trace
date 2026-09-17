@@ -29,7 +29,7 @@ function createBus(id, initialSegments) {
 function createTrip(route, speed = 8) {
   return {
     route,
-    speed,
+    speed: speed,
     distanceTraveled: 0,
     status: "moving",
     stopUntil: null,
