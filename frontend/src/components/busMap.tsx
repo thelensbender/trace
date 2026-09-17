@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react";
+import React, { useRef } from "react";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, Polyline, Tooltip } from 'react-leaflet';
 import { io } from "socket.io-client";
@@ -42,6 +42,19 @@ type BusData = {
 
 
 export default function BusMap() {
+  // List of tiles. One as main, the other as fallback incase of network issue or traffic
+  const PRIMARY_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const FALLBACK_TILE_URL = "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png";
+
+  const [tileUrl, setTileUrl] = useState(PRIMARY_TILE_URL);
+  const tileErrorCount = useRef(0);
+
+  const handleTileError = () => {
+    tileErrorCount.current += 1;
+    if (tileErrorCount.current > 5 && tileUrl !== FALLBACK_TILE_URL) {
+      setTileUrl(FALLBACK_TILE_URL);
+    }
+  };
   // List of Buses
   const [buses, setBuses] = useState<{[id: string]: BusData}>({});
   const [selectedBus, setSelectedBus] = useState<string | null>(null);
@@ -86,7 +99,7 @@ export default function BusMap() {
   return (
     <MapContainer center={[7.517795924487287, 4.52146822874007]} zoom={16} style={{ height: "100vh", width: "100%" }}>
     <MapClickHandler setSelectedBus = {setSelectedBus}/>
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer url={tileUrl} eventHandlers={{ tileerror: handleTileError }}/>
       {
         Object.entries(buses).map(([id, busData]) => {
           return (
