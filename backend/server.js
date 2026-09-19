@@ -38,7 +38,7 @@ const emitTick = (bus) => {
       bus.direction = "to";
     }
     bus.trip = createTrip(bus.route, generateSpeed());
-    io.emit(`busRoute${bus.id}`, bus.route);
+    io.emit(`busRoute-${bus.id}`, bus.route);
   }
 
   const pos = tick(bus.trip, 5); // simulate a 5-second tick
@@ -71,7 +71,7 @@ io.on("connection", (socket) => {
     addBus("TU4EN", ["gateToSUB", "subToHall"])
   }, 34000);
   setTimeout(() => {
-    deleteBus("UJW8I")
+    deleteBus("B4AAL")
   }, 60000);
 
 });

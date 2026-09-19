@@ -6,37 +6,130 @@
 // - isStop: false -> shape point only, used to trace the curve of the road
 
 const gateToSUB = [
-  {lat: 7.4972755433844265, lng: 4.522777292694571, isStop:true, stopName:"Campus gate"}, // Campus gate bus stop
-  {lat: 7.497424271407656, lng: 4.522573503122784, isStop:false}, // Campus gate bus stop entrance
-  {lat: 7.499357750681761, lng: 4.523423939474408, isStop:false},
-  {lat: 7.5084303380949, lng: 4.525782028808737, isStop:true, stopName:"National Centre for Technology Management"}, // National center for technology management bus stop opposite
-  {lat: 7.511053142522024, lng: 4.524145478591336, isStop:true, stopName:"CTLW"}, // CTLW entrance
-  {lat: 7.512775650440465, lng: 4.523020188662745, isStop:true, stopName:"Religious ground"}, // Religious ground bus stop opposite
-  {lat: 7.513933354290315, lng: 4.522487703566677, isStop:true, stopName:"Banking Area"}, // Banking Area Bus stop
-  {lat: 7.517186768435721, lng: 4.523100951873697, isStop:true, stopName:"SUB 1"}, // SUB Bus stop 1
-  {lat: 7.517694667175802, lng: 4.523336986268365, isStop:false}, // SUB Bus stop 1 to 2 - i (Round about)
-  {lat: 7.5178861262248695, lng: 4.523210922444507, isStop:false}, // SUB Bus stop 1 to 2 - ii (Round about)
-  {lat: 7.51804567536792, lng: 4.522741535866317, isStop:false}, // SUB Bus stop 1 to 2 - iii (Round about)
-  {lat: 7.518388705828876, lng: 4.520745972357266, isStop:true, stopName:"SUB"}, // Around SUB stop 2, opposite yellow house
+  {lat: 7.497872892912012, lng: 4.5228914522677925, isStop: true, stopName:"Campus Gate Bus Stop"}, // Campus Gate Bus Stop
+  {lat: 7.4979380451520505, lng: 4.522777458384369, isStop: false}, // Campus gate bus stop entrance
+  {lat: 7.498010510387475, lng: 4.522780140593382, isStop: false}, // Golden Jubilee garden and park
+  {lat: 7.498963343611837, lng: 4.52314896087987, isStop: false}, // Obafemi Awolowo park
+  {lat: 7.499343618867065, lng: 4.5233595142877006, isStop: false},
+  {lat: 7.503520513627868, lng: 4.526112489651909, isStop: false},
+  {lat: 7.5038391643227405, lng: 4.526316608777198, isStop: false},
+  {lat: 7.5040191739110185, lng: 4.526418104474856, isStop: false},
+  {lat: 7.504184586669274, lng: 4.526503882374813, isStop: false},
+  {lat: 7.504262855651394, lng: 4.526539766522704, isStop: false},
+  {lat: 7.5043956757038455, lng: 4.52659957343609, isStop: false},
+  {lat: 7.504798775662487, lng: 4.526739694542854, isStop: false},
+  {lat: 7.5053710697622815, lng: 4.526855502171941, isStop: false},
+  {lat: 7.505535441728177, lng: 4.526878965267726, isStop: false},
+  {lat: 7.505535441730709, lng: 4.526877370416725, isStop: false},
+  {lat: 7.505670633173637, lng: 4.526878965267742, isStop: false},
+  {lat: 7.505899114523208, lng: 4.526858232204412, isStop: false},
+  {lat: 7.506251718725617, lng: 4.5268119815247285, isStop: false},
+  {lat: 7.506440670188886, lng: 4.526775299951178, isStop: false},
+  {lat: 7.50687391423639, lng: 4.526622991678304, isStop: false},
+  {lat: 7.5077582546334325, lng: 4.5261832892726, isStop: false},
+  {lat: 7.508018763039561, lng: 4.526017512966842, isStop: false},
+  {lat: 7.50841757551178, lng: 4.525739927713578, isStop: true, stopName:"Local Government and Development Studies"}, // Local Government
+  {lat: 7.511009448414572, lng: 4.524086007544964, isStop: true, stopName:"Central Technological and Laboratory Workshops(CTLW)"}, // CTLW entrance
+  {lat: 7.512739953357304, lng: 4.523036920952573, isStop: true, stopName:"Religious Ground"}, // Religious Ground
+  {lat: 7.513024982501561, lng: 4.5228229083766065, isStop: false},
+  {lat: 7.513457254013902, lng: 4.5226018750984744, isStop: false},
+  {lat: 7.513822036761604, lng: 4.522476698958326, isStop: false},
+  {lat: 7.514183991193154, lng: 4.522414294733565, isStop: false},
+  {lat: 7.514414585536073, lng: 4.5223960981276825, isStop: false},
+  {lat: 7.514786703161224, lng: 4.5224192552211795, isStop: true, stopName:"Banking Area"}, // Banking Area
+  {lat: 7.51493295829156, lng: 4.522438030251322, isStop: false},
+  {lat: 7.5166384921616185, lng: 4.522722274812961, isStop: false},
+  {lat: 7.5169157290839115, lng: 4.522906826958506, isStop: true, stopName:"SUB Bus Stop 1"}, // SUB Bus Stop 1
+  {lat: 7.517343852493619, lng: 4.52323853224735, isStop: false}, // Round About
+  {lat: 7.517511815394944, lng: 4.523275480511483, isStop: false}, // Round About
+  {lat: 7.517667880819723, lng: 4.523341861797974, isStop: false}, // Round About
+  {lat: 7.5177618961110575, lng: 4.523321947412043, isStop: false}, // Round About
+  {lat: 7.517841809090278, lng: 4.523253669517371, isStop: false}, // Round About
+  {lat: 7.517910440226956, lng: 4.523126596769027, isStop: false}, // Round About
+  {lat: 7.518013856985494, lng: 4.522830725892482, isStop: false},
+  {lat: 7.518376755608263, lng: 4.520713162855399, isStop: true, stopName: "SUB Bus Stop 2"}, // SUB Bus Stop 2
 ]
 
 const subToHall = [
-  {lat: 7.518388705828876, lng: 4.520745972357266, isStop:true, stopName:"SUB"}, // Around SUB stop 2, opposite yellow house
-  {lat: 7.518737054324811, lng: 4.518568018637308, isStop:true, stopName:"Fajuyi Hall"}, // Faj Hall Bus stop
-  {lat: 7.5189019214521435, lng: 4.517690936288617, isStop:false}, // Market-Halls-SUB junction
-  {lat: 7.5203125964894335, lng: 4.517901489696509, isStop:true, stopName:"Moremi Hall"}, // Moremi Hall Bus stop
-  {lat: 7.520785922805616, lng: 4.517953122220186, isStop:false}, // Moremi  Hall to Alumni turn
-  {lat: 7.520952118722283, lng: 4.517768720350364, isStop:false}, // Moremi  Hall to Alumni turn
-  {lat: 7.521079757144764, lng: 4.517027760109919, isStop:true, stopName:"Alumni  Hall"}, // Alumni  Hall stop
-  {lat: 7.521191522618776, lng: 4.5163333926780105, isStop:true, stopName:"Awo Hall"}, // Awo  Hall Bus stop
-  {lat: 7.521345087501109, lng: 4.516220069347, isStop:false}, // Awo  Hall to PG  Hall turn
-  {lat: 7.521696092751785, lng: 4.516212693272413, isStop:true, stopName:"PG Hall"}, // PG Hall stop
-  {lat: 7.522128741484209, lng: 4.514049579274785, isStop:true, stopName:"Mozambique Hall"}, // Mozambique Hall stop
-  {lat: 7.5222503965230025, lng: 4.513240222703963, isStop:true, stopName:"Angola Hall"} // Angola Hall stop
+  {lat: 7.518376755608263, lng: 4.520713162855399, isStop: true, stopName: "SUB Bus Stop 2"}, // SUB Bus Stop 2
+  {lat: 7.518726491813525, lng: 4.51856809900006, isStop: true, stopName: "Fajuyi Hall"}, // Faj Hall Bus stop
+  {lat: 7.518854352290578, lng: 4.517767730345881, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.5189634097253, lng: 4.51767858976117, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.519143918530629, lng: 4.517716521924734, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.52035294949975, lng: 4.517904286134819, isStop: true, stopName: "Moremi Hall"}, // Moremi Hall Bus stop
+  {lat: 7.520661317665134, lng: 4.517953597947604, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.520877551309254, lng: 4.51790238952664, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.5210806228131375, lng: 4.517054605668687, isStop: true, stopName: "Alumni  Hall"}, // Alumni  Hall stop
+  {lat: 7.521170876782617, lng: 4.516337687775766, isStop: true, stopName: "Awo Hall"}, // Awo  Hall Bus stop
+  {lat: 7.521279933635272, lng: 4.516220098068274, isStop: false}, // Awo - PG - Health Center Junction
+  {lat: 7.521503688130159, lng: 4.516258030231957, isStop: false}, // Awo - PG - Health Center Junction
+  {lat: 7.521714280492162, lng: 4.51618785572912, isStop: true, stopName: "PG Hall"}, // PG Hall stop
+  {lat: 7.521770689141843, lng: 4.516013367776068, isStop: false}, // PG to Moz turn
+  {lat: 7.522103500036156, lng: 4.513932788599397, isStop: true, stopName: "Mozambique Hall"}, // Mozambique Hall stop
+  {lat: 7.522225718660678, lng: 4.51332208076473, isStop: true, stopName: "Angola Hall"} // Angola Hall stop
 ]
 
-const subToGate = [...gateToSUB].reverse();
-const hallToSub = [...subToHall].reverse();
+const hallToSub = [
+  {lat: 7.5221692086037315, lng: 4.51335293321022, isStop: false}, // Angola Hall stop
+  {lat: 7.521695165726644, lng: 4.516091061585776, isStop: false}, // AngloMoz to Awo Hall turn
+  {lat: 7.521612431776433, lng: 4.5161925572834525, isStop: false}, // AngloMoz to Awo Hall turn
+  {lat: 7.52154758623685, lng: 4.516199323663297, isStop: false}, // AngloMoz to Awo Hall turn
+  {lat: 7.52124124683267, lng: 4.516167747224021, isStop: false}, // Awo - PG - Health Center Junction
+  {lat: 7.52124124683267, lng: 4.516167747224021, isStop: false}, // Awo - PG - Health Center Junction
+  {lat: 7.521124971962455, lng: 4.516361716779433, isStop: true, stopName: "Awo Hall Bus Stop"}, // Awo Hall Bus Stop
+  {lat: 7.520918068591747, lng: 4.517761338393732, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.520869539386188, lng: 4.5178599095751, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.5207957483948755, lng: 4.517908859889682, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.520667445107655, lng: 4.517900142710343, isStop: false}, // Moremi  Hall to Alumni turn
+  {lat: 7.518967250120947, lng: 4.517648143444955, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.518864872978232, lng: 4.517689717684737, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.518797064727549, lng: 4.517763478432739, isStop: false}, // Market-Halls-SUB junction
+  {lat: 7.518672118042082, lng: 4.518558892910882, isStop: true, stopName: "Fajuyi Hall"}, // Faj Hall Bus stop
+  {lat: 7.5183254257525185, lng: 4.520709418076093, isStop: false}, // opposite SUB Bus Stop 2
+  {lat: 7.518242992089047, lng: 4.521176122445266, isStop: false},
+  {lat: 7.518203104827224, lng: 4.521303527373317, isStop: true, stopName: "SUB"},
+]
+
+const subToGate = [
+  {lat: 7.518203104827224, lng: 4.521303527373317, isStop: true, stopName: "SUB"}, // SUB Area
+  {lat: 7.5181884794963665, lng: 4.521410815733788, isStop: false}, // SUB Area
+  {lat: 7.518055521924835, lng: 4.521947257537209, isStop: false}, // SUB Area turn
+  {lat: 7.5179903726991215, lng: 4.52203442933023, isStop: false}, // SUB Area turn
+  {lat: 7.51779093622906, lng: 4.522177927512319, isStop: false}, // SUB Area turn
+  {lat: 7.517692547540045, lng: 4.522277169245993, isStop: false},
+  {lat: 7.517332232009328, lng: 4.522417985219188, isStop: false},
+  {lat: 7.517115510716341, lng: 4.522482358235557, isStop: false},
+  {lat: 7.516892141417274, lng: 4.522540025729393, isStop: false},
+  {lat: 7.51661957753487, lng: 4.522542707938398, isStop: false},
+  {lat: 7.516308455620855, lng: 4.522497110385152, isStop: false},
+  {lat: 7.515844431505327, lng: 4.522399209756051, isStop: false},
+  {lat: 7.514848572911407, lng: 4.522250347155731, isStop: false},
+  {lat: 7.514625202441589, lng: 4.522212796229495, isStop: false},
+  {lat: 7.51428083942089, lng: 4.522212796229471, isStop: false},
+  {lat: 7.514025558547044, lng: 4.522227548379041, isStop: false},
+  {lat: 7.513701138881306, lng: 4.5222999680223115, isStop: false},
+  {lat: 7.513342149627757, lng: 4.522439442891098, isStop: false},
+  {lat: 7.513032354959376, lng: 4.5225856232823665, isStop: false},
+  {lat: 7.512709264145056, lng: 4.522727780359938, isStop: true, stopName:"Religious Ground"}, // Religious Ground
+  {lat: 7.512524450774082, lng: 4.522890054005359, isStop: false},
+  {lat: 7.508283028807221, lng: 4.525588356274614, isStop: true, stopName:"Local Government and Development Studies"}, // Local Government
+  {lat: 7.507740549274897, lng: 4.525963865536394, isStop: false},
+  {lat: 7.507126270177154, lng: 4.526307188290517, isStop: false},
+  {lat: 7.50647476109314, lng: 4.526580773610144, isStop: false},
+  {lat: 7.505868457877436, lng: 4.526682697552565, isStop: false},
+  {lat: 7.5056530604796245, lng: 4.526690744179606, isStop: false},
+  {lat: 7.50513451075684, lng: 4.526621006745109, isStop: false},
+  {lat: 7.504695737425693, lng: 4.5265110361755445, isStop: false},
+  {lat: 7.504331422265037, lng: 4.526376925724761, isStop: false},
+  {lat: 7.504211756622282, lng: 4.526307188290907, isStop: false},
+  {lat: 7.499107419199877, lng: 4.523037086209682, isStop: false},
+  {lat: 7.497855099006121, lng: 4.522466129543801, isStop: false},
+  {lat: 7.497803152216506, lng: 4.522503875728602, isStop: false},
+  {lat: 7.497760995371026, lng: 4.522548036888583, isStop: false},
+  {lat: 7.497806867879145, lng: 4.52268885286204, isStop: false},
+  {lat: 7.497908128307369, lng: 4.522766058996518, isStop: false},
+  {lat: 7.497872892912012, lng: 4.5228914522677925, isStop: true, stopName:"Campus Gate Bus Stop"}
+]
 
 // Registry of all known segments, keyed by name.
 const segments = {

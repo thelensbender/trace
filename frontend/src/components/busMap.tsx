@@ -59,32 +59,51 @@ export default function BusMap() {
   const [buses, setBuses] = useState<{[id: string]: BusData}>({});
   const [selectedBus, setSelectedBus] = useState<string | null>(null);
 
+  const registeredBuses = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     const socket = io("http://localhost:5000");
 
     // Gets the list of buses
     socket.on("busList", (data) => {
-      data.forEach((id:string) => {
+      const currentIds = new Set(data);
+
+        // Remove stale buses from state
+        setBuses(prev => {
+          const updated: {[id: string]: BusData} = {};
+          for (const id of data) {
+            if (prev[id]) updated[id] = prev[id];
+          }
+          return updated;
+        });
+
+        // Remove stale IDs from registeredBuses so a reused ID gets fresh listeners
+        for (const id of registeredBuses.current) {
+          if (!currentIds.has(id)) registeredBuses.current.delete(id);
+        }
+      data.forEach((id: string) => {
+        if (registeredBuses.current.has(id)) return;
+        registeredBuses.current.add(id);
+
         // Updates the current position of each bus
         socket.on(`busUpdate-${id}`, (update) => {
-          const cleanedTraveled = update.progress.traveled.map((each:routePoint) => {
+          const cleanedTraveled = update.progress.traveled.map((each: routePoint) => {
             return [each.lat, each.lng];
-          })
-          const cleanedRemaining = update.progress.remaining.map((each:routePoint) => {
+          });
+          const cleanedRemaining = update.progress.remaining.map((each: routePoint) => {
             return [each.lat, each.lng];
-          })
-          setBuses(prev => ({...prev, [id]: {...update.pos, status: update.status, eta: ((update.eta)/(60)).toFixed(1), finished: update.finished, progress:{traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
+          });
+          setBuses(prev => ({...prev, [id]: {...update.pos, status: update.status, eta: ((update.eta) / (60)).toFixed(1), finished: update.finished, progress: {traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
         });
 
         // Updates the route of each bus
         socket.on(`busRoute-${id}`, (route) => {
-          const cleanedRoute =  route.map((each:routePoint) => {
-            return [each.lat, each.lng]
+          const cleanedRoute = route.map((each: routePoint) => {
+            return [each.lat, each.lng];
           });
-          setBuses(prev=> ({...prev, [id]:{...prev[id], route: cleanedRoute}}));
-
+          setBuses(prev => ({...prev, [id]: {...prev[id], route: cleanedRoute}}));
         });
-      })
+      });
     });
 
     return () => {
@@ -108,7 +127,7 @@ export default function BusMap() {
                 <Marker eventHandlers={{ click: () => { setSelectedBus(id) } }}
                 position={[busData.lat, busData.lng]}>
                   {/* Tooltip for selected bus */}
-                  {selectedBus === id && <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -10]}>
+                  {selectedBus === id && <Tooltip permanent direction="top" offset={[0, -10]}>
                     {id} <br />
                     {`Estimated time of arrival is ${busData.eta} mins`}
                   </Tooltip>}
