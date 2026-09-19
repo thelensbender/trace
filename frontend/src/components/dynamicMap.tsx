@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
-const DynamicMap = dynamic(() => import('./busMap'), {
+const DynamicMap = dynamic(() => import('./vehicleMap'), {
   ssr: false,
 })
 

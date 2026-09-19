@@ -8,78 +8,86 @@ const io = new Server(server, {
   cors: { origin: "*" }, // allows the Next.js frontend (different port) to connect
 });
 
+// Strict Vehicle types
+const VehicleType = {
+  BUS: "bus",
+  KEKE: "keke",
+};
+
 const { buildRoute } = require("./routes.js");
-const { createBus, createTrip, generateSpeed, tick, getRouteProgress } = require("./simulation.js");
+const { createVehicle, createTrip, generateSpeed, tick, getRouteProgress } = require("./simulation.js");
 
-const buses = {
-  MX7JK: createBus("MX7JK", ["gateToSUB", "subToHall"]),
-  UJW8I: createBus("UJW8I", ["hallToSub", "subToGate"]),
-  B4AAL: createBus("B4AAL", ["gateToSUB", "subToHall"])
+const vehicles = {
+  MX7JK: createVehicle("MX7JK", VehicleType.BUS, ["gateToSUB", "subToHall"]),
+  UJW8I: createVehicle("UJW8I", VehicleType.BUS, ["hallToSub", "subToGate"]),
+  B4AAL: createVehicle("B4AAL", VehicleType.KEKE, ["gateToSUB", "subToHall"]),
+  WQ6DO: createVehicle("WQ6DO", VehicleType.KEKE, ["hallToSub", "subToGate"])
 }
 
-function addBus(id, segments) {
-  buses[id] = createBus(id, segments);
-  io.emit("busList", Object.keys(buses));
+function addVehicles(id, type, segments) {
+  vehicles[id] = createVehicle(id, type, segments);
+  io.emit("vehicleList", Object.keys(vehicles));
 }
 
-function deleteBus(id) {
-  delete buses[id];
-  io.emit("busList", Object.keys(buses));
+function deleteVehicles(id) {
+  delete vehicles[id];
+  io.emit("vehicleList", Object.keys(vehicles));
 }
 
-const emitTick = (bus) => {
+const emitTick = (vehicle) => {
 
-  if(bus.trip.finished) {
-    if(bus.direction === "to") {
-      bus.route = buildRoute(["hallToSub", "subToGate"]);
-      bus.direction = "fro";
-    } else if(bus.direction === "fro") {
-      bus.route = buildRoute(["gateToSUB", "subToHall"]);
-      bus.direction = "to";
+  if(vehicle.trip.finished) {
+    if(vehicle.direction === "to") {
+      vehicle.route = buildRoute(["hallToSub", "subToGate"]);
+      vehicle.direction = "fro";
+    } else if(vehicle.direction === "fro") {
+      vehicle.route = buildRoute(["gateToSUB", "subToHall"]);
+      vehicle.direction = "to";
     }
-    bus.trip = createTrip(bus.route, generateSpeed());
-    io.emit(`busRoute-${bus.id}`, bus.route);
+    vehicle.trip = createTrip(vehicle.route, generateSpeed());
+    io.emit(`vehicleRoute-${vehicle.id}`, vehicle.route);
   }
 
-  const pos = tick(bus.trip, 5); // simulate a 5-second tick
-  const getRoute = getRouteProgress(bus.route, bus.trip.distanceTraveled, bus.trip.speed);
+  const pos = tick(vehicle.trip, 5); // simulate a 5-second tick
+  const getRoute = getRouteProgress(vehicle.route, vehicle.trip.distanceTraveled, vehicle.trip.speed);
   const progress = getRoute.progress
   const eta = getRoute.eta
-  bus.i++;
+  vehicle.i++;
 
   return {
-    tick: `Tick ${bus.i}:`,
+    type: vehicle.type,
+    tick: `Tick ${vehicle.i}:`,
     pos: pos,
-    status: bus.trip.status,
-    distance: bus.trip.distanceTraveled.toFixed(0),
-    finished: bus.trip.finished,
+    status: vehicle.trip.status,
+    distance: vehicle.trip.distanceTraveled.toFixed(0),
+    finished: vehicle.trip.finished,
     progress: progress,
     eta: eta,
-    speed: bus.trip.speed
+    speed: vehicle.trip.speed
   };
 }
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
-  socket.emit("busList", Object.keys(buses));
-  for(const key of Object.keys(buses)) {
-    socket.emit(`busRoute-${buses[key].id}`, buses[key].route);
+  socket.emit("vehicleList", Object.keys(vehicles));
+  for(const key of Object.keys(vehicles)) {
+    socket.emit(`vehicleRoute-${vehicles[key].id}`, vehicles[key].route);
   }
   console.log("A client connected:", socket.id);
 
   setTimeout(() => {
-    addBus("TU4EN", ["gateToSUB", "subToHall"])
+    addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"])
   }, 34000);
   setTimeout(() => {
-    deleteBus("B4AAL")
+    deleteVehicles("UJW8I")
   }, 60000);
 
 });
 
-// Fires every 5 seconds. It sends the current location of the buses to the users
+// Fires every 5 seconds. It sends the current location of the vehicles to the users
 setInterval(() => {
-  for(const key of Object.keys(buses)) {
-    io.emit(`busUpdate-${buses[key].id}`, emitTick(buses[key]));
+  for(const key of Object.keys(vehicles)) {
+    io.emit(`vehicleUpdate-${vehicles[key].id}`, emitTick(vehicles[key]));
   }
 }, 5000);
 

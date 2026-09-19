@@ -1,10 +1,10 @@
 import { useMapEvent } from "react-leaflet";
 
 type MapClickHandlerProps = {
-  setSelectedBus: React.Dispatch<React.SetStateAction<string | null>>;
+  setSelectedVehicle: React.Dispatch<React.SetStateAction<string | null>>;
 };
 
-export default function MapClickHandler({ setSelectedBus }: MapClickHandlerProps): null {
-  useMapEvent('click', () => setSelectedBus(null));
+export default function MapClickHandler({ setSelectedVehicle }: MapClickHandlerProps): null {
+  useMapEvent('click', () => setSelectedVehicle(null));
   return null;
 }

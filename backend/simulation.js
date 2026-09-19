@@ -20,10 +20,10 @@ function lerp(p1, p2, fraction) {
   };
 }
 
-function createBus(id, initialSegments) {
+function createVehicle(id, type, initialSegments) {
   const route = buildRoute(initialSegments);
   const trip = createTrip(route, generateSpeed()); // speed here for now
-  return { id, route, trip, direction: "to", i: 0 };
+  return { id, type, route, trip, direction: "to", i: 0 };
 }
 
 function createTrip(route, speed = 8) {
@@ -126,4 +126,4 @@ function tick(trip, secondsSinceLastTick) {
   return trip.currentPosition;
 }
 
-module.exports = { createBus, createTrip, generateSpeed, tick, segmentDistance, lerp, getRouteProgress };
+module.exports = { createVehicle, createTrip, generateSpeed, tick, segmentDistance, lerp, getRouteProgress };

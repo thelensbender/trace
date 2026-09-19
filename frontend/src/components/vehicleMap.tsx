@@ -1,0 +1,173 @@
+"use client"
+
+import React, { useRef } from "react";
+import L from "leaflet";
+import { MapContainer, Marker, TileLayer, Polyline, Tooltip } from 'react-leaflet';
+import { io } from "socket.io-client";
+import { useState, useEffect } from "react";
+import "leaflet/dist/leaflet.css";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import MapClickHandler from "./mapClickHandler";
+
+delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+
+type routePoint = {
+  lat: number;
+  lng: number;
+  isStop: boolean;
+  stopName?: string | null;
+};
+
+type vehicleData = {
+  type: string;
+  lat: number;
+  lng: number;
+  stopName: string | null;
+  status: string
+  finished: boolean
+  route: [number, number][]
+  distance: number
+  progress: {traveled: [number, number][], remaining: [number, number][]}
+  eta: number
+  speed: number
+};
+
+
+export default function VehicleMap() {
+  // List of tiles. One as main, the other as fallback incase of network issue or traffic
+  const PRIMARY_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const FALLBACK_TILE_URL = "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png";
+
+  const [tileUrl, setTileUrl] = useState(PRIMARY_TILE_URL);
+  const tileErrorCount = useRef(0);
+
+  const handleTileError = () => {
+    tileErrorCount.current += 1;
+    if (tileErrorCount.current > 5 && tileUrl !== FALLBACK_TILE_URL) {
+      setTileUrl(FALLBACK_TILE_URL);
+    }
+  };
+  // List of vehicles
+  const [vehicles, setVehicles] = useState<{[id: string]: vehicleData}>({});
+  const [selectedvehicle, setSelectedvehicle] = useState<string | null>(null);
+
+  const registeredVehicles = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const socket = io("http://localhost:5000");
+
+    // Gets the list of vehicles
+    socket.on("vehicleList", (data) => {
+      const currentIds = new Set(data);
+
+        // Remove stale vehicles from state
+        setVehicles(prev => {
+          const updated: {[id: string]: vehicleData} = {};
+          for (const id of data) {
+            if (prev[id]) updated[id] = prev[id];
+          }
+          return updated;
+        });
+
+        // Remove stale IDs from registeredVehicles so a reused ID gets fresh listeners
+        for (const id of registeredVehicles.current) {
+          if (!currentIds.has(id)) registeredVehicles.current.delete(id);
+        }
+      data.forEach((id: string) => {
+        if (registeredVehicles.current.has(id)) return;
+        registeredVehicles.current.add(id);
+
+        // Updates the current position of each vehicle
+        socket.on(`vehicleUpdate-${id}`, (update) => {
+          const cleanedTraveled = update.progress.traveled.map((each: routePoint) => {
+            return [each.lat, each.lng];
+          });
+          const cleanedRemaining = update.progress.remaining.map((each: routePoint) => {
+            return [each.lat, each.lng];
+          });
+          setVehicles(prev => ({...prev, [id]: {...update.pos, type: update.type, status: update.status, eta: ((update.eta) / (60)).toFixed(1), finished: update.finished, progress: {traveled: cleanedTraveled, remaining: cleanedRemaining}}}));
+        });
+
+        // Updates the route of each vehicle
+        socket.on(`vehicleRoute-${id}`, (route) => {
+          const cleanedRoute = route.map((each: routePoint) => {
+            return [each.lat, each.lng];
+          });
+          setVehicles(prev => ({...prev, [id]: {...prev[id], route: cleanedRoute}}));
+        });
+      });
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+
+  if (Object.keys(vehicles).length < 1) {
+    return <div>Waiting for vehicle data...</div>;
+  }
+
+  // Vehicle pointers
+  const busPointer = L.icon({
+    iconUrl: "/pointers/busPointer.png",
+    iconSize: [48, 48],
+    iconAnchor: [24, 48],
+  });
+  const kekePointer = L.icon({
+    iconUrl: "/pointers/kekePointer.png",
+    iconSize: [48, 48],
+    iconAnchor: [24, 48],
+  });
+
+  return (
+    <MapContainer center={[7.517795924487287, 4.52146822874007]} zoom={16} style={{ height: "100vh", width: "100%" }}>
+    <MapClickHandler setSelectedVehicle = {setSelectedvehicle}/>
+      <TileLayer url={tileUrl} eventHandlers={{ tileerror: handleTileError }}/>
+      {
+        Object.entries(vehicles).map(([id, vehicleData]) => {
+          const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
+          return (
+            <React.Fragment key={id}>
+              {vehicleData.lat &&
+                <Marker icon={icon} eventHandlers={{ click: () => { setSelectedvehicle(id) } }}
+                position={[vehicleData.lat, vehicleData.lng]}>
+                  {/* Tooltip for selected vehicle */}
+                  {selectedvehicle === id && <Tooltip permanent direction="top" offset={[0, -55]}>
+                     {id} <br />
+                    {`Estimated time of arrival is ${vehicleData.eta} mins`}
+                  </Tooltip>}
+
+                  {/* Tool tip to show stop */}
+                  {selectedvehicle !== id && vehicleData.status === "stopped" &&
+                  <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -55]}>
+                    {id} <br />
+                    {`Stopped at ${vehicleData.stopName}`}
+                  </Tooltip>}
+                  {vehicleData.finished &&
+                  <Tooltip className="animate-pulse" permanent direction="top" offset={[0, -55]}>
+                    {id} <br />
+                    Trip Finished
+                  </Tooltip>}
+                </Marker>
+              }
+
+              {(selectedvehicle === id && vehicleData.progress?.traveled) && <Polyline key = {vehicleData.progress.traveled.length} pathOptions={{color: "blue"}} positions={vehicleData.progress.traveled}/>}
+              {(selectedvehicle === id && vehicleData.progress?.remaining) && <Polyline key = {vehicleData.progress.remaining.length} pathOptions={{color: "grey"}} positions={vehicleData.progress.remaining}/>}
+
+            </React.Fragment>
+          )
+        })
+      }
+
+    </MapContainer>
+  );
+}
