@@ -15,14 +15,20 @@ const VehicleType = {
 };
 
 const { buildRoute } = require("./routes.js");
-const { createVehicle, createTrip, generateSpeed, tick, getRouteProgress } = require("./simulation.js");
+const { getRouteProgress } = require("../shared/routeMath.js");
+const {
+  createVehicle,
+  createTrip,
+  generateSpeed,
+  tick,
+} = require("./simulation.js");
 
 const vehicles = {
   MX7JK: createVehicle("MX7JK", VehicleType.BUS, ["gateToSUB", "subToHall"]),
   UJW8I: createVehicle("UJW8I", VehicleType.BUS, ["hallToSub", "subToGate"]),
   B4AAL: createVehicle("B4AAL", VehicleType.KEKE, ["gateToSUB", "subToHall"]),
-  WQ6DO: createVehicle("WQ6DO", VehicleType.KEKE, ["hallToSub", "subToGate"])
-}
+  WQ6DO: createVehicle("WQ6DO", VehicleType.KEKE, ["hallToSub", "subToGate"]),
+};
 
 function addVehicles(id, type, segments) {
   vehicles[id] = createVehicle(id, type, segments);
@@ -35,12 +41,11 @@ function deleteVehicles(id) {
 }
 
 const emitTick = (vehicle) => {
-
-  if(vehicle.trip.finished) {
-    if(vehicle.direction === "to") {
+  if (vehicle.trip.finished) {
+    if (vehicle.direction === "to") {
       vehicle.route = buildRoute(["hallToSub", "subToGate"]);
       vehicle.direction = "fro";
-    } else if(vehicle.direction === "fro") {
+    } else if (vehicle.direction === "fro") {
       vehicle.route = buildRoute(["gateToSUB", "subToHall"]);
       vehicle.direction = "to";
     }
@@ -49,9 +54,13 @@ const emitTick = (vehicle) => {
   }
 
   const pos = tick(vehicle.trip, 5); // simulate a 5-second tick
-  const getRoute = getRouteProgress(vehicle.route, vehicle.trip.distanceTraveled, vehicle.trip.speed);
-  const progress = getRoute.progress
-  const eta = getRoute.eta
+  const getRoute = getRouteProgress(
+    vehicle.route,
+    vehicle.trip.distanceTraveled,
+    vehicle.trip.speed,
+  );
+  const progress = getRoute.progress;
+  const eta = getRoute.eta;
   vehicle.i++;
 
   return {
@@ -63,30 +72,29 @@ const emitTick = (vehicle) => {
     finished: vehicle.trip.finished,
     progress: progress,
     eta: eta,
-    speed: vehicle.trip.speed
+    speed: vehicle.trip.speed,
   };
-}
+};
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
   socket.emit("vehicleList", Object.keys(vehicles));
-  for(const key of Object.keys(vehicles)) {
+  for (const key of Object.keys(vehicles)) {
     socket.emit(`vehicleRoute-${vehicles[key].id}`, vehicles[key].route);
   }
   console.log("A client connected:", socket.id);
 
   setTimeout(() => {
-    addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"])
+    addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"]);
   }, 34000);
   setTimeout(() => {
-    deleteVehicles("UJW8I")
+    deleteVehicles("UJW8I");
   }, 60000);
-
 });
 
 // Fires every 5 seconds. It sends the current location of the vehicles to the users
 setInterval(() => {
-  for(const key of Object.keys(vehicles)) {
+  for (const key of Object.keys(vehicles)) {
     io.emit(`vehicleUpdate-${vehicles[key].id}`, emitTick(vehicles[key]));
   }
 }, 5000);

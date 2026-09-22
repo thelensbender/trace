@@ -1,23 +1,8 @@
 const { buildRoute } = require("./routes.js");
-
-const { getDistance } = require("geolib");
+const { segmentDistance, lerp } = require("../shared/routeMath.js");
 
 function generateSpeed() {
   return Math.random() * (19 - 8) + 8;
-}
-
-function segmentDistance(p1, p2) {
-  return getDistance(
-    { latitude: p1.lat, longitude: p1.lng },
-    { latitude: p2.lat, longitude: p2.lng }
-  );
-}
-
-function lerp(p1, p2, fraction) {
-  return {
-    lat: p1.lat + (p2.lat - p1.lat) * fraction,
-    lng: p1.lng + (p2.lng - p1.lng) * fraction,
-  };
 }
 
 function createVehicle(id, type, initialSegments) {
@@ -36,42 +21,6 @@ function createTrip(route, speed = 8) {
     currentPosition: route[0],
     finished: false,
   };
-}
-
-// Calculates the distance traveled and remaining and return their lat and lng points
-function getRouteProgress(route, distanceTraveled, speed) {
-  let  accumulated = 0;
-  let totalDistance = 0
-  for (let i = 0; i < route.length - 1; i++) {
-    const segLength = segmentDistance(route[i], route[i + 1])
-    totalDistance += segLength;
-  }
-
-  // Estimated time of Arrival
-  const eta = (totalDistance - distanceTraveled)/speed;
-
-  if(distanceTraveled >= totalDistance) {
-    return {
-      progress: {traveled: route,
-      remaining:[]},
-      eta: eta
-    }
-  }
-
-  for (let i = 0; i < route.length - 1; i++) {
-    const segLength = segmentDistance(route[i], route[i + 1])
-    accumulated += segLength;
-    const distanceIntoSegment = segLength - (accumulated - distanceTraveled);
-    const fraction = segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
-
-    if(accumulated > distanceTraveled) {
-      return {
-        progress: {traveled: [...route.slice(0, i + 1), lerp(route[i], route[i + 1], fraction)],
-        remaining:[lerp(route[i], route[i + 1], fraction), ...route.slice(i + 1, route.length)]},
-        eta: eta
-      }
-    }
-  }
 }
 
 function tick(trip, secondsSinceLastTick) {
@@ -93,9 +42,17 @@ function tick(trip, secondsSinceLastTick) {
     const segLength = segmentDistance(route[i], route[i + 1]);
     const pointDistance = accumulated + segLength;
 
-    if (pointDistance > distanceBeforeTick && pointDistance <= newDistance && route[i + 1].isStop) {
+    if (
+      pointDistance > distanceBeforeTick &&
+      pointDistance <= newDistance &&
+      route[i + 1].isStop
+    ) {
       trip.distanceTraveled = pointDistance; // snap exactly to the stop
-      trip.currentPosition = { lat: route[i + 1].lat, lng: route[i + 1].lng, stopName: route[i + 1]?.stopName };
+      trip.currentPosition = {
+        lat: route[i + 1].lat,
+        lng: route[i + 1].lng,
+        stopName: route[i + 1]?.stopName,
+      };
       trip.status = "stopped";
       trip.stopUntil = Date.now() + (20 + Math.random() * 40) * 1000;
       return trip.currentPosition;
@@ -113,8 +70,12 @@ function tick(trip, secondsSinceLastTick) {
 
     if (accumulated + segLength >= trip.distanceTraveled) {
       const distanceIntoSegment = trip.distanceTraveled - accumulated;
-      const fraction = segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
-      trip.currentPosition = { ...lerp(route[i], route[i + 1], fraction), stopName: null };
+      const fraction =
+        segLength === 0 ? 0 : Math.min(distanceIntoSegment / segLength, 1);
+      trip.currentPosition = {
+        ...lerp(route[i], route[i + 1], fraction),
+        stopName: null,
+      };
       return trip.currentPosition;
     }
 
@@ -126,4 +87,9 @@ function tick(trip, secondsSinceLastTick) {
   return trip.currentPosition;
 }
 
-module.exports = { createVehicle, createTrip, generateSpeed, tick, segmentDistance, lerp, getRouteProgress };
+module.exports = {
+  generateSpeed,
+  createVehicle,
+  createTrip,
+  tick,
+};
