@@ -78,9 +78,14 @@ const emitTick = (vehicle) => {
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
-  socket.emit("vehicleList", Object.keys(vehicles));
+  socket.emit(
+    "vehicleList",
+    Object.fromEntries(
+      Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
+    ),
+  );
   for (const key of Object.keys(vehicles)) {
-    socket.emit(`vehicleRoute-${vehicles[key].id}`, vehicles[key].route);
+    socket.emit(`vehicleRoute-${key}`, vehicles[key].route);
   }
   console.log("A client connected:", socket.id);
 

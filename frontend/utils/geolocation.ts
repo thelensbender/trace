@@ -42,11 +42,11 @@ function getUserLocation(): Promise<routePoint | null> {
   }
 }
 
-export async function fetchNearestStop(route:{lat:number, lng:number, isStop: boolean, stopName:string}[]) {
+export async function fetchNearestStop(route:{lat:number, lng:number, isStop: boolean, stopName:string}[], distanceTraveled:number, speed:number) {
   try {
     const userLocation = await getUserLocation();
     console.log(route);
-    return findNearestStop(route, userLocation);
+    return findNearestStop(route, userLocation, distanceTraveled, speed);
   } catch (error) {
     console.error(error);
   }

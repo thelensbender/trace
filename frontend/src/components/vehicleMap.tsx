@@ -42,7 +42,7 @@ type vehicleData = {
   status: string;
   finished: boolean;
   route: [number, number][];
-  fullRoute: routePoint[];
+  fullRoute: { lat: number; lng: number; isStop: boolean; stopName: string }[];
   distance: number;
   progress: { traveled: [number, number][]; remaining: [number, number][] };
   eta: number;
@@ -76,13 +76,12 @@ export default function VehicleMap() {
 
     // Gets the list of vehicles
     socket.on("vehicleList", (data) => {
-      const currentIds = new Set(data);
+      const currentIds = new Set(Object.keys(data));
 
-      // Remove stale vehicles from state
       setVehicles((prev) => {
         const updated: { [id: string]: vehicleData } = {};
-        for (const id of data) {
-          if (prev[id]) updated[id] = prev[id];
+        for (const id of Object.keys(data)) {
+          updated[id] = { ...prev[id], fullRoute: data[id] };
         }
         return updated;
       });
@@ -91,7 +90,7 @@ export default function VehicleMap() {
       for (const id of registeredVehicles.current) {
         if (!currentIds.has(id)) registeredVehicles.current.delete(id);
       }
-      data.forEach((id: string) => {
+      Object.keys(data).forEach((id: string) => {
         if (registeredVehicles.current.has(id)) return;
         registeredVehicles.current.add(id);
 
@@ -110,6 +109,7 @@ export default function VehicleMap() {
           setVehicles((prev) => ({
             ...prev,
             [id]: {
+              ...prev[id],
               ...update.pos,
               type: update.type,
               status: update.status,
@@ -119,6 +119,8 @@ export default function VehicleMap() {
                 traveled: cleanedTraveled,
                 remaining: cleanedRemaining,
               },
+              distance: update.distance,
+              speed: update.speed,
             },
           }));
         });
@@ -143,18 +145,31 @@ export default function VehicleMap() {
 
   // to calculate the nearest stop on clicking a vehicle
   useEffect(() => {
-    if (selectedvehicle === null) {
+    if (selectedvehicle == null) {
       return;
     }
     const vehicle = vehicles[selectedvehicle];
+    if (!vehicle) {
+      return;
+    }
+    console.log(vehicle.fullRoute, vehicle.distance, vehicle.speed);
+    console.log(nearestStop);
 
     async function getNearestStop() {
-      const stop = await fetchNearestStop(vehicle.fullRoute);
-      setNearestStop(stop);
+      if (vehicle.fullRoute) {
+        const stop = await fetchNearestStop(
+          vehicle.fullRoute,
+          vehicle.distance,
+          vehicle.speed,
+        );
+        setNearestStop(stop);
+      } else {
+        return;
+      }
     }
 
     getNearestStop();
-  }, [selectedvehicle]);
+  }, [selectedvehicle, vehicles]);
 
   if (Object.keys(vehicles).length < 1) {
     return <div>Waiting for vehicle data...</div>;
