@@ -152,9 +152,7 @@ export default function VehicleMap() {
     if (!vehicle) {
       return;
     }
-    console.log(vehicle.fullRoute, vehicle.distance, vehicle.speed);
-    console.log(nearestStop);
-
+    let cancelled = false;
     async function getNearestStop() {
       if (vehicle.fullRoute) {
         const stop = await fetchNearestStop(
@@ -162,13 +160,20 @@ export default function VehicleMap() {
           vehicle.distance,
           vehicle.speed,
         );
-        setNearestStop(stop);
+        if (!cancelled) {
+          setNearestStop(stop);
+        }
       } else {
         return;
       }
     }
 
     getNearestStop();
+    console.log(nearestStop);
+
+    return () => {
+    cancelled = true;
+  };
   }, [selectedvehicle, vehicles]);
 
   if (Object.keys(vehicles).length < 1) {
