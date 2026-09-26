@@ -1,7 +1,7 @@
-import {findNearestStop} from "../../shared/routeMath";
+import { findNearestStop } from "../../shared/routeMath";
 import { routePoint } from "@/components/vehicleMap";
 
-function getUserLocation(): Promise<routePoint | null> {
+export function getUserLocation(): Promise<routePoint | null> {
   if ("geolocation" in navigator) {
     return new Promise((resolve, reject) => {
       // 1. Get the current position
@@ -11,7 +11,7 @@ function getUserLocation(): Promise<routePoint | null> {
           const latitude = position.coords.latitude;
           const longitude = position.coords.longitude;
 
-          resolve({ lat: latitude, lng: longitude});
+          resolve({ lat: latitude, lng: longitude });
         },
         (error) => {
           // Error callback
@@ -38,15 +38,27 @@ function getUserLocation(): Promise<routePoint | null> {
       );
     });
   } else {
-    return Promise.reject(new Error("Geolocation is not supported by this browser."));
+    return Promise.reject(
+      new Error("Geolocation is not supported by this browser."),
+    );
   }
 }
 
-export async function fetchNearestStop(route:{lat:number, lng:number, isStop: boolean, stopName:string}[], distanceTraveled:number, speed:number) {
+export async function fetchNearestStop(
+  route: { lat: number; lng: number; isStop: boolean; stopName: string }[],
+  distanceTraveled: number,
+  speed: number,
+  userLocation: { lat: number, lng: number } | null
+) {
+  if(!userLocation) {
+    return;
+  }
   try {
-    const userLocation = await getUserLocation();
-    return findNearestStop(route, userLocation, distanceTraveled, speed);
+    const userLocationVar = userLocation;
+    const stop = findNearestStop(route, userLocationVar, distanceTraveled, speed);
+    return stop;
   } catch (error) {
     console.error(error);
+    return;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import L from "leaflet";
 import {
   MapContainer,
@@ -8,6 +8,7 @@ import {
   TileLayer,
   Polyline,
   Tooltip,
+  CircleMarker,
 } from "react-leaflet";
 import { io } from "socket.io-client";
 import { useState, useEffect } from "react";
@@ -15,8 +16,11 @@ import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
+
+// Components
 import MapClickHandler from "./mapClickHandler";
-import { fetchNearestStop } from "../../utils/geolocation";
+import StopSelector from "./stopSelector";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
@@ -68,8 +72,38 @@ export default function VehicleMap() {
   const [vehicles, setVehicles] = useState<{ [id: string]: vehicleData }>({});
   const [selectedvehicle, setSelectedvehicle] = useState<string | null>(null);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
+  const [userLocation, setUserLocation] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+  const [selectedStop, setSelectedStop] = useState<routePoint | null>(null);
 
   const registeredVehicles = useRef<Set<string>>(new Set());
+
+  const allStops = useMemo(() => {
+    if (selectedvehicle == null) {
+      return [];
+    }
+    const vehicle = vehicles[selectedvehicle];
+    if (!vehicle) {
+      return [];
+    }
+    if(vehicle.fullRoute) {
+      const stops = vehicle.fullRoute.filter((point) => point.isStop);
+      return stops;
+    } else {
+      return [];
+    }
+  }, [selectedvehicle, vehicles]);
+
+  // Get User location at first load
+  useEffect(() => {
+    async function gettingUserLocation() {
+      const userLocation = await getUserLocation();
+      setUserLocation(userLocation);
+    }
+    gettingUserLocation();
+  }, []);
   // useEffect for updating vehicle data
   useEffect(() => {
     const socket = io("http://localhost:5000");
@@ -159,9 +193,11 @@ export default function VehicleMap() {
           vehicle.fullRoute,
           vehicle.distance,
           vehicle.speed,
+          userLocation,
         );
         if (!cancelled) {
           setNearestStop(stop);
+          setSelectedStop(stop);
         }
       } else {
         return;
@@ -169,12 +205,12 @@ export default function VehicleMap() {
     }
 
     getNearestStop();
-    console.log(nearestStop);
+    console.log(allStops);
 
     return () => {
-    cancelled = true;
-  };
-  }, [selectedvehicle, vehicles]);
+      cancelled = true;
+    };
+  }, [allStops, nearestStop, selectedvehicle, userLocation, vehicles]);
 
   if (Object.keys(vehicles).length < 1) {
     return <div>Waiting for vehicle data...</div>;
@@ -194,7 +230,9 @@ export default function VehicleMap() {
 
   return (
     <MapContainer
-      center={[7.517795924487287, 4.52146822874007]}
+      center={
+        userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
+      }
       zoom={16}
       style={{ height: "100vh", width: "100%" }}
     >
@@ -214,6 +252,7 @@ export default function VehicleMap() {
                 }}
                 position={[vehicleData.lat, vehicleData.lng]}
               >
+                <StopSelector allStop={allStops} selectedStop ={selectedStop} onSelectStop ={setSelectedStop}/>
                 {/* Tooltip for selected vehicle */}
                 {selectedvehicle === id && (
                   <Tooltip permanent direction="top" offset={[0, -55]}>
@@ -246,6 +285,22 @@ export default function VehicleMap() {
                   </Tooltip>
                 )}
               </Marker>
+            )}
+
+            {userLocation && (
+              <CircleMarker
+                center={userLocation}
+                radius={6}
+                pathOptions={{
+                  color: "blue",
+                  fillColor: "blue",
+                  fillOpacity: 0.8,
+                }}
+              >
+                <Tooltip permanent direction="top" offset={[0, -8]}>
+                  You&apos;re here
+                </Tooltip>
+              </CircleMarker>
             )}
 
             {selectedvehicle === id && vehicleData.progress?.traveled && (
