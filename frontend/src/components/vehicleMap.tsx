@@ -105,6 +105,7 @@ export default function VehicleMap() {
     }
     gettingUserLocation();
   }, []);
+
   // useEffect for updating vehicle data
   useEffect(() => {
     const socket = io("http://localhost:5000");
@@ -198,19 +199,23 @@ export default function VehicleMap() {
         );
         if (!cancelled) {
           setNearestStop(stop);
-          setSelectedStop(stop);
         }
       } else {
         return;
       }
     }
-
     getNearestStop();
-
     return () => {
       cancelled = true;
     };
   }, [allStops, nearestStop, selectedVehicle, userLocation, vehicles]);
+
+  // useEffect(() => {
+  //   const setSelectedStopCVar = () => {
+  //     setSelectedStop(nearestStop);
+  //   }
+  //   setSelectedStopCVar();
+  // }, [selectedVehicle]);
 
   const stopProgress = useMemo(() => {
     if (selectedStop === null || selectedVehicle === null) {
@@ -231,7 +236,7 @@ export default function VehicleMap() {
   // If Vehicle data is yet to be received
   if (Object.keys(vehicles).length < 1) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-gray-50">
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-gray-50 select-none">
         <style>{`
         @keyframes fadeSwap {
           0%, 45% { opacity: 1; transform: scale(1); }
@@ -300,11 +305,13 @@ export default function VehicleMap() {
           return (
             <React.Fragment key={id}>
               {vehicleData.lat && (
+                // Vehicle Marker
                 <Marker
                   icon={icon}
                   eventHandlers={{
                     click: () => {
                       setSelectedvehicle(id);
+                      setSelectedStop(nearestStop);
                     },
                   }}
                   position={[vehicleData.lat, vehicleData.lng]}
@@ -340,8 +347,30 @@ export default function VehicleMap() {
                       Trip Finished
                     </Tooltip>
                   )}
+
+                  {/* Selected Stop Marker */}
+                  {selectedStop && stopProgress && (
+                    <CircleMarker
+                      center={[selectedStop.lat, selectedStop.lng]}
+                      radius={6}
+                      pathOptions={{
+                        color: "red",
+                        fillColor: "red",
+                        fillOpacity: 0.8,
+                      }}
+                    >
+                      <Tooltip>
+                        {selectedStop?.stopName +
+                          (selectedStop?.stopName === nearestStop?.stopName
+                            ? " is close to you"
+                            : "")}
+                      </Tooltip>
+                    </CircleMarker>
+                  )}
                 </Marker>
               )}
+
+              {/* User Location Marker */}
               {userLocation && (
                 <CircleMarker
                   center={userLocation}
@@ -357,6 +386,8 @@ export default function VehicleMap() {
                   </Tooltip>
                 </CircleMarker>
               )}
+
+              {/* Distance traveled Polyline */}
               {selectedVehicle === id && vehicleData.progress?.traveled && (
                 <Polyline
                   key={vehicleData.progress.traveled.length}
@@ -364,6 +395,8 @@ export default function VehicleMap() {
                   positions={vehicleData.progress.traveled}
                 />
               )}
+
+              {/* Distance remaining Polyline */}
               {selectedVehicle === id && vehicleData.progress?.remaining && (
                 <Polyline
                   key={vehicleData.progress.remaining.length}
