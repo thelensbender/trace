@@ -228,8 +228,40 @@ export default function VehicleMap() {
     );
   }, [selectedStop, selectedVehicle, vehicles]);
 
+  // If Vehicle data is yet to be received
   if (Object.keys(vehicles).length < 1) {
-    return <div>Waiting for vehicle data...</div>;
+    return (
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-gray-50">
+        <style>{`
+        @keyframes fadeSwap {
+          0%, 45% { opacity: 1; transform: scale(1); }
+          50%, 95% { opacity: 0; transform: scale(0.8); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        .vehicle-bus {
+          animation: fadeSwap 3s infinite;
+        }
+        .vehicle-keke {
+          animation: fadeSwap 3s infinite;
+          animation-delay: 1.5s;
+        }
+      `}</style>
+
+        <div className="relative flex h-24 w-24 items-center justify-center">
+          <div className="absolute h-24 w-24 animate-ping rounded-full bg-blue-400 opacity-20"></div>
+          <span className="vehicle-bus absolute text-5xl">🚌</span>
+          <span className="vehicle-keke absolute text-5xl">🛺</span>
+        </div>
+
+        <p className="mt-6 text-lg font-medium text-gray-700">
+          Waiting for vehicle data
+          <span className="inline-block animate-pulse">...</span>
+        </p>
+        <p className="mt-1 text-sm text-gray-400">
+          Connecting to live tracking
+        </p>
+      </div>
+    );
   }
 
   // Vehicle pointers
