@@ -62,6 +62,26 @@ export function getRouteProgress(route, distanceTraveled, speed) {
   };
 }
 
+// ETA of vehicle from current position to selected stop
+export function getDistanceToStop(
+  route,
+  selectedStop,
+  distanceTraveled,
+  speed,
+) {
+  const stopIndex = route.findIndex(
+    (stopPoint) => stopPoint.stopName === selectedStop.stopName,
+  );
+  const truncatedRoute = route.slice(0, stopIndex + 1);
+
+  const stopProgress = getRouteProgress(
+    truncatedRoute,
+    distanceTraveled,
+    speed,
+  );
+  return stopProgress;
+}
+
 // Distance from each stop to user
 export function findNearestStop(route, userLocation, distanceTraveled, speed) {
   const remaining = getRouteProgress(route, distanceTraveled, speed).progress.remaining;

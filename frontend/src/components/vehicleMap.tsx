@@ -17,6 +17,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
+import { getDistanceToStop } from "../../../shared/routeMath";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
@@ -70,7 +71,7 @@ export default function VehicleMap() {
   };
   // List of vehicles
   const [vehicles, setVehicles] = useState<{ [id: string]: vehicleData }>({});
-  const [selectedvehicle, setSelectedvehicle] = useState<string | null>(null);
+  const [selectedVehicle, setSelectedvehicle] = useState<string | null>(null);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
   const [userLocation, setUserLocation] = useState<{
     lat: number;
@@ -81,20 +82,20 @@ export default function VehicleMap() {
   const registeredVehicles = useRef<Set<string>>(new Set());
 
   const allStops = useMemo(() => {
-    if (selectedvehicle == null) {
+    if (selectedVehicle == null) {
       return [];
     }
-    const vehicle = vehicles[selectedvehicle];
+    const vehicle = vehicles[selectedVehicle];
     if (!vehicle) {
       return [];
     }
-    if(vehicle.fullRoute) {
+    if (vehicle.fullRoute) {
       const stops = vehicle.fullRoute.filter((point) => point.isStop);
       return stops;
     } else {
       return [];
     }
-  }, [selectedvehicle, vehicles]);
+  }, [selectedVehicle, vehicles]);
 
   // Get User location at first load
   useEffect(() => {
@@ -179,10 +180,10 @@ export default function VehicleMap() {
 
   // to calculate the nearest stop on clicking a vehicle
   useEffect(() => {
-    if (selectedvehicle == null) {
+    if (selectedVehicle == null) {
       return;
     }
-    const vehicle = vehicles[selectedvehicle];
+    const vehicle = vehicles[selectedVehicle];
     if (!vehicle) {
       return;
     }
@@ -205,12 +206,27 @@ export default function VehicleMap() {
     }
 
     getNearestStop();
-    console.log(allStops);
 
     return () => {
       cancelled = true;
     };
-  }, [allStops, nearestStop, selectedvehicle, userLocation, vehicles]);
+  }, [allStops, nearestStop, selectedVehicle, userLocation, vehicles]);
+
+  const stopProgress = useMemo(() => {
+    if (selectedStop === null || selectedVehicle === null) {
+      return null;
+    }
+    const vehicle = vehicles[selectedVehicle];
+    if (!vehicle) {
+      return null;
+    }
+    return getDistanceToStop(
+      vehicle.fullRoute,
+      selectedStop,
+      vehicle.distance,
+      vehicle.speed,
+    );
+  }, [selectedStop, selectedVehicle, vehicles]);
 
   if (Object.keys(vehicles).length < 1) {
     return <div>Waiting for vehicle data...</div>;
@@ -229,97 +245,104 @@ export default function VehicleMap() {
   });
 
   return (
-    <MapContainer
-      center={
-        userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
-      }
-      zoom={16}
-      style={{ height: "100vh", width: "100%" }}
-    >
-      <MapClickHandler setSelectedVehicle={setSelectedvehicle} />
-      <TileLayer url={tileUrl} eventHandlers={{ tileerror: handleTileError }} />
-      {Object.entries(vehicles).map(([id, vehicleData]) => {
-        const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
-        return (
-          <React.Fragment key={id}>
-            {vehicleData.lat && (
-              <Marker
-                icon={icon}
-                eventHandlers={{
-                  click: () => {
-                    setSelectedvehicle(id);
-                  },
-                }}
-                position={[vehicleData.lat, vehicleData.lng]}
-              >
-                <StopSelector allStop={allStops} selectedStop ={selectedStop} onSelectStop ={setSelectedStop}/>
-                {/* Tooltip for selected vehicle */}
-                {selectedvehicle === id && (
-                  <Tooltip permanent direction="top" offset={[0, -55]}>
-                    {id} <br />
-                    {`Estimated time of arrival is ${vehicleData.eta} mins`}
+    <div>
+      <StopSelector
+        allStop={allStops}
+        selectedStop={selectedStop}
+        onSelectStop={setSelectedStop}
+      />
+      <MapContainer
+        center={
+          userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
+        }
+        zoom={16}
+        style={{ height: "100vh", width: "100%" }}
+      >
+        <MapClickHandler setSelectedVehicle={setSelectedvehicle} />
+        <TileLayer
+          url={tileUrl}
+          eventHandlers={{ tileerror: handleTileError }}
+        />
+        {Object.entries(vehicles).map(([id, vehicleData]) => {
+          const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
+          return (
+            <React.Fragment key={id}>
+              {vehicleData.lat && (
+                <Marker
+                  icon={icon}
+                  eventHandlers={{
+                    click: () => {
+                      setSelectedvehicle(id);
+                    },
+                  }}
+                  position={[vehicleData.lat, vehicleData.lng]}
+                >
+                  {/* Tooltip for selected vehicle */}
+                  {selectedVehicle === id && (
+                    <Tooltip permanent direction="top" offset={[0, -55]}>
+                      {id} <br />
+                      {`Estimated time of arrival is ${vehicleData.eta} mins`}
+                    </Tooltip>
+                  )}
+                  {/* Tool tip to show stop */}
+                  {selectedVehicle !== id &&
+                    vehicleData.status === "stopped" && (
+                      <Tooltip
+                        className="animate-pulse"
+                        permanent
+                        direction="top"
+                        offset={[0, -55]}
+                      >
+                        {id} <br />
+                        {`Stopped at ${vehicleData.stopName}`}
+                      </Tooltip>
+                    )}
+                  {vehicleData.finished && (
+                    <Tooltip
+                      className="animate-pulse"
+                      permanent
+                      direction="top"
+                      offset={[0, -55]}
+                    >
+                      {id} <br />
+                      Trip Finished
+                    </Tooltip>
+                  )}
+                </Marker>
+              )}
+              {userLocation && (
+                <CircleMarker
+                  center={userLocation}
+                  radius={6}
+                  pathOptions={{
+                    color: "blue",
+                    fillColor: "blue",
+                    fillOpacity: 0.8,
+                  }}
+                >
+                  <Tooltip permanent direction="top" offset={[0, -8]}>
+                    You&apos;re here
                   </Tooltip>
-                )}
-
-                {/* Tool tip to show stop */}
-                {selectedvehicle !== id && vehicleData.status === "stopped" && (
-                  <Tooltip
-                    className="animate-pulse"
-                    permanent
-                    direction="top"
-                    offset={[0, -55]}
-                  >
-                    {id} <br />
-                    {`Stopped at ${vehicleData.stopName}`}
-                  </Tooltip>
-                )}
-                {vehicleData.finished && (
-                  <Tooltip
-                    className="animate-pulse"
-                    permanent
-                    direction="top"
-                    offset={[0, -55]}
-                  >
-                    {id} <br />
-                    Trip Finished
-                  </Tooltip>
-                )}
-              </Marker>
-            )}
-
-            {userLocation && (
-              <CircleMarker
-                center={userLocation}
-                radius={6}
-                pathOptions={{
-                  color: "blue",
-                  fillColor: "blue",
-                  fillOpacity: 0.8,
-                }}
-              >
-                <Tooltip permanent direction="top" offset={[0, -8]}>
-                  You&apos;re here
-                </Tooltip>
-              </CircleMarker>
-            )}
-
-            {selectedvehicle === id && vehicleData.progress?.traveled && (
-              <Polyline
-                key={vehicleData.progress.traveled.length}
-                pathOptions={{ color: "blue" }}
-                positions={vehicleData.progress.traveled}
-              />
-            )}
-            {selectedvehicle === id && vehicleData.progress?.remaining && (
-              <Polyline
-                key={vehicleData.progress.remaining.length}
-                pathOptions={{ color: "grey" }}
-                positions={vehicleData.progress.remaining}
-              />
-            )}
-          </React.Fragment>
-        );
-      })}
-    </MapContainer>
+                </CircleMarker>
+              )}
+              {selectedVehicle === id && vehicleData.progress?.traveled && (
+                <Polyline
+                  key={vehicleData.progress.traveled.length}
+                  pathOptions={{ color: "blue" }}
+                  positions={vehicleData.progress.traveled}
+                />
+              )}
+              {selectedVehicle === id && vehicleData.progress?.remaining && (
+                <Polyline
+                  key={vehicleData.progress.remaining.length}
+                  pathOptions={{ color: "grey" }}
+                  positions={vehicleData.progress.remaining}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </MapContainer>
+    </div>
   );
 }

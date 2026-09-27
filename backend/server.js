@@ -32,14 +32,23 @@ const vehicles = {
 
 function addVehicles(id, type, segments) {
   vehicles[id] = createVehicle(id, type, segments);
-  io.emit("vehicleList", Object.keys(vehicles));
+  io.emit(
+    "vehicleList",
+    Object.fromEntries(
+      Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
+    ),
+  );
 }
 
 function deleteVehicles(id) {
   delete vehicles[id];
-  io.emit("vehicleList", Object.keys(vehicles));
+  io.emit(
+    "vehicleList",
+    Object.fromEntries(
+      Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
+    ),
+  );
 }
-
 const emitTick = (vehicle) => {
   if (vehicle.trip.finished) {
     if (vehicle.direction === "to") {
