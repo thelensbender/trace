@@ -54,13 +54,7 @@ export async function fetchNearestStop(
     return;
   }
   try {
-    const userLocationVar = userLocation;
-    const stop = findNearestStop(
-      route,
-      userLocationVar,
-      distanceTraveled,
-      speed,
-    );
+    const stop = findNearestStop(route, userLocation, distanceTraveled, speed);
     return stop;
   } catch (error) {
     console.error(error);

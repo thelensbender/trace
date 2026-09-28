@@ -84,7 +84,8 @@ export function getDistanceToStop(
 
 // Distance from each stop to user
 export function findNearestStop(route, userLocation, distanceTraveled, speed) {
-  const remaining = getRouteProgress(route, distanceTraveled, speed).progress.remaining;
+  const remaining = getRouteProgress(route, distanceTraveled, speed).progress
+    .remaining;
   const stops = remaining.filter((point) => point?.isStop);
   let shortestDistance = Infinity;
   let shortestDistancePoint = null;
