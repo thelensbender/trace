@@ -55,7 +55,7 @@ type vehicleData = {
 };
 
 export default function VehicleMap() {
-  // List of tiles. One as main, the other as fallback incase of network issue or traffic
+  // List of tiles. One as main, the other as fallback in case of network issue or traffic
   const PRIMARY_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   const FALLBACK_TILE_URL =
     "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png";
@@ -69,7 +69,7 @@ export default function VehicleMap() {
       setTileUrl(FALLBACK_TILE_URL);
     }
   };
-  // List of vehicles
+  // List of vehicles and their data
   const [vehicles, setVehicles] = useState<{ [id: string]: vehicleData }>({});
   const [selectedVehicle, setSelectedvehicle] = useState<string | null>(null);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
@@ -77,7 +77,14 @@ export default function VehicleMap() {
     lat: number;
     lng: number;
   } | null>(null);
-  const [selectedStop, setSelectedStop] = useState<routePoint | null>(null);
+  const [manualStop, setManualStop] = useState<{
+    vehicleId: string | null;
+    stop: routePoint | null;
+  } | null>(null);
+  const selectedStop =
+    manualStop && manualStop.vehicleId === selectedVehicle
+      ? manualStop.stop
+      : nearestStop;
 
   const registeredVehicles = useRef<Set<string>>(new Set());
 
@@ -210,13 +217,6 @@ export default function VehicleMap() {
     };
   }, [allStops, nearestStop, selectedVehicle, userLocation, vehicles]);
 
-  // useEffect(() => {
-  //   const setSelectedStopCVar = () => {
-  //     setSelectedStop(nearestStop);
-  //   }
-  //   setSelectedStopCVar();
-  // }, [selectedVehicle]);
-
   const stopProgress = useMemo(() => {
     if (selectedStop === null || selectedVehicle === null) {
       return null;
@@ -286,7 +286,10 @@ export default function VehicleMap() {
       <StopSelector
         allStop={allStops}
         selectedStop={selectedStop}
-        onSelectStop={setSelectedStop}
+        onSelectStop={(stop) => {
+          if (selectedVehicle)
+            setManualStop({ vehicleId: selectedVehicle, stop:stop });
+        }}
       />
       <MapContainer
         center={
@@ -311,7 +314,7 @@ export default function VehicleMap() {
                   eventHandlers={{
                     click: () => {
                       setSelectedvehicle(id);
-                      setSelectedStop(nearestStop);
+                      setManualStop(null);
                     },
                   }}
                   position={[vehicleData.lat, vehicleData.lng]}
@@ -359,11 +362,10 @@ export default function VehicleMap() {
                         fillOpacity: 0.8,
                       }}
                     >
-                      <Tooltip>
-                        {selectedStop?.stopName +
-                          (selectedStop?.stopName === nearestStop?.stopName
-                            ? " is close to you"
-                            : "")}
+                      <Tooltip permanent direction="top" offset={[0, -5]}>
+                        {(selectedStop?.stopName === nearestStop?.stopName
+                          ? "The next closest stop to you is "
+                          : "") + selectedStop?.stopName}
                       </Tooltip>
                     </CircleMarker>
                   )}
