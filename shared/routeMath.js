@@ -70,7 +70,7 @@ export function getDistanceToStop(
   speed,
 ) {
   const stopIndex = route.findIndex(
-    (stopPoint) => stopPoint.stopName === selectedStop.stopName,
+    (stopPoint) => stopPoint?.stopName === selectedStop?.stopName,
   );
   const truncatedRoute = route.slice(0, stopIndex + 1);
 

@@ -17,7 +17,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
-import { getDistanceToStop } from "../../../shared/routeMath";
+import { getDistanceToStop, getRouteProgress } from "../../../shared/routeMath";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
@@ -96,13 +96,37 @@ export default function VehicleMap() {
     if (!vehicle) {
       return [];
     }
-    if (vehicle.fullRoute) {
-      const stops = vehicle.fullRoute.filter((point) => point.isStop);
+    if (!vehicle.fullRoute) {
+      return [];
+    }
+    const remaining = getRouteProgress(
+      vehicle.fullRoute,
+      vehicle.distance,
+      vehicle.speed,
+    ).progress.remaining;
+    if (remaining) {
+      const stops = remaining.filter((point) => point.isStop);
       return stops;
     } else {
       return [];
     }
   }, [selectedVehicle, vehicles]);
+
+  const stopProgress = useMemo(() => {
+    if (selectedStop === null || selectedVehicle === null) {
+      return null;
+    }
+    const vehicle = vehicles[selectedVehicle];
+    if (!vehicle) {
+      return null;
+    }
+    return getDistanceToStop(
+      vehicle.fullRoute,
+      selectedStop,
+      vehicle.distance,
+      vehicle.speed,
+    );
+  }, [selectedStop, selectedVehicle, vehicles]);
 
   // Get User location at first load
   useEffect(() => {
@@ -191,6 +215,9 @@ export default function VehicleMap() {
     if (selectedVehicle == null) {
       return;
     }
+    if (stopProgress !== null && stopProgress.eta <= 0) {
+      setManualStop(null);
+    }
     const vehicle = vehicles[selectedVehicle];
     if (!vehicle) {
       return;
@@ -215,23 +242,14 @@ export default function VehicleMap() {
     return () => {
       cancelled = true;
     };
-  }, [allStops, nearestStop, selectedVehicle, userLocation, vehicles]);
-
-  const stopProgress = useMemo(() => {
-    if (selectedStop === null || selectedVehicle === null) {
-      return null;
-    }
-    const vehicle = vehicles[selectedVehicle];
-    if (!vehicle) {
-      return null;
-    }
-    return getDistanceToStop(
-      vehicle.fullRoute,
-      selectedStop,
-      vehicle.distance,
-      vehicle.speed,
-    );
-  }, [selectedStop, selectedVehicle, vehicles]);
+  }, [
+    allStops,
+    nearestStop,
+    selectedVehicle,
+    stopProgress,
+    userLocation,
+    vehicles,
+  ]);
 
   // If Vehicle data is yet to be received
   if (Object.keys(vehicles).length < 1) {
@@ -288,7 +306,7 @@ export default function VehicleMap() {
         selectedStop={selectedStop}
         onSelectStop={(stop) => {
           if (selectedVehicle)
-            setManualStop({ vehicleId: selectedVehicle, stop:stop });
+            setManualStop({ vehicleId: selectedVehicle, stop: stop });
         }}
       />
       <MapContainer
@@ -362,11 +380,24 @@ export default function VehicleMap() {
                         fillOpacity: 0.8,
                       }}
                     >
-                      <Tooltip permanent direction="top" offset={[0, -5]}>
-                        {(selectedStop?.stopName === nearestStop?.stopName
-                          ? "The next closest stop to you is "
-                          : "") + selectedStop?.stopName}
-                      </Tooltip>
+                      {stopProgress.eta !== 0 && (
+                        <Tooltip permanent direction="top" offset={[0, -5]}>
+                          {stopProgress.eta > 0 ? (
+                            <>
+                              {(selectedStop?.stopName === nearestStop?.stopName
+                                ? "The next closest stop to you is "
+                                : "") + selectedStop?.stopName}
+                              <br />
+                              {selectedVehicle &&
+                                vehicles[selectedVehicle].type && (
+                                  <span className="capitalize">{`${vehicles[selectedVehicle].type} arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}</span>
+                                )}
+                            </>
+                          ) : (
+                            "Already Passed"
+                          )}
+                        </Tooltip>
+                      )}
                     </CircleMarker>
                   )}
                 </Marker>
