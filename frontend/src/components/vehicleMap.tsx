@@ -78,13 +78,9 @@ export default function VehicleMap() {
     lng: number;
   } | null>(null);
   const [manualStop, setManualStop] = useState<{
-    vehicleId: string | null;
-    stop: routePoint | null;
+    vehicleId: string;
+    stop: routePoint;
   } | null>(null);
-  const selectedStop =
-    manualStop && manualStop.vehicleId === selectedVehicle
-      ? manualStop.stop
-      : nearestStop;
 
   const registeredVehicles = useRef<Set<string>>(new Set());
 
@@ -111,6 +107,13 @@ export default function VehicleMap() {
       return [];
     }
   }, [selectedVehicle, vehicles]);
+
+  const isManualStopStillValid =
+    manualStop &&
+    manualStop.vehicleId === selectedVehicle &&
+    allStops.some((stop) => stop.stopName === manualStop.stop.stopName);
+
+  const selectedStop = isManualStopStillValid ? manualStop.stop : nearestStop;
 
   const stopProgress = useMemo(() => {
     if (selectedStop === null || selectedVehicle === null) {
@@ -214,9 +217,6 @@ export default function VehicleMap() {
   useEffect(() => {
     if (selectedVehicle == null) {
       return;
-    }
-    if (stopProgress !== null && stopProgress.eta <= 0) {
-      setManualStop(null);
     }
     const vehicle = vehicles[selectedVehicle];
     if (!vehicle) {
