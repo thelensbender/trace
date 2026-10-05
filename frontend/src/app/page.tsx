@@ -7,7 +7,7 @@ export default function Home() {
     <div>
       {/* <DynamicBusMap/> */}
       <NavBar />
-      <LandingPage/>
+      <main className="px-5"><LandingPage/></main>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export default function HamburgerMenu() {
           };
           return (
             <div key={each.name} className="hover:bg-[#e3e3e4] cursor-pointer px-4 py-3 rounded-full flex justify-between items-center">
-              <Link href="/map" className="text-text text-sm font-semibold">
+              <Link href="/map" className="text text-sm font-semibold">
                 {each.name}
               </Link>
             </div>
