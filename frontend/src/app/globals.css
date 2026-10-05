@@ -1,19 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #4F46E5;
+  --brand-soft: #8B85F5;
+  --page-bg: #F7F7FB;
+  --card: #FFFFFF;
+  --text: #12121A;
+  --text-muted: #4A4F5C;
+  --border: #D9DAE6;
+  --live: #1E9E5A;
+  --error: #D64545;
+}
+
+[data-theme="dark"] {
+  --brand: #8B85F5;
+  --page-bg: #0F1020;
+  --card: #181A30;
+  --text: #F2F3FA;
+  --text-muted: #A9AEC4;
+  --border: #2A2D4A;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--page-bg);
+  --color-foreground: var(--text);
+  --color-brand: var(--brand);
+  --color-card: var(--card);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-live: var(--live);
+  --color-error: var(--error);
+  --font-sans: var(--font-jakarta);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-jakarta), sans-serif;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: var(--logo-size);
+  font-weight: 700;
+  line-height: 1;
+  color: inherit;
+}
+
+.logo-icon {
+  height: 1.15em;
+  width: auto;
+}
+
+.logo-name {
+  position: relative;
+  padding-right: 0.45em;
+}
+
+.logo-dot {
+  position: absolute;
+  top: 0.20em;
+  right: 0.10em;
+  width: 0.28em;
+  height: 0.28em;
+  border-radius: 50%;
+  background: var(--live);
 }

@@ -390,8 +390,8 @@ export default function VehicleMap() {
                               <br />
                               {selectedVehicle &&
                                 vehicles[selectedVehicle].type && (
-                                  <span className="capitalize">{`${vehicles[selectedVehicle].type} arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}</span>
-                                )}
+                                  <> <span className="capitalize">{vehicles[selectedVehicle].type}</span>  {`arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}</>
+                                )}`
                             </>
                           ) : (
                             "Already Passed"
