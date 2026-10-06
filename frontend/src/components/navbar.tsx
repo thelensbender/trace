@@ -1,5 +1,5 @@
 import { Moon, Menu } from "lucide-react";
-import Logo from "./logo";
+import LogoTextOnly from "./logoTextOnly";
 import Link from "next/link";
 export default function NavBar() {
   const tabs = [
@@ -10,10 +10,10 @@ export default function NavBar() {
     { name: "Feedback", link: "/feedback" },
   ];
   return (
-    <div className="flex justify-between items-center px-5 xl:px-25 py-4 border-b border-[#EBECF3]">
-      <Logo />
+    <div className="flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
+      <LogoTextOnly />
       {/* Tab and desktop Navbar */}
-      <nav className="md:flex hidden items-center">
+      <nav className="sm:flex hidden items-center">
         {tabs.map((each) => {
           if (each.name === "Map") {
             return (

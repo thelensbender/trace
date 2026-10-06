@@ -1,4 +1,4 @@
-import DynamicBusMap from "@/components/dynamicMap";
+// import DynamicBusMap from "@/components/dynamicMap";
 import LandingPage from "@/components/landingPage";
 import NavBar from "@/components/navbar";
 
@@ -7,7 +7,7 @@ export default function Home() {
     <div>
       {/* <DynamicBusMap/> */}
       <NavBar />
-      <main className="px-5"><LandingPage/></main>
+      <main><LandingPage/></main>
     </div>
   );
 }
