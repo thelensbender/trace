@@ -11,8 +11,8 @@ export default function Footer() {
   ];
   return (
     <footer className="flex flex-col items-center gap-7 select-none py-12 lg:py-15 px-5 lg:px-20 xl:px-25">
-      <div className="w-full flex flex-col lg:flex-row lg:justify-between gap-5">
-        <div className="flex flex-col items-center gap-2">
+      <div className="w-full flex flex-col items-center lg:flex-row lg:justify-between gap-5">
+        <div className="flex flex-col items-center lg:items-start gap-2">
           <Logo />
           <p className="text-xs sm:text-sm md:text-base lg:text-lg text-muted">
             Built by students for students.
@@ -24,7 +24,7 @@ export default function Footer() {
               <Link
                 key={each.name}
                 href=""
-                className="flex justify-center items-center text-muted text-xs font-semibold cursor-pointer px-2 py-1.5 rounded-full"
+                className="flex justify-center items-center text-muted text-xs lg:text-base font-semibold cursor-pointer px-2 py-1.5 rounded-full"
               >
                 {each.name}
               </Link>

@@ -87,7 +87,7 @@ export default function LandingPage() {
           width={1122}
           height={1402}
           alt="Map screen mockup"
-          className="md:w-100 lg:w-110 drop-shadow-2xl"
+          className="sm:w-100 lg:w-110 drop-shadow-2xl"
         />
       </section>
 

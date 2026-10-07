@@ -23,6 +23,9 @@ import { getDistanceToStop, getRouteProgress } from "../../../shared/routeMath";
 import MapClickHandler from "./mapClickHandler";
 import StopSelector from "./stopSelector";
 
+// Store
+import { useTraceStore } from "@/store/useTraceStore";
+
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
 
@@ -71,7 +74,7 @@ export default function VehicleMap() {
   };
   // List of vehicles and their data
   const [vehicles, setVehicles] = useState<{ [id: string]: vehicleData }>({});
-  const [selectedVehicle, setSelectedvehicle] = useState<string | null>(null);
+  const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
   const [userLocation, setUserLocation] = useState<{
     lat: number;
@@ -316,7 +319,7 @@ export default function VehicleMap() {
         zoom={16}
         style={{ height: "100vh", width: "100%" }}
       >
-        <MapClickHandler setSelectedVehicle={setSelectedvehicle} />
+        <MapClickHandler />
         <TileLayer
           url={tileUrl}
           eventHandlers={{ tileerror: handleTileError }}
@@ -331,7 +334,7 @@ export default function VehicleMap() {
                   icon={icon}
                   eventHandlers={{
                     click: () => {
-                      setSelectedvehicle(id);
+                      useTraceStore.getState().setSelectedVehicle(id);
                       setManualStop(null);
                     },
                   }}
