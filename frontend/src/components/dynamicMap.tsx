@@ -8,7 +8,7 @@ const DynamicMap = dynamic(() => import('./vehicleMap'), {
 
 export default function DynamicBusMap() {
   return(
-    <div className='relative z-1'>
+    <div className='absolute inset-0 z-0'>
       <DynamicMap/>
     </div>
   )

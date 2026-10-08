@@ -33,7 +33,7 @@ const vehicles = {
 function addVehicles(id, type, segments) {
   vehicles[id] = createVehicle(id, type, segments);
   io.emit(
-    "vehicleList",
+    "vehicleID-Routes",
     Object.fromEntries(
       Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
     ),
@@ -43,7 +43,7 @@ function addVehicles(id, type, segments) {
 function deleteVehicles(id) {
   delete vehicles[id];
   io.emit(
-    "vehicleList",
+    "vehicleID-Routes",
     Object.fromEntries(
       Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
     ),
@@ -88,7 +88,7 @@ const emitTick = (vehicle) => {
 // This fires once per client that connects.
 io.on("connection", (socket) => {
   socket.emit(
-    "vehicleList",
+    "vehicleID-Routes",
     Object.fromEntries(
       Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
     ),

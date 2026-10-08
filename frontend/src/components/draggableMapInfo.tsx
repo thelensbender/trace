@@ -29,7 +29,7 @@ export default function DraggableContainer() {
   return (
     <div
       style={{ height }}
-      className="absolute bottom-0 left-0 w-full rounded-t-3xl bg-white"
+      className="absolute  -bottom-10 left-0 z-10 w-full rounded-t-3xl bg-white"
     >
       {/* Drag handle */}
       <div

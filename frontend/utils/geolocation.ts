@@ -1,7 +1,7 @@
 import { findNearestStop } from "../../shared/routeMath";
-import { routePoint } from "@/components/vehicleMap";
+import { routePoint } from "@/store/useTraceStore";
 
-export function getUserLocation(): Promise<routePoint | null> {
+export function getUserLocation(): Promise<{ lat: number; lng: number } | null> {
   if ("geolocation" in navigator) {
     return new Promise((resolve, reject) => {
       // 1. Get the current position
@@ -11,7 +11,7 @@ export function getUserLocation(): Promise<routePoint | null> {
           const latitude = position.coords.latitude;
           const longitude = position.coords.longitude;
 
-          resolve({ lat: latitude, lng: longitude });
+          resolve({ lat: latitude, lng: longitude, });
         },
         (error) => {
           // Error callback
@@ -45,7 +45,7 @@ export function getUserLocation(): Promise<routePoint | null> {
 }
 
 export async function fetchNearestStop(
-  route: { lat: number; lng: number; isStop: boolean; stopName: string }[],
+  route: routePoint[],
   distanceTraveled: number,
   speed: number,
   userLocation: { lat: number; lng: number } | null,

@@ -18,6 +18,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
 import { getDistanceToStop, getRouteProgress } from "../../../shared/routeMath";
+import { routePoint } from "@/store/useTraceStore";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
@@ -25,6 +26,7 @@ import StopSelector from "./stopSelector";
 
 // Store
 import { useTraceStore } from "@/store/useTraceStore";
+import MapControls from "./mapControls";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
@@ -35,27 +37,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-export type routePoint = {
-  lat: number;
-  lng: number;
-  isStop?: boolean;
-  stopName?: string | null;
-};
-
-type vehicleData = {
-  type: string;
-  lat: number;
-  lng: number;
-  stopName: string | null;
-  status: string;
-  finished: boolean;
-  route: [number, number][];
-  fullRoute: { lat: number; lng: number; isStop: boolean; stopName: string }[];
-  distance: number;
-  progress: { traveled: [number, number][]; remaining: [number, number][] };
-  eta: number;
-  speed: number;
-};
 
 export default function VehicleMap() {
   // List of tiles. One as main, the other as fallback in case of network issue or traffic
@@ -73,13 +54,10 @@ export default function VehicleMap() {
     }
   };
   // List of vehicles and their data
-  const [vehicles, setVehicles] = useState<{ [id: string]: vehicleData }>({});
+  const vehicles = useTraceStore((s) => s.vehicles)
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
-  const [userLocation, setUserLocation] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
+  const userLocation = useTraceStore((s) => s.userLocation)
   const [manualStop, setManualStop] = useState<{
     vehicleId: string;
     stop: routePoint;
@@ -138,7 +116,7 @@ export default function VehicleMap() {
   useEffect(() => {
     async function gettingUserLocation() {
       const userLocation = await getUserLocation();
-      setUserLocation(userLocation);
+      useTraceStore.getState().setUserLocation(userLocation);
     }
     gettingUserLocation();
   }, []);
@@ -148,16 +126,10 @@ export default function VehicleMap() {
     const socket = io("http://localhost:5000");
 
     // Gets the list of vehicles
-    socket.on("vehicleList", (data) => {
+    socket.on("vehicleID-Routes", (data) => {
       const currentIds = new Set(Object.keys(data));
 
-      setVehicles((prev) => {
-        const updated: { [id: string]: vehicleData } = {};
-        for (const id of Object.keys(data)) {
-          updated[id] = { ...prev[id], fullRoute: data[id] };
-        }
-        return updated;
-      });
+      useTraceStore.getState().addVehicleFullRoute(data);
 
       // Remove stale IDs from registeredVehicles so a reused ID gets fresh listeners
       for (const id of registeredVehicles.current) {
@@ -179,23 +151,7 @@ export default function VehicleMap() {
               return [each.lat, each.lng];
             },
           );
-          setVehicles((prev) => ({
-            ...prev,
-            [id]: {
-              ...prev[id],
-              ...update.pos,
-              type: update.type,
-              status: update.status,
-              eta: (update.eta / 60).toFixed(1),
-              finished: update.finished,
-              progress: {
-                traveled: cleanedTraveled,
-                remaining: cleanedRemaining,
-              },
-              distance: update.distance,
-              speed: update.speed,
-            },
-          }));
+          useTraceStore.getState().updateVehiclePosition(update, id, cleanedRemaining, cleanedTraveled)
         });
 
         // Updates the route of each vehicle
@@ -203,10 +159,7 @@ export default function VehicleMap() {
           const cleanedRoute = route.map((each: routePoint) => {
             return [each.lat, each.lng];
           });
-          setVehicles((prev) => ({
-            ...prev,
-            [id]: { ...prev[id], route: cleanedRoute, fullRoute: route },
-          }));
+          useTraceStore.getState().updateVehicleRoute(cleanedRoute, route, id)
         });
       });
     });
@@ -317,9 +270,11 @@ export default function VehicleMap() {
           userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
         }
         zoom={16}
+        zoomControl={false}
         style={{ height: "100vh", width: "100%" }}
       >
         <MapClickHandler />
+        <MapControls/>
         <TileLayer
           url={tileUrl}
           eventHandlers={{ tileerror: handleTileError }}

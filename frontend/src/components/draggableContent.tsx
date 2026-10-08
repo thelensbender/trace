@@ -1,9 +1,77 @@
-
+import { useTraceStore } from "@/store/useTraceStore";
+import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
 
 export default function ContainerContent() {
+  const vehicles = useTraceStore((s) => s.vehicles);
+  const vehiclesPopulation = Object.keys(vehicles).length;
+  const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
+
+  let selectedVehicleDetails;
+
+  if (selectedVehicle) {
+    selectedVehicleDetails = vehicles?.[selectedVehicle];
+  }
+  if (!selectedVehicle) {
+    return (
+      <div className="px-3 text-muted text-xs sm:text-sm md:text-base text-center">{`${vehiclesPopulation}  ${vehiclesPopulation > 1 ? "vehicles" : "vehicle"} running. Tap one to see its arrival time`}</div>
+    );
+  }
   return (
-    <div>
-      {/* {If} */}
+    <div className="px-3 flex flex-col gap-4">
+      {/* Selected Vehicle Data */}
+      <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-full flex items-center bg-brand">
+              {selectedVehicleDetails &&
+              selectedVehicleDetails.type === "bus" ? (
+                <Bus color="white" size={20} />
+              ) : (
+                <Scooter color="white" size={20} />
+              )}
+            </div>
+            <p className="text-lg font-semibold">{selectedVehicle}</p>
+          </div>
+          <p className="text-xs text-muted">Towards Faj Bus Stop</p>
+          <div className="flex items-center gap-1">
+            <Clock size={17} color="#4A4F5C" />
+            <p className="text-xs text-muted">
+              Trip ends in{" "}
+              {`${selectedVehicleDetails && selectedVehicleDetails.eta + (selectedVehicleDetails.eta > 1 ? " mins" : " min")}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-2">
+          <div className="p-1.5 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
+            <X color="#4A4F5C" size={18} />
+          </div>
+          <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
+            <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
+            <p>Moving</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stops */}
+      <div className="p-4 shadow flex flex-col gap-2 rounded-lg">
+        <div className="flex justify-between">
+          <div>
+            <p className="text-brand text-xs">NEAREST TO YOU</p>
+            <p className="text-lg font-semibold">Fajuyi Hall</p>
+          </div>
+          <button className="flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg">
+            <p className="text-muted text-xs">Change Stop</p>
+            <ChevronDown size={16} color="#4A4F5C" />
+          </button>
+        </div>
+
+        {/* Arrival window */}
+        <p className="text-brand text-lg font-semibold">
+          {`${selectedVehicleDetails && selectedVehicleDetails.eta + (selectedVehicleDetails.eta > 1 ? " mins" : " min")}`}{" "}
+          <span className="text-xs text-muted font-normal">arrival window</span>
+        </p>
+      </div>
     </div>
-  )
+  );
 }
