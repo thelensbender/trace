@@ -37,7 +37,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-
 export default function VehicleMap() {
   // List of tiles. One as main, the other as fallback in case of network issue or traffic
   const PRIMARY_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -54,10 +53,10 @@ export default function VehicleMap() {
     }
   };
   // List of vehicles and their data
-  const vehicles = useTraceStore((s) => s.vehicles)
+  const vehicles = useTraceStore((s) => s.vehicles);
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
-  const userLocation = useTraceStore((s) => s.userLocation)
+  const userLocation = useTraceStore((s) => s.userLocation);
   const [manualStop, setManualStop] = useState<{
     vehicleId: string;
     stop: routePoint;
@@ -115,8 +114,12 @@ export default function VehicleMap() {
   // Get User location at first load
   useEffect(() => {
     async function gettingUserLocation() {
-      const userLocation = await getUserLocation();
-      useTraceStore.getState().setUserLocation(userLocation);
+      try {
+        const userLocation = await getUserLocation();
+        useTraceStore.getState().setUserLocation(userLocation);
+      } catch (error) {
+        console.warn("Could not get user location:", error);
+      }
     }
     gettingUserLocation();
   }, []);
@@ -151,7 +154,14 @@ export default function VehicleMap() {
               return [each.lat, each.lng];
             },
           );
-          useTraceStore.getState().updateVehiclePosition(update, id, cleanedRemaining, cleanedTraveled)
+          useTraceStore
+            .getState()
+            .updateVehiclePosition(
+              update,
+              id,
+              cleanedRemaining,
+              cleanedTraveled,
+            );
         });
 
         // Updates the route of each vehicle
@@ -159,7 +169,7 @@ export default function VehicleMap() {
           const cleanedRoute = route.map((each: routePoint) => {
             return [each.lat, each.lng];
           });
-          useTraceStore.getState().updateVehicleRoute(cleanedRoute, route, id)
+          useTraceStore.getState().updateVehicleRoute(cleanedRoute, route, id);
         });
       });
     });
@@ -274,7 +284,7 @@ export default function VehicleMap() {
         style={{ height: "100vh", width: "100%" }}
       >
         <MapClickHandler />
-        <MapControls/>
+        <MapControls />
         <TileLayer
           url={tileUrl}
           eventHandlers={{ tileerror: handleTileError }}
@@ -348,8 +358,15 @@ export default function VehicleMap() {
                               <br />
                               {selectedVehicle &&
                                 vehicles[selectedVehicle].type && (
-                                  <> <span className="capitalize">{vehicles[selectedVehicle].type}</span>  {`arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}</>
-                                )}`
+                                  <>
+                                    {" "}
+                                    <span className="capitalize">
+                                      {vehicles[selectedVehicle].type}
+                                    </span>{" "}
+                                    {`arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}
+                                  </>
+                                )}
+                              `
                             </>
                           ) : (
                             "Already Passed"

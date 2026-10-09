@@ -1,4 +1,4 @@
-import { useTraceStore } from "@/store/useTraceStore";
+import { useTraceStore, vehicleData } from "@/store/useTraceStore";
 import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
 
 export default function ContainerContent() {
@@ -6,7 +6,7 @@ export default function ContainerContent() {
   const vehiclesPopulation = Object.keys(vehicles).length;
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
 
-  let selectedVehicleDetails;
+  let selectedVehicleDetails: vehicleData | null = null;
 
   if (selectedVehicle) {
     selectedVehicleDetails = vehicles?.[selectedVehicle];
@@ -33,6 +33,7 @@ export default function ContainerContent() {
             <p className="text-lg font-semibold">{selectedVehicle}</p>
           </div>
           <p className="text-xs text-muted">Towards Faj Bus Stop</p>
+          {/* Time of arrival */}
           <div className="flex items-center gap-1">
             <Clock size={17} color="#4A4F5C" />
             <p className="text-xs text-muted">
@@ -43,7 +44,7 @@ export default function ContainerContent() {
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          <div className="p-1.5 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
+          <div className="p-1 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
             <X color="#4A4F5C" size={18} />
           </div>
           <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
@@ -54,7 +55,7 @@ export default function ContainerContent() {
       </div>
 
       {/* Stops */}
-      <div className="p-4 shadow flex flex-col gap-2 rounded-lg">
+      <div className="p-4 shadow-sm flex flex-col gap-2 rounded-lg">
         <div className="flex justify-between">
           <div>
             <p className="text-brand text-xs">NEAREST TO YOU</p>
@@ -67,10 +68,85 @@ export default function ContainerContent() {
         </div>
 
         {/* Arrival window */}
-        <p className="text-brand text-lg font-semibold">
+        <p className="text-brand text-xl font-bold">
           {`${selectedVehicleDetails && selectedVehicleDetails.eta + (selectedVehicleDetails.eta > 1 ? " mins" : " min")}`}{" "}
           <span className="text-xs text-muted font-normal">arrival window</span>
         </p>
+      </div>
+
+      {/* Vehicles */}
+      <div className="flex flex-col gap-3">
+        {/* Headings */}
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">Vehicles</h2>
+          <p className="text-muted text-xs sm:text-sm md:text-base">{`${vehiclesPopulation}  ${vehiclesPopulation > 1 ? "active vehicles" : "active vehicle"}`}</p>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          {Object.keys(vehicles).map((vehicleID) => {
+            if (vehicleID === selectedVehicle) {
+              return (
+                <div key={vehicleID} className="bg-[#e9edfe] p-3 flex items-center justify-between rounded-lg shadow-sm">
+                  <div className="flex items-center gap-3">
+                    {/* Vehicle Icon */}
+                    <div className="p-1.5 h-fit w-fit rounded-full flex items-center bg-brand">
+                      {selectedVehicleDetails &&
+                      selectedVehicleDetails.type === "bus" ? (
+                        <Bus color="white" size={20} />
+                      ) : (
+                        <Scooter color="white" size={20} />
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold h-fit w-fit">
+                          {selectedVehicle}
+                        </p>
+                        <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
+                          Selected
+                        </p>
+                      </div>
+                      <p className="text-xs text-muted">Towards Fajuyi Hall</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
+                    <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
+                    <p className="capitalize">{selectedVehicleDetails?.status}</p>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div key={vehicleID} className="p-3 flex items-center justify-between rounded-lg shadow-sm">
+                <div className="flex items-center gap-3">
+                  {/* Vehicle Icon */}
+                  <div className="p-1.5 h-fit w-fit rounded-full flex items-center bg-brand">
+                    {selectedVehicleDetails &&
+                    selectedVehicleDetails.type === "bus" ? (
+                      <Bus color="white" size={20} />
+                    ) : (
+                      <Scooter color="white" size={20} />
+                    )}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold h-fit w-fit">
+                        {selectedVehicle}
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted">Towards Fajuyi Hall</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
+                  <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
+                  <p className="capitalize">{selectedVehicleDetails?.status}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
