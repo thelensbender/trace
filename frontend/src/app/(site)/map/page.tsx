@@ -7,7 +7,7 @@ export default function Map() {
   const filter = ["All", "Bus", "Keke", "All routes"]
   return (
     <div className="relative h-screen overflow-y-scroll overflow-x-hidden">
-      <nav className="absolute z-10 top-7 left-3 flex items-center">
+      <nav className="absolute z-10 top-4 left-3 flex items-center">
         {filter.map((each) => {
           if (each === "All") {
             return (

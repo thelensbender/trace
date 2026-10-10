@@ -22,7 +22,6 @@ import { routePoint } from "@/store/useTraceStore";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
-import StopSelector from "./stopSelector";
 
 // Hooks
 import { useStopProgress, useSelectedStop } from "@/hooks/useStops";
