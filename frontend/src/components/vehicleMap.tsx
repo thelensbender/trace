@@ -108,7 +108,7 @@ export default function VehicleMap() {
   // useEffect for updating vehicle data
   useEffect(() => {
     // const socket = io("http://localhost:5000");
-    const socket = io("http://172.24.186.4:5000");
+    const socket = io("http://10.61.215.4:5000");
 
     // Gets the list of vehicles
     socket.on("vehicleID-Routes", (data) => {
@@ -249,14 +249,6 @@ export default function VehicleMap() {
 
   return (
     <div>
-      <StopSelector
-        allStop={allStops}
-        selectedStop={selectedStop}
-        onSelectStop={(stop) => {
-          if (selectedVehicle)
-            useTraceStore.getState().setManualStop({ vehicleId: selectedVehicle, stop: stop });
-        }}
-      />
       <MapContainer
         center={
           userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
@@ -288,31 +280,6 @@ export default function VehicleMap() {
                   }}
                   position={[vehicleData.lat, vehicleData.lng]}
                 >
-                  {/* Tool tip to show stop */}
-                  {selectedVehicle !== id &&
-                    vehicleData.status === "stopped" && (
-                      <Tooltip
-                        className="animate-pulse"
-                        permanent
-                        direction="top"
-                        offset={[0, -55]}
-                      >
-                        {id} <br />
-                        {`Stopped at ${vehicleData.stopName}`}
-                      </Tooltip>
-                    )}
-                  {vehicleData.finished && (
-                    <Tooltip
-                      className="animate-pulse"
-                      permanent
-                      direction="top"
-                      offset={[0, -55]}
-                    >
-                      {id} <br />
-                      Trip Finished
-                    </Tooltip>
-                  )}
-
                   {/* Selected Stop Marker */}
                   {selectedStop && stopProgress && (
                     <CircleMarker

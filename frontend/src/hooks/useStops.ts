@@ -37,7 +37,7 @@ export function useSelectedStop(): routePoint | null {
     manualStop.vehicleId === selectedVehicle &&
     allStops.some((stop) => stop.stopName === manualStop.stop.stopName);
 
-  return isManualStopStillValid ? manualStop.stop : nearestStop;
+  return isManualStopStillValid ? manualStop.stop : (nearestStop ? nearestStop : allStops[0]);
 }
 
 // 3. Distance / ETA to the selected stop
@@ -58,4 +58,25 @@ export function useStopProgress() {
       vehicle.speed,
     );
   }, [selectedStop, selectedVehicle, vehicles]);
+}
+
+export function useNextStops() {
+  const vehicles = useTraceStore((s) => s.vehicles);
+
+  return useMemo(() => {
+    const result: { [id: string]: routePoint[] } = {};
+
+    for (const [id, vehicle] of Object.entries(vehicles)) {
+      if (!vehicle.fullRoute) continue;
+
+      const { progress } = getRouteProgress(
+        vehicle.fullRoute,
+        vehicle.distance,
+        vehicle.speed,
+      );
+      result[id] = progress.remaining.filter((p: routePoint) => p.isStop);
+    }
+
+    return result;
+  }, [vehicles]);
 }

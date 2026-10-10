@@ -1,6 +1,11 @@
 "use client";
 
-import { useSelectedStop, useStopProgress } from "@/hooks/useStops";
+import {
+  useAllStops,
+  useNextStops,
+  useSelectedStop,
+  useStopProgress,
+} from "@/hooks/useStops";
 import { useTraceStore, vehicleData } from "@/store/useTraceStore";
 import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
 import { flyToWithOffset } from "../../utils/mapHelper";
@@ -16,6 +21,8 @@ export default function ContainerContent() {
   const selectedStop = useSelectedStop();
   const stopProgress = useStopProgress();
   const [showStops, setShowStops] = useState(false);
+  const allStops = useAllStops();
+  const nextStops = useNextStops();
   let selectedVehicleDetails: vehicleData | null =
     selectedVehicle !== null ? (vehicles[selectedVehicle] ?? null) : null;
 
@@ -47,7 +54,7 @@ export default function ContainerContent() {
             </div>
             <p className="text-lg font-semibold">{selectedVehicle}</p>
           </div>
-          <p className="text-xs text-muted">Towards Faj Bus Stop</p>
+          <p className="text-xs text-muted">{`${allStops && allStops[0]?.stopName ? "Close to " + allStops[0]?.stopName : ""}`}</p>
           {/* Time of arrival */}
           <div className="flex items-center gap-1">
             <Clock size={17} color="#4A4F5C" />
@@ -83,7 +90,7 @@ export default function ContainerContent() {
         <div className="flex justify-between">
           <div>
             {nearestStop?.stopName === selectedStop?.stopName ? (
-              <p className="text-brand text-xs">NEAREST TO YOU</p>
+              <p className="text-brand text-xs">NEAREST STOP TO YOU</p>
             ) : (
               <p className="text-brand text-xs">SELECTED STOP</p>
             )}
@@ -112,7 +119,9 @@ export default function ContainerContent() {
             </span>
           </p>
         ) : (
-          <p className="text-brand text-xl font-bold">Already Passed</p>
+          <p className="text-brand text-xl font-bold">
+            {allStops.length === 0 ? "Trip ended" : "Already passed."}
+          </p>
         )}
       </div>
 
@@ -126,6 +135,7 @@ export default function ContainerContent() {
 
         <div className="flex flex-col gap-3">
           {Object.keys(vehicles).map((vehicleID) => {
+            const stopsForThisVehicle = nextStops[vehicleID];
             if (vehicleID === selectedVehicle) {
               return (
                 <div
@@ -152,13 +162,16 @@ export default function ContainerContent() {
                       )}
                     </div>
                     <div>
+                      {/* Selected indicator */}
                       <div className="flex items-center gap-2">
                         <p className="font-semibold h-fit w-fit">{vehicleID}</p>
                         <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
                           Selected
                         </p>
                       </div>
-                      <p className="text-xs text-muted">Towards Fajuyi Hall</p>
+                      <p className="text-xs text-muted">
+                        {`${allStops && allStops[0]?.stopName ? "Close to " + allStops[0]?.stopName : (vehicles && vehicles[vehicleID]?.eta === 0 && allStops.length === 0 ? "Trip ended" : "")}`}
+                      </p>
                     </div>
                   </div>
 
@@ -204,7 +217,7 @@ export default function ContainerContent() {
                     <div className="flex items-center gap-2">
                       <p className="font-semibold h-fit w-fit">{vehicleID}</p>
                     </div>
-                    <p className="text-xs text-muted">Towards Fajuyi Hall</p>
+                    <p className="text-xs text-muted">{`${stopsForThisVehicle && stopsForThisVehicle[0]?.stopName ? "Close to " + stopsForThisVehicle[0]?.stopName : (vehicles && vehicles[vehicleID]?.eta === 0 && stopsForThisVehicle.length === 0 ? "Trip ended" : "")}`}</p>
                   </div>
                 </div>
 
