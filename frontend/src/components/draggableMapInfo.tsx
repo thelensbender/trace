@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import ContainerContent from "./draggableContent";
 
 export default function DraggableContainer() {
-  const [height, setHeight] = useState(300);
+  const [height, setHeight] = useState(400);
   const startY = useRef(0);
-  const startHeight = useRef(300);
+  const startHeight = useRef(400);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     startY.current = e.clientY;
@@ -15,7 +15,7 @@ export default function DraggableContainer() {
     const handlePointerMove = (e: PointerEvent) => {
       const delta = startY.current - e.clientY;
 
-      setHeight(Math.min(600, Math.max(150, startHeight.current + delta)));
+      setHeight(Math.min(600, Math.max(350, startHeight.current + delta)));
     };
 
     const handlePointerUp = () => {

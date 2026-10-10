@@ -17,7 +17,7 @@ export default function ContainerContent() {
     );
   }
   return (
-    <div className="px-3 flex flex-col gap-4">
+    <div className="px-3 pb-5 flex flex-col gap-4 bg-white">
       {/* Selected Vehicle Data */}
       <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
         <div className="flex flex-col gap-2">
@@ -44,12 +44,18 @@ export default function ContainerContent() {
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          <div className="p-1 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
+          <div
+          onClick={() => useTraceStore.getState().setSelectedVehicle(null)}
+          className="p-1 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
             <X color="#4A4F5C" size={18} />
           </div>
-          <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
-            <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
-            <p>Moving</p>
+          <div
+            className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[selectedVehicle]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
+          >
+            <div
+              className={`w-fit p-0.75 rounded-full ${vehicles[selectedVehicle]?.status === "moving" ? "bg-live animate-ping" : "bg-[#989aa1]"}`}
+            ></div>
+            <p className="capitalize">{vehicles[selectedVehicle]?.status}</p>
           </div>
         </div>
       </div>
@@ -86,12 +92,15 @@ export default function ContainerContent() {
           {Object.keys(vehicles).map((vehicleID) => {
             if (vehicleID === selectedVehicle) {
               return (
-                <div key={vehicleID} className="bg-[#e9edfe] p-3 flex items-center justify-between rounded-lg shadow-sm">
+                <div
+                  key={vehicleID}
+                  className="bg-[#e9edfe] p-3 flex items-center justify-between rounded-lg shadow-sm"
+                >
                   <div className="flex items-center gap-3">
                     {/* Vehicle Icon */}
                     <div className="p-1.5 h-fit w-fit rounded-full flex items-center bg-brand">
-                      {selectedVehicleDetails &&
-                      selectedVehicleDetails.type === "bus" ? (
+                      {vehicles[vehicleID] &&
+                      vehicles[vehicleID].type === "bus" ? (
                         <Bus color="white" size={20} />
                       ) : (
                         <Scooter color="white" size={20} />
@@ -99,9 +108,7 @@ export default function ContainerContent() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold h-fit w-fit">
-                          {selectedVehicle}
-                        </p>
+                        <p className="font-semibold h-fit w-fit">{vehicleID}</p>
                         <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
                           Selected
                         </p>
@@ -110,38 +117,52 @@ export default function ContainerContent() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
-                    <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
-                    <p className="capitalize">{selectedVehicleDetails?.status}</p>
+                  <div
+                    className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[vehicleID]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
+                  >
+                    <div
+                      className={`w-fit p-0.75 rounded-full ${vehicles[vehicleID]?.status === "moving" ? "bg-live animate-ping" : "bg-[#989aa1]"}`}
+                    ></div>
+                    <p className="capitalize">{vehicles[vehicleID]?.status}</p>
                   </div>
                 </div>
               );
             }
+
+            // Non selected vehicle
             return (
-              <div key={vehicleID} className="p-3 flex items-center justify-between rounded-lg shadow-sm">
+              <div
+                key={vehicleID}
+                className="p-3 flex items-center justify-between rounded-lg shadow-sm"
+                onClick={() =>
+                  useTraceStore.getState().setSelectedVehicle(vehicleID)
+                }
+              >
                 <div className="flex items-center gap-3">
                   {/* Vehicle Icon */}
-                  <div className="p-1.5 h-fit w-fit rounded-full flex items-center bg-brand">
-                    {selectedVehicleDetails &&
-                    selectedVehicleDetails.type === "bus" ? (
-                      <Bus color="white" size={20} />
+                  <div className="p-1.5 h-fit w-fit rounded-full flex items-center bg-[#e9edfe]">
+                    {vehicles[vehicleID] &&
+                    vehicles[vehicleID].type === "bus" ? (
+                      <Bus color="black" size={20} />
                     ) : (
-                      <Scooter color="white" size={20} />
+                      <Scooter color="black" size={20} />
                     )}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold h-fit w-fit">
-                        {selectedVehicle}
-                      </p>
+                      <p className="font-semibold h-fit w-fit">{vehicleID}</p>
                     </div>
                     <p className="text-xs text-muted">Towards Fajuyi Hall</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 px-2 py-0.75 rounded-full text-xs text-live bg-[#83F7A9]">
-                  <div className="bg-live w-fit p-0.75 rounded-full animate-ping"></div>
-                  <p className="capitalize">{selectedVehicleDetails?.status}</p>
+                <div
+                  className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[vehicleID]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#e9edfe]"}`}
+                >
+                  <div
+                    className={`w-fit p-0.75 rounded-full ${vehicles[vehicleID]?.status === "moving" ? "bg-live animate-ping" : "bg-[#bbbdc4]"}`}
+                  ></div>
+                  <p className="capitalize">{vehicles[vehicleID]?.status}</p>
                 </div>
               </div>
             );

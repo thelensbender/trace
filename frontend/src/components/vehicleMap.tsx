@@ -126,7 +126,8 @@ export default function VehicleMap() {
 
   // useEffect for updating vehicle data
   useEffect(() => {
-    const socket = io("http://localhost:5000");
+    // const socket = io("http://localhost:5000");
+    const socket = io("http://172.24.186.4:5000");
 
     // Gets the list of vehicles
     socket.on("vehicleID-Routes", (data) => {
