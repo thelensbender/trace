@@ -1,12 +1,27 @@
+"use client";
+
+import { useSelectedStop, useStopProgress } from "@/hooks/useStops";
 import { useTraceStore, vehicleData } from "@/store/useTraceStore";
 import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
+import { flyToWithOffset } from "../../utils/mapHelper";
+import { useState } from "react";
+import StopListPicker from "./stoplistpicker";
 
 export default function ContainerContent() {
+  const mapV = useTraceStore((s) => s.map);
   const vehicles = useTraceStore((s) => s.vehicles);
   const vehiclesPopulation = Object.keys(vehicles).length;
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
+  const nearestStop = useTraceStore((s) => s.nearestStop);
+  const selectedStop = useSelectedStop();
+  const stopProgress = useStopProgress();
+  const [showStops, setShowStops] = useState(false);
+  let selectedVehicleDetails: vehicleData | null =
+    selectedVehicle !== null ? (vehicles[selectedVehicle] ?? null) : null;
 
-  let selectedVehicleDetails: vehicleData | null = null;
+  const eta = selectedVehicleDetails
+    ? Math.ceil(selectedVehicleDetails.eta)
+    : null;
 
   if (selectedVehicle) {
     selectedVehicleDetails = vehicles?.[selectedVehicle];
@@ -36,17 +51,20 @@ export default function ContainerContent() {
           {/* Time of arrival */}
           <div className="flex items-center gap-1">
             <Clock size={17} color="#4A4F5C" />
+
             <p className="text-xs text-muted">
-              Trip ends in{" "}
-              {`${selectedVehicleDetails && selectedVehicleDetails.eta + (selectedVehicleDetails.eta > 1 ? " mins" : " min")}`}
+              {selectedVehicleDetails?.finished
+                ? "Trip ended"
+                : `Trip ends in ${eta} ${eta === 1 ? "min" : "mins"}`}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-2">
           <div
-          onClick={() => useTraceStore.getState().setSelectedVehicle(null)}
-          className="p-1 w-fit rounded-full flex items-center bg-[#c7c9d6b4]">
+            onClick={() => useTraceStore.getState().setSelectedVehicle(null)}
+            className="p-1 w-fit rounded-full flex items-center bg-[#c7c9d6b4]"
+          >
             <X color="#4A4F5C" size={18} />
           </div>
           <div
@@ -64,20 +82,38 @@ export default function ContainerContent() {
       <div className="p-4 shadow-sm flex flex-col gap-2 rounded-lg">
         <div className="flex justify-between">
           <div>
-            <p className="text-brand text-xs">NEAREST TO YOU</p>
-            <p className="text-lg font-semibold">Fajuyi Hall</p>
+            {nearestStop?.stopName === selectedStop?.stopName ? (
+              <p className="text-brand text-xs">NEAREST TO YOU</p>
+            ) : (
+              <p className="text-brand text-xs">SELECTED STOP</p>
+            )}
+            <p className="text-lg font-semibold">{selectedStop?.stopName}</p>
           </div>
-          <button className="flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg">
+          <button
+            onClick={() => setShowStops(true)}
+            className="relative flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg"
+          >
             <p className="text-muted text-xs">Change Stop</p>
             <ChevronDown size={16} color="#4A4F5C" />
           </button>
+          <StopListPicker
+            open={showStops}
+            onClose={() => setShowStops(false)}
+          />
         </div>
 
         {/* Arrival window */}
-        <p className="text-brand text-xl font-bold">
-          {`${selectedVehicleDetails && selectedVehicleDetails.eta + (selectedVehicleDetails.eta > 1 ? " mins" : " min")}`}{" "}
-          <span className="text-xs text-muted font-normal">arrival window</span>
-        </p>
+        {stopProgress && stopProgress?.eta > 0 ? (
+          <p className="text-brand text-xl font-bold">
+            {`${stopProgress && Number((stopProgress.eta / 60).toFixed(1)) + (Number((stopProgress.eta / 60).toFixed(1)) > 1 ? " mins" : " min")}`}
+            <span className="text-xs text-muted font-normal">
+              {" "}
+              arrival window
+            </span>
+          </p>
+        ) : (
+          <p className="text-brand text-xl font-bold">Already Passed</p>
+        )}
       </div>
 
       {/* Vehicles */}
@@ -95,6 +131,15 @@ export default function ContainerContent() {
                 <div
                   key={vehicleID}
                   className="bg-[#e9edfe] p-3 flex items-center justify-between rounded-lg shadow-sm"
+                  onClick={() => {
+                    const vehiclePosition = {
+                      lat: vehicles[vehicleID].lat,
+                      lng: vehicles[vehicleID].lng,
+                    };
+                    if (mapV && vehiclePosition) {
+                      flyToWithOffset(mapV, vehiclePosition, 17, 200);
+                    }
+                  }}
                 >
                   <div className="flex items-center gap-3">
                     {/* Vehicle Icon */}
@@ -134,9 +179,16 @@ export default function ContainerContent() {
               <div
                 key={vehicleID}
                 className="p-3 flex items-center justify-between rounded-lg shadow-sm"
-                onClick={() =>
-                  useTraceStore.getState().setSelectedVehicle(vehicleID)
-                }
+                onClick={() => {
+                  useTraceStore.getState().setSelectedVehicle(vehicleID);
+                  const vehiclePosition = {
+                    lat: vehicles[vehicleID].lat,
+                    lng: vehicles[vehicleID].lng,
+                  };
+                  if (mapV && vehiclePosition) {
+                    flyToWithOffset(mapV, vehiclePosition, 17, 100);
+                  }
+                }}
               >
                 <div className="flex items-center gap-3">
                   {/* Vehicle Icon */}

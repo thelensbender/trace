@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Map as LeafletMap } from "leaflet";
 
 export type routePoint = {
   lat: number;
@@ -35,6 +36,9 @@ type vehicleUpdateData = {
 };
 
 type traceStore = {
+  map: LeafletMap | null;
+  setMap: (map: LeafletMap | null) => void;
+
   vehicles: { [id: string]: vehicleData };
   updateVehicle: (id: string, patch: Partial<vehicleData>) => void;
   addVehicleFullRoute: (routes: { [id: string]: routePoint[] }) => void;
@@ -44,16 +48,34 @@ type traceStore = {
     cleanedRemaining: [number, number][],
     cleanedTraveled: [number, number][],
   ) => void;
-  updateVehicleRoute: (cleanedRoute: [number, number][], route: routePoint[], id:string) => void;
+  updateVehicleRoute: (
+    cleanedRoute: [number, number][],
+    route: routePoint[],
+    id: string,
+  ) => void;
 
   selectedVehicle: string | null;
   setSelectedVehicle: (id: string | null) => void;
 
   userLocation: { lat: number; lng: number } | null;
-  setUserLocation: (userLocation: {lat: number, lng: number} | null) => void;
+  setUserLocation: (userLocation: { lat: number; lng: number } | null) => void;
+
+  nearestStop: routePoint | null;
+  setNearestStop: (stop: routePoint) => void;
+
+  manualStop: {
+    vehicleId: string;
+    stop: routePoint;
+  } | null;
+  setManualStop: (
+    value: { vehicleId: string; stop: routePoint } | null,
+  ) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
+  map: null,
+  setMap: (map) => set({ map }),
+
   vehicles: {},
   updateVehicle: (id, patch) =>
     set((states) => ({
@@ -99,27 +121,50 @@ export const useTraceStore = create<traceStore>((set) => ({
       return { vehicles: newVehicleData };
     });
   },
-  updateVehicleRoute: (cleanedRoute: [number, number][], route: routePoint[], id:string) => {
+  updateVehicleRoute: (
+    cleanedRoute: [number, number][],
+    route: routePoint[],
+    id: string,
+  ) => {
     set((states) => {
       const currentVehiclesData = states.vehicles;
       const newVehicleData = {
         ...currentVehiclesData,
-        [id]: {...currentVehiclesData[id], route: cleanedRoute, fullRoute: route}
-      }
+        [id]: {
+          ...currentVehiclesData[id],
+          route: cleanedRoute,
+          fullRoute: route,
+        },
+      };
       return { vehicles: newVehicleData };
-    })
+    });
   },
 
   selectedVehicle: null,
   setSelectedVehicle: (id) => set({ selectedVehicle: id }),
 
-
   userLocation: null,
   setUserLocation: (userLocation: { lat: number; lng: number } | null) => {
     set(() => {
       return {
-        userLocation: userLocation
-      }
-    })
-  } ,
+        userLocation: userLocation,
+      };
+    });
+  },
+  nearestStop: null,
+  setNearestStop: (stop: routePoint) => {
+    set(() => {
+      return {
+        nearestStop: stop,
+      };
+    });
+  },
+  manualStop: null,
+  setManualStop: (value: { vehicleId: string; stop: routePoint } | null) => {
+    set(() => {
+      return {
+        manualStop: value,
+      };
+    });
+  },
 }));

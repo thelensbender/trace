@@ -17,16 +17,20 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
-import { getDistanceToStop, getRouteProgress } from "../../../shared/routeMath";
+import { getRouteProgress } from "../../../shared/routeMath";
 import { routePoint } from "@/store/useTraceStore";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
 import StopSelector from "./stopSelector";
 
+// Hooks
+import { useStopProgress, useSelectedStop } from "@/hooks/useStops";
+
 // Store
 import { useTraceStore } from "@/store/useTraceStore";
 import MapControls from "./mapControls";
+import MapInstanceSaver from "./MapInstanceSaver";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
@@ -55,12 +59,11 @@ export default function VehicleMap() {
   // List of vehicles and their data
   const vehicles = useTraceStore((s) => s.vehicles);
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
-  const [nearestStop, setNearestStop] = useState<routePoint | null>(null);
+  const nearestStop = useTraceStore((s) => s.nearestStop);
   const userLocation = useTraceStore((s) => s.userLocation);
-  const [manualStop, setManualStop] = useState<{
-    vehicleId: string;
-    stop: routePoint;
-  } | null>(null);
+
+  const stopProgress = useStopProgress();
+  const selectedStop = useSelectedStop();
 
   const registeredVehicles = useRef<Set<string>>(new Set());
 
@@ -88,28 +91,6 @@ export default function VehicleMap() {
     }
   }, [selectedVehicle, vehicles]);
 
-  const isManualStopStillValid =
-    manualStop &&
-    manualStop.vehicleId === selectedVehicle &&
-    allStops.some((stop) => stop.stopName === manualStop.stop.stopName);
-
-  const selectedStop = isManualStopStillValid ? manualStop.stop : nearestStop;
-
-  const stopProgress = useMemo(() => {
-    if (selectedStop === null || selectedVehicle === null) {
-      return null;
-    }
-    const vehicle = vehicles[selectedVehicle];
-    if (!vehicle) {
-      return null;
-    }
-    return getDistanceToStop(
-      vehicle.fullRoute,
-      selectedStop,
-      vehicle.distance,
-      vehicle.speed,
-    );
-  }, [selectedStop, selectedVehicle, vehicles]);
 
   // Get User location at first load
   useEffect(() => {
@@ -199,7 +180,7 @@ export default function VehicleMap() {
           userLocation,
         );
         if (!cancelled) {
-          setNearestStop(stop);
+          useTraceStore.getState().setNearestStop(stop);
         }
       } else {
         return;
@@ -273,7 +254,7 @@ export default function VehicleMap() {
         selectedStop={selectedStop}
         onSelectStop={(stop) => {
           if (selectedVehicle)
-            setManualStop({ vehicleId: selectedVehicle, stop: stop });
+            useTraceStore.getState().setManualStop({ vehicleId: selectedVehicle, stop: stop });
         }}
       />
       <MapContainer
@@ -285,6 +266,7 @@ export default function VehicleMap() {
         style={{ height: "100vh", width: "100%" }}
       >
         <MapClickHandler />
+        <MapInstanceSaver />
         <MapControls />
         <TileLayer
           url={tileUrl}
@@ -301,18 +283,11 @@ export default function VehicleMap() {
                   eventHandlers={{
                     click: () => {
                       useTraceStore.getState().setSelectedVehicle(id);
-                      setManualStop(null);
+                      useTraceStore.getState().setManualStop(null);
                     },
                   }}
                   position={[vehicleData.lat, vehicleData.lng]}
                 >
-                  {/* Tooltip for selected vehicle */}
-                  {selectedVehicle === id && (
-                    <Tooltip permanent direction="top" offset={[0, -55]}>
-                      {id} <br />
-                      {`Estimated time of arrival is ${vehicleData.eta} mins`}
-                    </Tooltip>
-                  )}
                   {/* Tool tip to show stop */}
                   {selectedVehicle !== id &&
                     vehicleData.status === "stopped" && (
@@ -349,31 +324,6 @@ export default function VehicleMap() {
                         fillOpacity: 0.8,
                       }}
                     >
-                      {stopProgress.eta !== 0 && (
-                        <Tooltip permanent direction="top" offset={[0, -5]}>
-                          {stopProgress.eta > 0 ? (
-                            <>
-                              {(selectedStop?.stopName === nearestStop?.stopName
-                                ? "The next closest stop to you is "
-                                : "") + selectedStop?.stopName}
-                              <br />
-                              {selectedVehicle &&
-                                vehicles[selectedVehicle].type && (
-                                  <>
-                                    {" "}
-                                    <span className="capitalize">
-                                      {vehicles[selectedVehicle].type}
-                                    </span>{" "}
-                                    {`arrives in ${(stopProgress.eta / 60).toFixed(1)} ${stopProgress.eta / 60 > 1 ? "mins" : "min"}`}
-                                  </>
-                                )}
-                              `
-                            </>
-                          ) : (
-                            "Already Passed"
-                          )}
-                        </Tooltip>
-                      )}
                     </CircleMarker>
                   )}
                 </Marker>

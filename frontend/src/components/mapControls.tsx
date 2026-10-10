@@ -28,7 +28,7 @@ export default function MapControls() {
     map.setView(userLocation);
   };
   return (
-    <div className="absolute right-4 top-4 z-1000 flex flex-col gap-1">
+    <div className="map-control absolute right-4 top-4 z-1000 flex flex-col gap-1">
       {/* Find me button */}
       <button
         onClick={() => changeCenter()}
