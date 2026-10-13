@@ -10,6 +10,7 @@ import {
   Tooltip,
   CircleMarker,
 } from "react-leaflet";
+import { getGreatCircleBearing } from "geolib";
 import { io } from "socket.io-client";
 import { useState, useEffect } from "react";
 import "leaflet/dist/leaflet.css";
@@ -30,6 +31,8 @@ import { useStopProgress, useSelectedStop } from "@/hooks/useStops";
 import { useTraceStore } from "@/store/useTraceStore";
 import MapControls from "./mapControls";
 import MapInstanceSaver from "./MapInstanceSaver";
+import MapFilter from "./mapFilter";
+import ConnectionBanner from "./connectionBanner";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
@@ -39,6 +42,19 @@ L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
 });
+
+function arrowIcon(angle: number) {
+  return L.divIcon({
+    className: "",
+    html: `<div style="transform: rotate(${angle}deg); width:16px; height:16px;">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <path d="M12 3 L20 20 L12 15 L4 20 Z" fill="#e9edfe" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+  });
+}
 
 export default function VehicleMap() {
   // List of tiles. One as main, the other as fallback in case of network issue or traffic
@@ -55,6 +71,7 @@ export default function VehicleMap() {
       setTileUrl(FALLBACK_TILE_URL);
     }
   };
+  const isConnected = useTraceStore((s) => s.isConnected);
   // List of vehicles and their data
   const vehicles = useTraceStore((s) => s.vehicles);
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
@@ -90,7 +107,29 @@ export default function VehicleMap() {
     }
   }, [selectedVehicle, vehicles]);
 
+  const arrows = useMemo(() => {
+    const route = selectedVehicle ? vehicles[selectedVehicle]?.fullRoute : null;
+    if (!route) return [];
 
+    const STEP = 3; // one arrow every 3 route points
+    const result: { key: number; position: [number, number]; angle: number }[] =
+      [];
+
+    for (let i = 0; i + 1 < route.length; i += STEP) {
+      const a = route[i];
+      const b = route[i + 1];
+      const angle = getGreatCircleBearing(
+        { latitude: a.lat, longitude: a.lng },
+        { latitude: b.lat, longitude: b.lng },
+      );
+      result.push({
+        key: i,
+        position: [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2],
+        angle,
+      });
+    }
+    return result;
+  }, [selectedVehicle, vehicles]);
   // Get User location at first load
   useEffect(() => {
     async function gettingUserLocation() {
@@ -108,6 +147,15 @@ export default function VehicleMap() {
   useEffect(() => {
     // const socket = io("http://localhost:5000");
     const socket = io("http://10.61.215.4:5000");
+    const registered = registeredVehicles.current; // captured for cleanup
+
+    socket.on("connect", () => useTraceStore.getState().setIsConnected(true));
+    socket.on("disconnect", () =>
+      useTraceStore.getState().setIsConnected(false),
+    );
+    socket.on("connect_error", () =>
+      useTraceStore.getState().setIsConnected(false),
+    );
 
     // Gets the list of vehicles
     socket.on("vehicleID-Routes", (data) => {
@@ -116,12 +164,12 @@ export default function VehicleMap() {
       useTraceStore.getState().addVehicleFullRoute(data);
 
       // Remove stale IDs from registeredVehicles so a reused ID gets fresh listeners
-      for (const id of registeredVehicles.current) {
-        if (!currentIds.has(id)) registeredVehicles.current.delete(id);
+      for (const id of registered) {
+        if (!currentIds.has(id)) registered.delete(id);
       }
       Object.keys(data).forEach((id: string) => {
-        if (registeredVehicles.current.has(id)) return;
-        registeredVehicles.current.add(id);
+        if (registered.has(id)) return;
+        registered.add(id);
 
         // Updates the current position of each vehicle
         socket.on(`vehicleUpdate-${id}`, (update) => {
@@ -156,6 +204,7 @@ export default function VehicleMap() {
     });
 
     return () => {
+      registered.clear();
       socket.disconnect();
     };
   }, []);
@@ -201,35 +250,77 @@ export default function VehicleMap() {
   // If Vehicle data is yet to be received
   if (Object.keys(vehicles).length < 1) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-gray-50 select-none">
+      <div className="flex animate-pulse relative h-full w-full overflow-hidden flex-col items-center md:justify-center justify-start bg-gray-50 select-none">
         <style>{`
-        @keyframes fadeSwap {
-          0%, 45% { opacity: 1; transform: scale(1); }
-          50%, 95% { opacity: 0; transform: scale(0.8); }
-          100% { opacity: 1; transform: scale(1); }
-        }
-        .vehicle-bus {
-          animation: fadeSwap 3s infinite;
-        }
-        .vehicle-keke {
-          animation: fadeSwap 3s infinite;
-          animation-delay: 1.5s;
-        }
+            .map-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: color-mix(in srgb, var(--page-bg) 55%, transparent);
+          }
+
+          .ping { overflow: visible; }
+
+          .ring {
+            fill: none;
+            stroke: var(--brand);
+            stroke-width: 1.6;
+            transform-box: fill-box;
+            transform-origin: center;
+            opacity: 0;
+            animation: ring 2s ease-out infinite;
+          }
+          .r2 { animation-delay: 0.65s; }
+          .r3 { animation-delay: 1.3s; }
+
+          .pin {
+            fill: var(--brand);
+            animation: bob 1.4s ease-in-out infinite;
+          }
+
+          .tag {
+            margin-top: 14px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--border);
+          }
+
+          @keyframes ring {
+            0%   { transform: scale(0.15); opacity: 0.8; }
+            100% { transform: scale(1);    opacity: 0; }
+          }
+          @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-4px); }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .ring, .pin { animation: none; }
+            .r1 { opacity: 0.5; transform: scale(0.6); }
+          }
       `}</style>
 
-        <div className="relative flex h-24 w-24 items-center justify-center">
-          <div className="absolute h-24 w-24 animate-ping rounded-full bg-blue-400 opacity-20"></div>
-          <span className="vehicle-bus absolute text-5xl">🚌</span>
-          <span className="vehicle-keke absolute text-5xl">🛺</span>
+        <div className="map-loading absolute md:left-1/2 top-40" role="status">
+          <svg
+            className="ping"
+            viewBox="0 0 88 80"
+            width="132"
+            height="120"
+            aria-hidden="true"
+          >
+            <ellipse className="ring r1" cx="44" cy="68" rx="34" ry="12" />
+            <ellipse className="ring r2" cx="44" cy="68" rx="34" ry="12" />
+            <ellipse className="ring r3" cx="44" cy="68" rx="34" ry="12" />
+            <path
+              className="pin"
+              fillRule="evenodd"
+              d="M44 66 C36 56 32 44 32 24 A12 12 0 0 1 56 24 C56 44 52 56 44 66 Z M44 19.5 a4.5 4.5 0 1 0 0 9 a4.5 4.5 0 1 0 0 -9 Z"
+            />
+          </svg>
+          <p className="tag">Waiting for vehicles data...</p>
         </div>
-
-        <p className="mt-6 text-lg font-medium text-gray-700">
-          Waiting for vehicle data
-          <span className="inline-block animate-pulse">...</span>
-        </p>
-        <p className="mt-1 text-sm text-gray-400">
-          Connecting to live tracking
-        </p>
       </div>
     );
   }
@@ -247,7 +338,7 @@ export default function VehicleMap() {
   });
 
   return (
-    <div>
+    <div className="overflow-hidden relative">
       <MapContainer
         center={
           userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
@@ -289,8 +380,7 @@ export default function VehicleMap() {
                         fillColor: "red",
                         fillOpacity: 0.8,
                       }}
-                    >
-                    </CircleMarker>
+                    ></CircleMarker>
                   )}
                 </Marker>
               )}
@@ -329,10 +419,20 @@ export default function VehicleMap() {
                   positions={vehicleData.progress.remaining}
                 />
               )}
+              {arrows.map((arrow) => (
+                <Marker
+                  key={arrow.key}
+                  position={arrow.position}
+                  icon={arrowIcon(arrow.angle)}
+                  interactive={false}
+                />
+              ))}
             </React.Fragment>
           );
         })}
       </MapContainer>
+      <ConnectionBanner show={!isConnected} />
+      <MapFilter />
     </div>
   );
 }

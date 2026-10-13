@@ -10,7 +10,7 @@ export default function NavBar() {
     { name: "Feedback", link: "/feedback" },
   ];
   return (
-    <div className="fixed z-10 bg-white w-full flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
+    <div className="fixed z-100 bg-white w-full flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
       <LogoTextOnly />
       {/* Tab and desktop Navbar */}
       <nav className="sm:flex hidden items-center">

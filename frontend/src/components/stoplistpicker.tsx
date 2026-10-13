@@ -28,7 +28,7 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
         </h3>
         <div
           onClick={onClose}
-          className="p-2 rounded-full flex items-center text-xs font-medium text-slate-600 hover:bg-slate-100"
+          className="p-2 cursor-pointer rounded-full flex items-center text-xs font-medium text-slate-600 hover:bg-slate-100"
         >
           <X size={18}/>
         </div>

@@ -70,6 +70,9 @@ type traceStore = {
   setManualStop: (
     value: { vehicleId: string; stop: routePoint } | null,
   ) => void;
+
+  isConnected: boolean;
+  setIsConnected: (value: boolean) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
@@ -167,4 +170,12 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
+  isConnected: false,
+  setIsConnected: (value: boolean) => {
+    set(() => {
+      return {
+        isConnected: value
+      }
+    })
+  }
 }));

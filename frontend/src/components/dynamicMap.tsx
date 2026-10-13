@@ -8,7 +8,7 @@ const DynamicMap = dynamic(() => import('./vehicleMap'), {
 
 export default function DynamicBusMap() {
   return(
-    <div className='absolute inset-0 z-0'>
+    <div className='absolute scrollbar-none w-full h-full z-1'>
       <DynamicMap/>
     </div>
   )

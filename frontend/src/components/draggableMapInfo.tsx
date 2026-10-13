@@ -4,11 +4,18 @@ import { useRef, useState } from "react";
 import ContainerContent from "./draggableContent";
 
 export default function DraggableContainer() {
+  // Vertical height
   const [height, setHeight] = useState(400);
   const startY = useRef(0);
   const startHeight = useRef(400);
 
+  // Horizontal height change
+  const [width, setWidth] = useState(320);
+  const startX = useRef(0);
+  const startWidth = useRef(320);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
     startY.current = e.clientY;
     startHeight.current = height;
 
@@ -21,26 +28,59 @@ export default function DraggableContainer() {
     const handlePointerUp = () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
     };
 
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+  };
+
+  const handleResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    startX.current = e.clientX;
+    startWidth.current = width;
+
+    const move = (e: PointerEvent) => {
+      const delta = e.clientX - startX.current;
+      setWidth(Math.min(560, Math.max(300, startWidth.current + delta)));
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up); // added
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up); // added
   };
   return (
     <div
-      style={{ height }}
-      className="absolute -bottom-10 left-0 z-10 w-full rounded-t-3xl bg-white"
+      style={
+        {
+          "--sheet-h": `${height}px`,
+          "--sheet-w": `${width}px`,
+        } as React.CSSProperties
+      }
+      className="fixed scrollbar-none overflow-y-auto -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) py-10 md:pt-15 rounded-t-3xl md:rounded-none bg-white"
     >
       {/* Drag handle */}
       <div
         onPointerDown={handlePointerDown}
-        className="flex h-10 cursor-ns-resize touch-none items-center justify-center"
+        className="absolute top-2 left-4/9 md:hidden h-10 cursor-ns-resize touch-none items-center justify-center"
       >
-        <div className="h-1.5 w-12 rounded-full bg-gray-400" />
+        <div className="h-1.5 w-15 rounded-full bg-gray-400" />
       </div>
 
+      {/* Invisible Drag handle for desktop */}
+      <div
+        onPointerDown={handleResizeDown}
+        className="absolute top-4/9 right-0 hidden w-2 h-18 rounded-full bg-gray-400 cursor-ew-resize touch-none md:block"
+      ></div>
+
       {/* Content */}
-      <ContainerContent/>
+      <ContainerContent />
     </div>
   );
 }
