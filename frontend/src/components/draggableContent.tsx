@@ -10,6 +10,7 @@ import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import StopListPicker from "./stoplistpicker";
 import VehicleList from "./vehiclesList";
+import SkeletonLoader from "./skeletonLoader";
 
 export default function ContainerContent() {
   const vehicles = useTraceStore((s) => s.vehicles);
@@ -19,31 +20,42 @@ export default function ContainerContent() {
   const selectedStop = useSelectedStop();
   const stopProgress = useStopProgress();
   const isConnected = useTraceStore((s) => s.isConnected);
-  const [showStops, setShowStops] = useState(false);
+  const tilesLoaded = useTraceStore((s) => s.tilesLoaded);
   const allStops = useAllStops();
+  const [showStops, setShowStops] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
 
   // Counter for connection loss
-function useStopwatch(isConnected: boolean) {
-  const [connectionLossCount, setConnectionLossCount] = useState(0);
+  function useStopwatch(isConnected: boolean) {
+    const [connectionLossCount, setConnectionLossCount] = useState(0);
 
+    useEffect(() => {
+      setConnectionLossCount(0);
+
+      if (isConnected) return;
+      const interval = setInterval(() => {
+        setConnectionLossCount((prev) => prev + 1);
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }, [isConnected]);
+
+    const minutes = Math.floor(connectionLossCount / 60);
+    const remainingSeconds = connectionLossCount % 60;
+
+    return `${minutes ? (minutes > 1 ? `${minutes} minutes,` : `${minutes} minute,`) : ""} ${remainingSeconds > 1 ? `${remainingSeconds} seconds` : `${remainingSeconds} second`}`;
+  }
+
+  // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
-    setConnectionLossCount(0);
+    if (!isConnected || tilesLoaded) return;
 
-    if (isConnected) return;
-    const interval = setInterval(() => {
-      setConnectionLossCount((prev) => prev + 1);
-    }, 1000);
+    const timer = setTimeout(() => setTimedOut(true), 50000); // setState in a callback: fine
+    return () => clearTimeout(timer);
+  }, [isConnected, tilesLoaded]);
+  const findVehicle = isConnected && !tilesLoaded && !timedOut;
 
-    return () => clearInterval(interval);
-  }, [isConnected]);
-
-  const minutes = Math.floor(connectionLossCount / 60);
-  const remainingSeconds = connectionLossCount % 60;
-
-  return `${minutes ?  (minutes > 1 ? `${minutes} minutes,` : `${minutes} minute,`) : ""} ${remainingSeconds > 1 ? `${remainingSeconds} seconds` : `${remainingSeconds} second`}`;
-}
-
-  const connectionLossCount = useStopwatch(isConnected)
+  const connectionLossCount = useStopwatch(isConnected);
 
   let selectedVehicleDetails: vehicleData | null =
     selectedVehicle !== null ? (vehicles[selectedVehicle] ?? null) : null;
@@ -52,135 +64,181 @@ function useStopwatch(isConnected: boolean) {
     ? Math.ceil(selectedVehicleDetails.eta)
     : null;
 
+  // If not connected to the server
   if (!isConnected) {
     return (
-      <div className="text-muted text-sm md:text-base text-center">
+      <div className="flex flex-col text-muted text-sm md:text-base text-center">
         {`Last updated ${connectionLossCount} ago`}
       </div>
     );
   }
-  if (selectedVehicle) {
-    selectedVehicleDetails = vehicles?.[selectedVehicle];
-  }
-  if (!selectedVehicle) {
-    return (
-      //
-      <div className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white">
-        <div>
-          <div className="text-2xl lg:text-3xl font-bold">{`${Object.keys(vehicles).length} vehicles running`}</div>
-          <div className="text-muted text-xs sm:text-sm md:text-base text-center md:text-start">
-            Select a vehicle to see its arrival time
-          </div>
-        </div>
-        <VehicleList
-          vehiclesPopulation={vehiclesPopulation}
-          vehicles={vehicles}
-          selectedVehicle={selectedVehicle}
-          allStops={allStops}
-        />
-      </div>
-    );
-  }
-  return (
-    <div className="px-3 pb-5 flex flex-col gap-4 bg-white">
-      {/* Selected Vehicle Data */}
-      <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 xl:p-2.5 rounded-full flex items-center bg-brand">
-              {selectedVehicleDetails &&
-              selectedVehicleDetails.type === "bus" ? (
-                <Bus color="white" size={20} />
-              ) : (
-                <Scooter color="white" size={20} />
-              )}
+  // If connected to the server
+  if (isConnected) {
+    if (Object.entries(vehicles).length < 1) {
+      // Findinf vehicle and skeleton displays for just 5 seconds
+      if (findVehicle) {
+        return (
+          <div className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5">
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-[#e9edfe] border-t-brand"
+              />
+              <p className="text-brand text-sm">Finding Vehicles...</p>
             </div>
-            <p className="text-lg lg:text-2xl font-semibold">
-              {selectedVehicle}
+
+            <SkeletonLoader />
+          </div>
+        );
+      }
+      // Show that there is no Vehicle
+      if (tilesLoaded) {
+        return (
+          <div className="flex flex-col gap-4 items-center justify-center px-3 md:px-5">
+            <div className="bg-[#e9edfe] p-4 rounded-full">
+              <Clock color="#4F46E5" size={30} />
+            </div>
+            <h2 className="font-semibold lg:text-lg">
+              No vehicles running right now
+            </h2>
+            <p className="text-muted text-xs sm:text-sm lg:text-base text-center">
+              Transport is not running at the moment. Check back a little later.
             </p>
           </div>
-          <p className="text-xs lg:text-sm text-muted">{`${allStops && vehicles[selectedVehicle] && allStops[0]?.stopName ? (vehicles[selectedVehicle]?.stopName ? "Stopped at " + vehicles[selectedVehicle]?.stopName : "Heading towards " + allStops[0]?.stopName) : ""}`}</p>{" "}
-          {/* Time of arrival */}
-          <div className="flex items-center gap-1">
-            <Clock size={17} color="#4A4F5C" />
-
-            <p className="text-xs lg:text-sm text-muted">
-              {selectedVehicleDetails?.finished
-                ? "Trip ended"
-                : `Trip ends in ${eta} ${eta === 1 ? "min" : "mins"}`}
-            </p>
+        );
+      }
+    }
+    if (selectedVehicle) {
+      selectedVehicleDetails = vehicles?.[selectedVehicle];
+    }
+    // If there is a selected vehicle
+    if (Object.entries(vehicles).length >= 1) {
+      // If no vehicle is selected
+      if (!selectedVehicle) {
+        return (
+          //
+          <div className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white">
+            <div>
+              <div className="text-2xl lg:text-3xl font-bold">{`${Object.keys(vehicles).length} vehicles running`}</div>
+              <div className="text-muted text-xs sm:text-sm md:text-base text-center md:text-start">
+                Select a vehicle to see its arrival time
+              </div>
+            </div>
+            <VehicleList
+              vehiclesPopulation={vehiclesPopulation}
+              vehicles={vehicles}
+              selectedVehicle={selectedVehicle}
+              allStops={allStops}
+            />
           </div>
-        </div>
+        );
+      }
+      return (
+        <div className="px-3 pb-5 flex flex-col gap-4 bg-white">
+          {/* Selected Vehicle Data */}
+          <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 xl:p-2.5 rounded-full flex items-center bg-brand">
+                  {selectedVehicleDetails &&
+                  selectedVehicleDetails.type === "bus" ? (
+                    <Bus color="white" size={20} />
+                  ) : (
+                    <Scooter color="white" size={20} />
+                  )}
+                </div>
+                <p className="text-lg lg:text-2xl font-semibold">
+                  {selectedVehicle}
+                </p>
+              </div>
+              <p className="text-xs lg:text-sm text-muted">{`${allStops && vehicles[selectedVehicle] && allStops[0]?.stopName ? (vehicles[selectedVehicle]?.stopName ? "Stopped at " + vehicles[selectedVehicle]?.stopName : "Heading towards " + allStops[0]?.stopName) : ""}`}</p>{" "}
+              {/* Time of arrival */}
+              <div className="flex items-center gap-1">
+                <Clock size={17} color="#4A4F5C" />
 
-        <div className="flex flex-col items-end gap-2">
-          <div
-            onClick={() => useTraceStore.getState().setSelectedVehicle(null)}
-            className="p-1 cursor-pointer w-fit rounded-full flex items-center bg-[#c7c9d6b4]"
-          >
-            <X color="#4A4F5C" size={18} />
-          </div>
-          <div
-            className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[selectedVehicle]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
-          >
-            <div
-              className={`w-fit p-0.75 rounded-full ${vehicles[selectedVehicle]?.status === "moving" ? "bg-live animate-ping" : "bg-[#989aa1]"}`}
-            ></div>
-            <p className="capitalize">{vehicles[selectedVehicle]?.status}</p>
-          </div>
-        </div>
-      </div>
+                <p className="text-xs lg:text-sm text-muted">
+                  {selectedVehicleDetails?.finished
+                    ? "Trip ended"
+                    : `Trip ends in ${eta} ${eta === 1 ? "min" : "mins"}`}
+                </p>
+              </div>
+            </div>
 
-      {/* Stops */}
-      <div className="p-4 shadow-sm flex flex-col gap-2 rounded-lg">
-        <div className="flex justify-between">
-          <div>
-            {nearestStop?.stopName === selectedStop?.stopName ? (
-              <p className="text-brand text-xs lg:text-sm">
-                NEAREST STOP TO YOU
+            <div className="flex flex-col items-end gap-2">
+              <div
+                onClick={() =>
+                  useTraceStore.getState().setSelectedVehicle(null)
+                }
+                className="p-1 cursor-pointer w-fit rounded-full flex items-center bg-[#c7c9d6b4]"
+              >
+                <X color="#4A4F5C" size={18} />
+              </div>
+              <div
+                className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[selectedVehicle]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
+              >
+                <div
+                  className={`w-fit p-0.75 rounded-full ${vehicles[selectedVehicle]?.status === "moving" ? "bg-live animate-ping" : "bg-[#989aa1]"}`}
+                ></div>
+                <p className="capitalize">
+                  {vehicles[selectedVehicle]?.status}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Stops */}
+          <div className="p-4 shadow-sm flex flex-col gap-2 rounded-lg">
+            <div className="flex justify-between">
+              <div>
+                {nearestStop?.stopName === selectedStop?.stopName ? (
+                  <p className="text-brand text-xs lg:text-sm">
+                    NEAREST STOP TO YOU
+                  </p>
+                ) : (
+                  <p className="text-brand text-xs lg:text-sm">SELECTED STOP</p>
+                )}
+                <p className="text-lg lg:text-2xl font-semibold">
+                  {selectedStop?.stopName}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowStops(true)}
+                className="relative flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg"
+              >
+                <p className="text-muted text-xs lg:text-sm">Change Stop</p>
+                <ChevronDown size={16} color="#4A4F5C" />
+              </button>
+              <StopListPicker
+                open={showStops}
+                onClose={() => setShowStops(false)}
+              />
+            </div>
+
+            {/* Arrival window */}
+            {stopProgress && stopProgress?.eta > 0 ? (
+              <p className="text-brand text-xl lg:text-2xl font-bold">
+                {`${stopProgress && Number((stopProgress.eta / 60).toFixed(1)) + (Number((stopProgress.eta / 60).toFixed(1)) > 1 ? " mins" : " min")}`}
+                <span className="text-xs lg:text-sm text-muted font-normal">
+                  {" "}
+                  arrival window
+                </span>
               </p>
             ) : (
-              <p className="text-brand text-xs lg:text-sm">SELECTED STOP</p>
+              <p className="text-brand text-xl lg:text-2xl font-bold">
+                {allStops.length === 0 ? "Trip ended" : "Already passed."}
+              </p>
             )}
-            <p className="text-lg lg:text-2xl font-semibold">
-              {selectedStop?.stopName}
-            </p>
           </div>
-          <button
-            onClick={() => setShowStops(true)}
-            className="relative flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg"
-          >
-            <p className="text-muted text-xs lg:text-sm">Change Stop</p>
-            <ChevronDown size={16} color="#4A4F5C" />
-          </button>
-          <StopListPicker
-            open={showStops}
-            onClose={() => setShowStops(false)}
+
+          {/* Vehicles */}
+          <VehicleList
+            vehiclesPopulation={vehiclesPopulation}
+            vehicles={vehicles}
+            selectedVehicle={selectedVehicle}
+            allStops={allStops}
           />
         </div>
-
-        {/* Arrival window */}
-        {stopProgress && stopProgress?.eta > 0 ? (
-          <p className="text-brand text-xl lg:text-2xl font-bold">
-            {`${stopProgress && Number((stopProgress.eta / 60).toFixed(1)) + (Number((stopProgress.eta / 60).toFixed(1)) > 1 ? " mins" : " min")}`}
-            <span className="text-xs lg:text-sm text-muted font-normal">
-              {" "}
-              arrival window
-            </span>
-          </p>
-        ) : (
-          <p className="text-brand text-xl lg:text-2xl font-bold">
-            {allStops.length === 0 ? "Trip ended" : "Already passed."}
-          </p>
-        )}
-      </div>
-
-      {/* Vehicles */}
-      <VehicleList
-        vehiclesPopulation={vehiclesPopulation}
-        vehicles={vehicles}
-        selectedVehicle={selectedVehicle}
-        allStops={allStops}
-      />
-    </div>
-  );
+      );
+    }
+  }
 }

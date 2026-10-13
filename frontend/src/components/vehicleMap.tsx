@@ -77,6 +77,7 @@ export default function VehicleMap() {
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const nearestStop = useTraceStore((s) => s.nearestStop);
   const userLocation = useTraceStore((s) => s.userLocation);
+  const tilesLoaded = useTraceStore((s) => s.tilesLoaded);
 
   const stopProgress = useStopProgress();
   const selectedStop = useSelectedStop();
@@ -209,6 +210,12 @@ export default function VehicleMap() {
     };
   }, []);
 
+  // Map loader. Clears after 8 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => useTraceStore.getState().setTilesLoaded(true), 15000);
+    return () => clearTimeout(timer);
+  }, []);
+
   // to calculate the nearest stop on clicking a vehicle
   useEffect(() => {
     if (selectedVehicle == null) {
@@ -247,8 +254,8 @@ export default function VehicleMap() {
     vehicles,
   ]);
 
-  // If Vehicle data is yet to be received
-  if (Object.keys(vehicles).length < 1) {
+  // Loading UI. If Vehicle data is yet to be received
+  if (!tilesLoaded) {
     return (
       <div className="flex animate-pulse relative h-full w-full overflow-hidden flex-col items-center md:justify-center justify-start bg-gray-50 select-none">
         <style>{`
@@ -302,7 +309,7 @@ export default function VehicleMap() {
           }
       `}</style>
 
-        <div className="map-loading absolute md:left-1/2 top-40" role="status">
+        <div className="map-loading absolute md:left-1/2 top-25 md:top-50" role="status">
           <svg
             className="ping"
             viewBox="0 0 88 80"
@@ -319,7 +326,7 @@ export default function VehicleMap() {
               d="M44 66 C36 56 32 44 32 24 A12 12 0 0 1 56 24 C56 44 52 56 44 66 Z M44 19.5 a4.5 4.5 0 1 0 0 9 a4.5 4.5 0 1 0 0 -9 Z"
             />
           </svg>
-          <p className="tag">Waiting for vehicles data...</p>
+          <p className="tag">Loading map…</p>
         </div>
       </div>
     );
@@ -345,7 +352,7 @@ export default function VehicleMap() {
         }
         zoom={16}
         zoomControl={false}
-        style={{ height: "100vh", width: "100%" }}
+        style={{ height: "100vh", width: "100%", opacity:isConnected ?  1 : 0.5}}
       >
         <MapClickHandler />
         <MapInstanceSaver />

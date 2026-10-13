@@ -29,6 +29,7 @@ export default function VehicleList({
       <div className="flex flex-col gap-3">
         {Object.keys(vehicles).map((vehicleID) => {
           const stopsForThisVehicle = nextStops[vehicleID];
+          // Selected vehicle
           if (vehicleID === selectedVehicle) {
             return (
               <div
@@ -115,6 +116,7 @@ export default function VehicleList({
                 </div>
               </div>
 
+              {/* Status ping */}
               <div
                 className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[vehicleID]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#e9edfe]"}`}
               >

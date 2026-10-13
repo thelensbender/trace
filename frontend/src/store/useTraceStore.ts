@@ -73,6 +73,9 @@ type traceStore = {
 
   isConnected: boolean;
   setIsConnected: (value: boolean) => void;
+
+  tilesLoaded: boolean;
+  setTilesLoaded: (value: boolean) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
@@ -162,6 +165,8 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
+
+
   manualStop: null,
   setManualStop: (value: { vehicleId: string; stop: routePoint } | null) => {
     set(() => {
@@ -170,12 +175,24 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
+
+
   isConnected: false,
   setIsConnected: (value: boolean) => {
     set(() => {
       return {
-        isConnected: value
-      }
-    })
-  }
+        isConnected: value,
+      };
+    });
+  },
+
+
+  tilesLoaded: false,
+  setTilesLoaded: (value: boolean) => {
+    set(() => {
+      return {
+        tilesLoaded: value,
+      };
+    });
+  },
 }));

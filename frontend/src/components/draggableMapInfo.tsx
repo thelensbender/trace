@@ -5,7 +5,7 @@ import ContainerContent from "./draggableContent";
 
 export default function DraggableContainer() {
   // Vertical height
-  const [height, setHeight] = useState(400);
+  const [height, setHeight] = useState(350);
   const startY = useRef(0);
   const startHeight = useRef(400);
 
