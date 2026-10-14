@@ -17,9 +17,9 @@ export default function ConnectionBanner({ show }: ConnectionBannerProps) {
     >
       <div className="flex items-center gap-4">
         <WifiOff color="#D64545"/>
-        <p className="flex flex-col sm:flex-row items-center text-error text-base font-semibold">
+        <p className="flex flex-col sm:flex-row items-start sm:items-center text-error text-base font-semibold">
           Connection Lost
-          <span className="text-sm text-muted font-normal pl-3">Trying to reconnect...</span>
+          <span className="text-sm text-muted font-normal pl-3">Trying to reconnect to server...</span>
         </p>
       </div>
       {/* Spinner */}

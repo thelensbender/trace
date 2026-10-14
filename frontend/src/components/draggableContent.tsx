@@ -12,6 +12,33 @@ import StopListPicker from "./stoplistpicker";
 import VehicleList from "./vehiclesList";
 import SkeletonLoader from "./skeletonLoader";
 
+// Counter for connection loss
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
+function useStopwatch(isConnected: boolean) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (isConnected) return;
+
+    const start = Date.now();
+    const interval = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - start) / 1000));
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+      setElapsed(0); // reset on reconnect; allowed in cleanup
+    };
+  }, [isConnected]);
+
+  const minutes = Math.floor(elapsed / 60);
+  const seconds = elapsed % 60;
+
+  return minutes
+    ? `${plural(minutes, "minute")}, ${plural(seconds, "second")}`
+    : plural(seconds, "second");
+}
 export default function ContainerContent() {
   const vehicles = useTraceStore((s) => s.vehicles);
   const vehiclesPopulation = Object.keys(vehicles).length;
@@ -25,32 +52,11 @@ export default function ContainerContent() {
   const [showStops, setShowStops] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
-  // Counter for connection loss
-  function useStopwatch(isConnected: boolean) {
-    const [connectionLossCount, setConnectionLossCount] = useState(0);
-
-    useEffect(() => {
-      setConnectionLossCount(0);
-
-      if (isConnected) return;
-      const interval = setInterval(() => {
-        setConnectionLossCount((prev) => prev + 1);
-      }, 1000);
-
-      return () => clearInterval(interval);
-    }, [isConnected]);
-
-    const minutes = Math.floor(connectionLossCount / 60);
-    const remainingSeconds = connectionLossCount % 60;
-
-    return `${minutes ? (minutes > 1 ? `${minutes} minutes,` : `${minutes} minute,`) : ""} ${remainingSeconds > 1 ? `${remainingSeconds} seconds` : `${remainingSeconds} second`}`;
-  }
-
   // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
     if (!isConnected || tilesLoaded) return;
 
-    const timer = setTimeout(() => setTimedOut(true), 50000); // setState in a callback: fine
+    const timer = setTimeout(() => setTimedOut(true), 20000);
     return () => clearTimeout(timer);
   }, [isConnected, tilesLoaded]);
   const findVehicle = isConnected && !tilesLoaded && !timedOut;
@@ -75,7 +81,7 @@ export default function ContainerContent() {
   // If connected to the server
   if (isConnected) {
     if (Object.entries(vehicles).length < 1) {
-      // Findinf vehicle and skeleton displays for just 5 seconds
+      // Finding vehicle and skeleton displays for just 5 seconds
       if (findVehicle) {
         return (
           <div className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5">
@@ -111,8 +117,24 @@ export default function ContainerContent() {
     if (selectedVehicle) {
       selectedVehicleDetails = vehicles?.[selectedVehicle];
     }
-    // If there is a selected vehicle
+    // If there are vehicles
     if (Object.entries(vehicles).length >= 1) {
+      // If vehicle details are still loading up
+      if (!vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded) {
+        return (
+          <div className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5">
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-[#e9edfe] border-t-brand"
+              />
+              <p className="text-brand text-sm">Finding Vehicles...</p>
+            </div>
+
+            <SkeletonLoader />
+          </div>
+        );
+      }
       // If no vehicle is selected
       if (!selectedVehicle) {
         return (
@@ -240,5 +262,6 @@ export default function ContainerContent() {
         </div>
       );
     }
+    return <SkeletonLoader />;
   }
 }

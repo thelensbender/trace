@@ -163,10 +163,15 @@ export default function VehicleMap() {
       const currentIds = new Set(Object.keys(data));
 
       useTraceStore.getState().addVehicleFullRoute(data);
+      useTraceStore.getState().removeStaleVehicles([...currentIds]);
 
       // Remove stale IDs from registeredVehicles so a reused ID gets fresh listeners
       for (const id of registered) {
-        if (!currentIds.has(id)) registered.delete(id);
+        if (!currentIds.has(id)) {
+          socket.off(`vehicleUpdate-${id}`); // new
+          socket.off(`vehicleRoute-${id}`); // new
+          registered.delete(id);
+        }
       }
       Object.keys(data).forEach((id: string) => {
         if (registered.has(id)) return;
@@ -210,9 +215,12 @@ export default function VehicleMap() {
     };
   }, []);
 
-  // Map loader. Clears after 8 seconds
+  // Map loader. Clears after 10 seconds
   useEffect(() => {
-    const timer = setTimeout(() => useTraceStore.getState().setTilesLoaded(true), 15000);
+    const timer = setTimeout(
+      () => useTraceStore.getState().setTilesLoaded(true),
+      10000,
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -309,7 +317,10 @@ export default function VehicleMap() {
           }
       `}</style>
 
-        <div className="map-loading absolute md:left-1/2 top-25 md:top-50" role="status">
+        <div
+          className="map-loading absolute md:left-1/2 top-25 md:top-50"
+          role="status"
+        >
           <svg
             className="ping"
             viewBox="0 0 88 80"
@@ -346,98 +357,99 @@ export default function VehicleMap() {
 
   return (
     <div className="overflow-hidden relative">
-      <MapContainer
-        center={
-          userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
-        }
-        zoom={16}
-        zoomControl={false}
-        style={{ height: "100vh", width: "100%", opacity:isConnected ?  1 : 0.5}}
+      <div
+        className={`w-full h-full ${isConnected ? "opacity-100" : "opacity-50"}`}
       >
-        <MapClickHandler />
-        <MapInstanceSaver />
-        <MapControls />
-        <TileLayer
-          url={tileUrl}
-          eventHandlers={{ tileerror: handleTileError }}
-        />
-        {Object.entries(vehicles).map(([id, vehicleData]) => {
-          const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
-          return (
-            <React.Fragment key={id}>
-              {vehicleData.lat && (
-                // Vehicle Marker
-                <Marker
-                  icon={icon}
-                  eventHandlers={{
-                    click: () => {
-                      useTraceStore.getState().setSelectedVehicle(id);
-                      useTraceStore.getState().setManualStop(null);
-                    },
-                  }}
-                  position={[vehicleData.lat, vehicleData.lng]}
-                >
-                  {/* Selected Stop Marker */}
-                  {selectedStop && stopProgress && (
-                    <CircleMarker
-                      center={[selectedStop.lat, selectedStop.lng]}
-                      radius={6}
-                      pathOptions={{
-                        color: "red",
-                        fillColor: "red",
-                        fillOpacity: 0.8,
-                      }}
-                    ></CircleMarker>
-                  )}
-                </Marker>
-              )}
-
-              {/* User Location Marker */}
-              {userLocation && (
-                <CircleMarker
-                  center={userLocation}
-                  radius={6}
-                  pathOptions={{
-                    color: "blue",
-                    fillColor: "blue",
-                    fillOpacity: 0.8,
-                  }}
-                >
-                  <Tooltip permanent direction="top" offset={[0, -8]}>
-                    You&apos;re here
-                  </Tooltip>
-                </CircleMarker>
-              )}
-
-              {/* Distance traveled Polyline */}
-              {selectedVehicle === id && vehicleData.progress?.traveled && (
-                <Polyline
-                  key={vehicleData.progress.traveled.length}
-                  pathOptions={{ color: "blue" }}
-                  positions={vehicleData.progress.traveled}
-                />
-              )}
-
-              {/* Distance remaining Polyline */}
-              {selectedVehicle === id && vehicleData.progress?.remaining && (
-                <Polyline
-                  key={vehicleData.progress.remaining.length}
-                  pathOptions={{ color: "grey" }}
-                  positions={vehicleData.progress.remaining}
-                />
-              )}
-              {arrows.map((arrow) => (
-                <Marker
-                  key={arrow.key}
-                  position={arrow.position}
-                  icon={arrowIcon(arrow.angle)}
-                  interactive={false}
-                />
-              ))}
-            </React.Fragment>
-          );
-        })}
-      </MapContainer>
+        <MapContainer
+          center={
+            userLocation ? userLocation : [7.517795924487287, 4.52146822874007]
+          }
+          zoom={16}
+          zoomControl={false}
+          style={{ height: "100vh", width: "100%" }}
+        >
+          <MapClickHandler />
+          <MapInstanceSaver />
+          <MapControls />
+          <TileLayer
+            url={tileUrl}
+            eventHandlers={{ tileerror: handleTileError }}
+          />
+          {Object.entries(vehicles).map(([id, vehicleData]) => {
+            const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
+            return (
+              <React.Fragment key={id}>
+                {vehicleData.lat && (
+                  // Vehicle Marker
+                  <Marker
+                    icon={icon}
+                    eventHandlers={{
+                      click: () => {
+                        useTraceStore.getState().setSelectedVehicle(id);
+                        useTraceStore.getState().setManualStop(null);
+                      },
+                    }}
+                    position={[vehicleData.lat, vehicleData.lng]}
+                  >
+                    {/* Selected Stop Marker */}
+                    {selectedStop && stopProgress && (
+                      <CircleMarker
+                        center={[selectedStop.lat, selectedStop.lng]}
+                        radius={6}
+                        pathOptions={{
+                          color: "red",
+                          fillColor: "red",
+                          fillOpacity: 0.8,
+                        }}
+                      ></CircleMarker>
+                    )}
+                  </Marker>
+                )}
+                {/* User Location Marker */}
+                {userLocation && (
+                  <CircleMarker
+                    center={userLocation}
+                    radius={6}
+                    pathOptions={{
+                      color: "blue",
+                      fillColor: "blue",
+                      fillOpacity: 0.8,
+                    }}
+                  >
+                    <Tooltip permanent direction="top" offset={[0, -8]}>
+                      You&apos;re here
+                    </Tooltip>
+                  </CircleMarker>
+                )}
+                {/* Distance traveled Polyline */}
+                {selectedVehicle === id && vehicleData.progress?.traveled && (
+                  <Polyline
+                    key={vehicleData.progress.traveled.length}
+                    pathOptions={{ color: "blue" }}
+                    positions={vehicleData.progress.traveled}
+                  />
+                )}
+                {/* Distance remaining Polyline */}
+                {selectedVehicle === id && vehicleData.progress?.remaining && (
+                  <Polyline
+                    key={vehicleData.progress.remaining.length}
+                    pathOptions={{ color: "grey" }}
+                    positions={vehicleData.progress.remaining}
+                  />
+                )}
+                {arrows.map((arrow) => (
+                  <Marker
+                    key={arrow.key}
+                    position={arrow.position}
+                    icon={arrowIcon(arrow.angle)}
+                    interactive={false}
+                  />
+                ))}
+              </React.Fragment>
+            );
+          })}
+        </MapContainer>
+      </div>
       <ConnectionBanner show={!isConnected} />
       <MapFilter />
     </div>

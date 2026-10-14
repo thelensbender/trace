@@ -27,7 +27,10 @@ const vehicles = {
   MX7JK: createVehicle("MX7JK", VehicleType.BUS, ["gateToSUB", "subToHall"]),
   UJW8I: createVehicle("UJW8I", VehicleType.BUS, ["hallToSub", "subToGate"]),
   B4AAL: createVehicle("B4AAL", VehicleType.KEKE, ["gateToSUB", "subToHall"]),
-  WQ6DO: createVehicle("WQ6DO", VehicleType.KEKE, ["hallToSub", "subToGate"]),
+  WQ6DO: createVehicle("WQ6DO", VehicleType.BUS, ["hallToSub", "subToGate"]),
+  PO33R: createVehicle("PO33R", VehicleType.KEKE, ["hallToSub", "subToGate"]),
+  ZUQ22: createVehicle("ZUQ22", VehicleType.BUS, ["gateToSUB", "subToHall"]),
+  GY21F: createVehicle("GY21F", VehicleType.KEKE, ["hallToSub", "subToGate"]),
 };
 
 function addVehicles(id, type, segments) {
@@ -41,6 +44,7 @@ function addVehicles(id, type, segments) {
 }
 
 function deleteVehicles(id) {
+  if (!vehicles[id]) return;
   delete vehicles[id];
   io.emit(
     "vehicleID-Routes",
@@ -97,14 +101,14 @@ io.on("connection", (socket) => {
     socket.emit(`vehicleRoute-${key}`, vehicles[key].route);
   }
   console.log("A client connected:", socket.id);
-
-  setTimeout(() => {
-    addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"]);
-  }, 34000);
-  setTimeout(() => {
-    deleteVehicles("UJW8I");
-  }, 60000);
 });
+
+setTimeout(() => {
+  addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"]);
+}, 34000);
+setTimeout(() => {
+  deleteVehicles("UJW8I");
+}, 60000);
 
 // Fires every 5 seconds. It sends the current location of the vehicles to the users
 setInterval(() => {

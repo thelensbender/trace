@@ -63,24 +63,27 @@ export default function DraggableContainer() {
           "--sheet-w": `${width}px`,
         } as React.CSSProperties
       }
-      className="fixed scrollbar-none overflow-y-auto -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) py-10 md:pt-15 rounded-t-3xl md:rounded-none bg-white"
+      className="fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col"
     >
-      {/* Drag handle */}
-      <div
-        onPointerDown={handlePointerDown}
-        className="absolute top-2 left-4/9 md:hidden h-10 cursor-ns-resize touch-none items-center justify-center"
-      >
-        <div className="h-1.5 w-15 rounded-full bg-gray-400" />
+      {/* Drag handle (mobile) */}
+      <div className="w-screen absolute inset-x-0 top-0 h-7 flex items-center justify-center bg-white md:hidden rounded-t-3xl md:rounded-none">
+        <div
+          onPointerDown={handlePointerDown}
+          className="h-10 cursor-ns-resize touch-none flex items-center justify-center"
+        >
+          <div className="h-1.5 w-15 rounded-full bg-gray-400" />
+        </div>
       </div>
 
-      {/* Invisible Drag handle for desktop */}
+      {/* Drag handle (desktop) */}
       <div
         onPointerDown={handleResizeDown}
         className="absolute top-4/9 right-0 hidden w-2 h-18 rounded-full bg-gray-400 cursor-ew-resize touch-none md:block"
-      ></div>
+      />
 
-      {/* Content */}
-      <ContainerContent />
+      <div className="flex-1 min-h-0 overflow-y-auto rounded-t-3xl md:rounded-none overscroll-contain touch-pan-y scrollbar-none pb-20 pt-10 md:pt-15">
+        <ContainerContent />
+      </div>
     </div>
   );
 }

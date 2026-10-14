@@ -53,6 +53,7 @@ type traceStore = {
     route: routePoint[],
     id: string,
   ) => void;
+  removeStaleVehicles: (currentIds: string[]) => void;
 
   selectedVehicle: string | null;
   setSelectedVehicle: (id: string | null) => void;
@@ -145,6 +146,22 @@ export const useTraceStore = create<traceStore>((set) => ({
       return { vehicles: newVehicleData };
     });
   },
+  removeStaleVehicles: (currentIds: string[]) =>
+    set((state) => {
+      const keep = new Set(currentIds);
+      const next: typeof state.vehicles = {};
+      for (const id of Object.keys(state.vehicles)) {
+        if (keep.has(id)) next[id] = state.vehicles[id];
+      }
+      return {
+        vehicles: next,
+        selectedVehicle:
+          state.selectedVehicle != null &&
+          !keep.has(String(state.selectedVehicle))
+            ? null
+            : state.selectedVehicle,
+      };
+    }),
 
   selectedVehicle: null,
   setSelectedVehicle: (id) => set({ selectedVehicle: id }),
@@ -166,7 +183,6 @@ export const useTraceStore = create<traceStore>((set) => ({
     });
   },
 
-
   manualStop: null,
   setManualStop: (value: { vehicleId: string; stop: routePoint } | null) => {
     set(() => {
@@ -176,7 +192,6 @@ export const useTraceStore = create<traceStore>((set) => ({
     });
   },
 
-
   isConnected: false,
   setIsConnected: (value: boolean) => {
     set(() => {
@@ -185,7 +200,6 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
-
 
   tilesLoaded: false,
   setTilesLoaded: (value: boolean) => {
