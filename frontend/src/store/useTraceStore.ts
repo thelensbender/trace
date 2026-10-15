@@ -77,6 +77,9 @@ type traceStore = {
 
   tilesLoaded: boolean;
   setTilesLoaded: (value: boolean) => void;
+
+  showBanner: boolean;
+  setShowBanner: (value: boolean) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
@@ -206,6 +209,15 @@ export const useTraceStore = create<traceStore>((set) => ({
     set(() => {
       return {
         tilesLoaded: value,
+      };
+    });
+  },
+
+  showBanner: false,
+  setShowBanner: (value: boolean) => {
+    set(() => {
+      return {
+        showBanner: value,
       };
     });
   },

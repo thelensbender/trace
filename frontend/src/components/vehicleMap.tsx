@@ -147,7 +147,7 @@ export default function VehicleMap() {
   // useEffect for updating vehicle data
   useEffect(() => {
     // const socket = io("http://localhost:5000");
-    const socket = io("http://10.61.215.4:5000");
+    const socket = io("http://10.48.254.4:5000");
     const registered = registeredVehicles.current; // captured for cleanup
 
     socket.on("connect", () => useTraceStore.getState().setIsConnected(true));
@@ -261,6 +261,22 @@ export default function VehicleMap() {
     userLocation,
     vehicles,
   ]);
+
+  // For Connection banner
+  useEffect(() => {
+    if (!isConnected) {
+      useTraceStore.getState().setShowBanner(true);
+    }
+
+    // Hide the banner after 4 secs
+    if (isConnected) {
+      const hideTimer = setTimeout(() => {
+        useTraceStore.getState().setShowBanner(false);
+      }, 4000);
+
+      return () => clearTimeout(hideTimer);
+    }
+  }, [isConnected]);
 
   // Loading UI. If Vehicle data is yet to be received
   if (!tilesLoaded) {
@@ -450,7 +466,7 @@ export default function VehicleMap() {
           })}
         </MapContainer>
       </div>
-      <ConnectionBanner show={!isConnected} />
+      <ConnectionBanner />
       <MapFilter />
     </div>
   );

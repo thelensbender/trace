@@ -63,10 +63,10 @@ export default function DraggableContainer() {
           "--sheet-w": `${width}px`,
         } as React.CSSProperties
       }
-      className="fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col"
+      className="fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col  pt-10 md:pt-0"
     >
       {/* Drag handle (mobile) */}
-      <div className="w-screen absolute inset-x-0 top-0 h-7 flex items-center justify-center bg-white md:hidden rounded-t-3xl md:rounded-none">
+      <div className="w-screen absolute inset-x-0 top-0 h-7 flex items-center justify-center md:hidden">
         <div
           onPointerDown={handlePointerDown}
           className="h-10 cursor-ns-resize touch-none flex items-center justify-center"
@@ -81,7 +81,7 @@ export default function DraggableContainer() {
         className="absolute top-4/9 right-0 hidden w-2 h-18 rounded-full bg-gray-400 cursor-ew-resize touch-none md:block"
       />
 
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-t-3xl md:rounded-none overscroll-contain touch-pan-y scrollbar-none pb-20 pt-10 md:pt-15">
+      <div className=" md:pt-15 flex-1 min-h-0 overflow-y-auto rounded-t-3xl md:rounded-none overscroll-contain touch-pan-y scrollbar-none pb-20">
         <ContainerContent />
       </div>
     </div>
