@@ -35,6 +35,8 @@ type vehicleUpdateData = {
   speed: number;
 };
 
+type ConnectionStatus = "idle" | "connected" | "disconnected";
+
 type traceStore = {
   map: LeafletMap | null;
   setMap: (map: LeafletMap | null) => void;
@@ -74,6 +76,9 @@ type traceStore = {
 
   isConnected: boolean;
   setIsConnected: (value: boolean) => void;
+
+  connectionStatus: ConnectionStatus;
+  setConnectionStatus: (s: ConnectionStatus) => void;
 
   tilesLoaded: boolean;
   setTilesLoaded: (value: boolean) => void;
@@ -203,6 +208,9 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
+
+  connectionStatus: "idle" as ConnectionStatus,
+  setConnectionStatus: (s: ConnectionStatus) => set({ connectionStatus: s }),
 
   tilesLoaded: false,
   setTilesLoaded: (value: boolean) => {

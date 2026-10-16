@@ -4,7 +4,7 @@ import { useTraceStore } from "@/store/useTraceStore";
 import { Wifi, WifiOff } from "lucide-react";
 
 export default function ConnectionBanner() {
-  const isConnected = useTraceStore((s) => s.isConnected)
+  const isConnected = useTraceStore((s) => s.connectionStatus === "connected")
   const show = useTraceStore((s) => s.showBanner)
 
   if (!show) return null;

@@ -34,7 +34,7 @@ export default function Footer() {
       </div>
       <div className="h-px w-full bg-border" />
       <div>
-        <p className="flex justify-center items-center text-muted text-xs cursor-pointer px-2 py-1.5 rounded-full">Trace is in beta. Vehicle data is currently simulated.</p>
+        <p className="flex justify-center items-center text-muted text-xs text-center cursor-pointer px-2 py-1.5 rounded-full">Trace is in beta. Vehicle data is currently simulated.</p>
         <p className="flex justify-center items-center text-muted text-xs cursor-pointer px-2 py-1.5 rounded-full">© 2025 Trace. All rights reserved.</p>
       </div>
     </footer>

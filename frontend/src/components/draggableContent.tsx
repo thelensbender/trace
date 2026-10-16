@@ -46,7 +46,7 @@ export default function ContainerContent() {
   const nearestStop = useTraceStore((s) => s.nearestStop);
   const selectedStop = useSelectedStop();
   const stopProgress = useStopProgress();
-  const isConnected = useTraceStore((s) => s.isConnected);
+  const isConnected = useTraceStore((s) => s.connectionStatus === "connected");
   const tilesLoaded = useTraceStore((s) => s.tilesLoaded);
   const allStops = useAllStops();
   const [showStops, setShowStops] = useState(false);

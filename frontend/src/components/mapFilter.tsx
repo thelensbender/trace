@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 export default function MapFilter() {
-    const filter = ["All", "Bus", "Keke", "All routes"];
+  const filter = ["All", "Bus", "Keke", "All routes"];
   return (
     <nav className="absolute top-3 md:left-110 left-3 flex gap-2 items-center z-1000">
       {filter.map((each) => {
