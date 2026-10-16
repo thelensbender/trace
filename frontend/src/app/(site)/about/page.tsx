@@ -8,8 +8,8 @@ export default function AboutPage() {
       <div className="flex flex-col items-center gap-2 pt-8 px-5 md:px-40 lg:px-60">
         <h3 className="text-brand font-bold">ABOUT TRACE</h3>
         <div className="text-2xl text-center">
-          Know when to <strong>leave your room</strong>, or when to{" "}
-          <strong>switch to plan B</strong>
+          Know when to <strong>leave your room</strong>, or when to
+          <strong> switch to plan B</strong>
         </div>
         <p className="text-center text-sm md:text-base text-muted">
           Trace shows you where campus buses and kekes are right now, so you can

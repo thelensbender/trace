@@ -60,7 +60,7 @@ export default function LandingPage() {
           </p>
           <div className="cursor-pointer bg-brand rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2">
             <Link
-              href="/"
+              href="/map"
               className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl"
             >
               View map
@@ -135,7 +135,7 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <div className="py-12 lg:py-15"><HowItWorks/></div>
+      <div className="py-12 lg:py-15 px-5 lg:px-20 xl:px-25"><HowItWorks/></div>
 
       {/* CTA */}
       <section className="bg-brand flex flex-col items-center gap-4  py-12 lg:py-15 px-5 lg:px-20 xl:px-25">
