@@ -33,6 +33,8 @@ export default function SettingsPage() {
             </p>
           </div>
         </div>
+
+
         {/* Settings panel */}
         <div className="flex flex-col gap-4">
           {settings.map((each) => {
@@ -77,6 +79,8 @@ export default function SettingsPage() {
               </div>
             );
           })}
+
+
           {/* Alert */}
           <div className="flex flex-col items-start gap-3 bg-white px-5 py-3.5 rounded-lg shadow-xs grayscale-60 opacity-70 pointer-events-none cursor-not-allowed">
             {/* Header */}

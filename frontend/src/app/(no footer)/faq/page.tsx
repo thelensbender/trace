@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export default function FAQ() {
@@ -22,8 +23,7 @@ export default function FAQ() {
     },
     {
       question: 'What does "Already passed" mean?',
-      answer:
-        `“Already passed” means the bus has gone past your selected stop. It's unlikely to return to that stop on its current trip.`,
+      answer: `“Already passed” means the bus has gone past your selected stop. It's unlikely to return to that stop on its current trip.`,
     },
     {
       question: "Can I get an alert when my vehicle is close?",
@@ -37,7 +37,7 @@ export default function FAQ() {
     },
   ];
   return (
-    <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none overflow-hidden">
+    <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none overflow-scroll scrollbar-none">
       {/* Heading and descriptions */}
       <div className="flex flex-col items-start gap-2">
         <p className="text-brand font-bold">FAQ</p>
@@ -62,12 +62,21 @@ export default function FAQ() {
             </button>
 
             {openIndex === index && (
-              <div className="px-4 pb-4 text-sm text-muted">
-                {faq.answer}
-              </div>
+              <div className="px-4 pb-4 text-sm text-muted">{faq.answer}</div>
             )}
           </div>
         ))}
+      </div>
+
+      <div className="flex flex-col w-full items-start gap-1.5 p-4 rounded-lg bg-[#e9edfe] shadow-xs">
+        <p className="font-medium">Still have a question?</p>
+        <p className="text-muted text-sm">Send them to us on the Feedback page.</p>
+        <button
+          type="submit"
+          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm`}
+        >
+          <Link href="/feedback">Send feedback</Link>
+        </button>
       </div>
     </div>
   );
