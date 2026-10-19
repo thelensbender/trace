@@ -1,26 +1,17 @@
 "use client";
 
 import FeedbackPageForm from "@/components/feedbackForm";
-import { CheckCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
+import FeedbackReceived from "@/components/feedbackReceived";
 import { useState } from "react";
 
 export type Status = "idle" | "submitting" | "success" | "error";
 
 export default function FeedbackPage() {
-  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
 
   if (status === "success") {
     return (
-      <div
-        role="status"
-        className="flex flex-col items-center gap-3 p-6 text-center"
-      >
-        <CheckCircle color="#1E9E5A" size={40} />
-        <h2 className="font-semibold">Thanks for your feedback!</h2>
-        <p className="text-sm text-muted">Taking you back to the map…</p>
-      </div>
+      <FeedbackReceived/>
     );
   }
   return (

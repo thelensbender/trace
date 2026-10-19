@@ -1,6 +1,6 @@
 "use client";
 
-import { Status } from "@/app/(feedback)/feedback/page";
+import { Status } from "@/app/(no footer)/feedback/page";
 import { AlertCircle, Info } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";

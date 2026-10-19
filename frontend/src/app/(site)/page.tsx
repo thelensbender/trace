@@ -49,7 +49,7 @@ export default function LandingPage() {
     <div className="select-none">
       {/* <HamburgerMenu/> */}
       {/* Top heading and map image */}
-      <section className="flex flex-col items-center gap-5 lg:flex-row lg:justify-between py-8 px-5 lg:px-20 xl:px-25 ">
+      <section className="flex flex-col items-center gap-5 lg:flex-row lg:justify-between py-8 px-5 lg:px-20 xl:px-25">
         <div className="flex flex-col lg:items-start items-center gap-5 max-w-90 sm:max-w-120 md:max-w-150">
           <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold text-center lg:text-start">
             Spend less time at the bus stop.
