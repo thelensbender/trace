@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { Compass, X } from "lucide-react";
-export default function HamburgerMenu({ show }: { show: boolean }) {
+export default function HamburgerMenu({ show, setShow }: { show: boolean, setShow: React.Dispatch<React.SetStateAction<boolean>> }) {
   const tabs = [
     { name: "Map", link: "/map" },
     { name: "Routes & Stops", link: "/routes" },
     { name: "About", link: "/about" },
-    { name: "FAQ", link: "/FAQ" },
+    { name: "FAQ", link: "/faq" },
     { name: "Feedback", link: "/feedback" },
   ];
   return (
@@ -26,7 +26,8 @@ export default function HamburgerMenu({ show }: { show: boolean }) {
             return (
               <Link
                 key={each.name}
-                href="/map"
+                href={each.link}
+                onClick={()=> setShow(false)}
                 className="bg-brand px-4 py-2.5 rounded-full flex justify-between items-center gap-3 text-white text-sm font-semibold text-nowrap"
               >
                 {each.name}
@@ -37,7 +38,8 @@ export default function HamburgerMenu({ show }: { show: boolean }) {
           return (
             <Link
               key={each.name}
-              href="/map"
+              href={each.link}
+              onClick={()=> setShow(false)}
               className="hover:bg-[#e3e3e4] px-4 py-3 rounded-full flex justify-between items-center text-sm font-semibold text-nowrap"
             >
               {each.name}

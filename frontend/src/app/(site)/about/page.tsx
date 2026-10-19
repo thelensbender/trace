@@ -4,8 +4,8 @@ import Link from "next/link";
 
 export default function AboutPage() {
   return (
-    <div className="flex flex-col items-center select-none gap-6">
-      <div className="flex flex-col items-center gap-2 pt-8 px-5 md:px-40 lg:px-60">
+    <div className="flex flex-col items-center select-none gap-6 pt-8">
+      <div className="flex flex-col items-center gap-2 px-5 md:px-40 lg:px-60">
         <h3 className="text-brand font-bold">ABOUT TRACE</h3>
         <div className="text-2xl text-center">
           Know when to <strong>leave your room</strong>, or when to

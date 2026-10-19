@@ -10,7 +10,7 @@ export default function NavBar() {
     { name: "Map", link: "/map" },
     { name: "Routes & Stops", link: "/routes" },
     { name: "About", link: "/about" },
-    { name: "FAQ", link: "/FAQ" },
+    { name: "FAQ", link: "/faq" },
     { name: "Feedback", link: "/feedback" },
   ];
   const [show, setShow] = useState(false);
@@ -41,7 +41,7 @@ export default function NavBar() {
             return (
               <Link
                 key={each.name}
-                href=""
+                href={each.link}
                 className="flex justify-center items-center bg-brand text-white text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full"
               >
                 {each.name}
@@ -51,7 +51,7 @@ export default function NavBar() {
           return (
             <Link
               key={each.name}
-              href=""
+              href={each.link}
               className="flex justify-center items-center text-muted text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full"
             >
               {each.name}
@@ -111,7 +111,7 @@ export default function NavBar() {
             }`}
           />
         </button>
-        <HamburgerMenu show={show} />
+        <HamburgerMenu show={show} setShow = {setShow}/>
       </div>
     </div>
   );
