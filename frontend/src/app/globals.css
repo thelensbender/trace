@@ -39,6 +39,10 @@ body {
   font-family: var(--font-jakarta), sans-serif;
 }
 
+html::-webkit-scrollbar {
+  display: none;
+}
+
 .logo {
   display: inline-flex;
   align-items: center;
@@ -66,4 +70,11 @@ body {
   width: 0.28em;
   height: 0.28em;
   border-radius: 50%;
+}
+
+@keyframes chevron-bounce {
+  0%, 20%, 100% { transform: translateY(0); }
+  5%  { transform: translateY(-6px); }
+  10% { transform: translateY(0); }
+  15% { transform: translateY(-3px); }
 }

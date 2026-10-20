@@ -15,7 +15,7 @@ export default function HowItWorks() {
     },
   ];
   return (
-    <section className="flex flex-col items-center gap-4">
+    <section className="flex flex-col items-center gap-4 lg:gap-6">
       <h1 className="text-xl md:text-2xl xl:text-3xl text-center font-bold">
         How it works
       </h1>
@@ -27,7 +27,7 @@ export default function HowItWorks() {
           return (
             <div
               key={i}
-              className={`relative flex items-center gap-3 rounded-lg shadow-md p-5 bg-card ${each.heading === steps[steps.length - 1].heading ? "md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1" : ""}`}
+              className={`relative flex items-center gap-3 rounded-lg shadow-md p-5 bg-card transition-all duration-300 hover:scale-105 ${each.heading === steps[steps.length - 1].heading ? "md:col-start-2 md:row-start-2 lg:col-start-3 lg:row-start-1" : ""}`}
             >
               {!isLast && (
                 <>

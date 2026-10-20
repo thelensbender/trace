@@ -38,14 +38,14 @@ export default function NavBar() {
     <div className="fixed z-100 bg-white w-full flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
       <LogoTextOnly />
       {/* Tab and desktop Navbar */}
-      <nav className="sm:flex hidden items-center">
+      <nav className="sm:flex hidden items-center gap-1">
         {tabs.map((each) => {
           const isActive = pathname === each.link;
           return (
             <Link
               key={each.name}
               href={each.link}
-              className={`flex justify-center items-center text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full ${isActive ? " bg-brand text-white" : "text-muted"}`}
+              className={`flex justify-center items-center text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full transition-all duration-150 ${isActive ? " bg-brand text-white" : "text-muted hover:bg-[#e6e6f5] hover:gap-3 active:scale-85"} `}
             >
               {each.name}
             </Link>

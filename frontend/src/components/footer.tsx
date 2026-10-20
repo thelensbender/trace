@@ -24,7 +24,7 @@ export default function Footer() {
               <Link
                 key={each.name}
                 href={each.link}
-                className="flex justify-center items-center text-muted text-xs lg:text-base font-semibold cursor-pointer px-2 py-1.5 rounded-full"
+                className="flex justify-center items-center text-muted text-xs lg:text-base font-semibold cursor-pointer px-2 py-1.5 rounded-full transition-all duration-150 hover:bg-[#e6e6f5] hover:gap-3 active:scale-85"
               >
                 {each.name}
               </Link>
@@ -34,8 +34,8 @@ export default function Footer() {
       </div>
       <div className="h-px w-full bg-border" />
       <div>
-        <p className="flex justify-center items-center text-muted text-xs text-center cursor-pointer px-2 py-1.5 rounded-full">Trace is in beta. Vehicle data is currently simulated.</p>
-        <p className="flex justify-center items-center text-muted text-xs cursor-pointer px-2 py-1.5 rounded-full">© 2025 Trace. All rights reserved.</p>
+        <p className="flex justify-center items-center text-muted text-xs text-center px-2 py-1.5 rounded-full">Trace is in beta. Vehicle data is currently simulated.</p>
+        <p className="flex justify-center items-center text-muted text-xs px-2 py-1.5 rounded-full">© 2025 Trace. All rights reserved.</p>
       </div>
     </footer>
   );

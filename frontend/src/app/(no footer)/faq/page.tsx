@@ -38,7 +38,7 @@ export default function FAQ() {
     },
   ];
   return (
-    <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none overflow-scroll scrollbar-none">
+    <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none">
       {/* Heading and descriptions */}
       <div className="flex flex-col items-start gap-2">
         <p className="text-brand font-bold">FAQ</p>
@@ -50,7 +50,7 @@ export default function FAQ() {
       {/* Questions and Answers */}
       <div className="w-full space-y-3">
         {faqs.map((faq, index) => (
-          <div key={index} className="rounded-lg bg-white shadow-xs">
+          <div key={index} className="group rounded-lg bg-white transition-all duration-300 hover:bg-gray-50 shadow-xs">
             <button
               type="button"
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
@@ -63,14 +63,22 @@ export default function FAQ() {
                 {openIndex === index ? (
                   <ChevronUp size={18} />
                 ) : (
-                  <ChevronDown size={18} />
+                  <ChevronDown size={18} className="group-hover:animate-[chevron-bounce_5s_ease-in-out_infinite]"/>
                 )}
               </span>
             </button>
 
-            {openIndex === index && (
-              <div className="px-4 pb-4 text-sm text-muted">{faq.answer}</div>
-            )}
+            <div
+              className={`grid transition-all duration-300 ease-out ${
+                openIndex === index
+                  ? "grid-rows-[1fr] translate-y-0 scale-100 opacity-100"
+                  : "invisible grid-rows-[0fr] -translate-y-2 scale-95 opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="flex flex-col gap-4 overflow-hidden">
+                <div className="px-4 pb-4 text-sm text-muted">{faq.answer}</div>
+              </div>
+            </div>
           </div>
         ))}
       </div>
@@ -85,7 +93,7 @@ export default function FAQ() {
         <Link
           href="/feedback"
           type="submit"
-          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm`}
+          className="flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm transition-all duration-150 hover:bg-[#7871f1] active:scale-85"
         >
           Send feedback
         </Link>

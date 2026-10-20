@@ -11,7 +11,9 @@ import Image from "next/image";
 import HowItWorks from "@/components/howItWorks";
 // import HamburgerMenu from "./hamburgerMenu";
 export default function LandingPage() {
-  {/* Everything you need to catch a bus or keke info */}
+  {
+    /* Everything you need to catch a bus or keke info */
+  }
   const everythingCard = [
     {
       heading: "Live tracking",
@@ -47,9 +49,8 @@ export default function LandingPage() {
   ];
   return (
     <div className="select-none">
-      {/* <HamburgerMenu/> */}
       {/* Top heading and map image */}
-      <section className="flex flex-col items-center gap-5 lg:flex-row lg:justify-between py-8 px-5 lg:px-20 xl:px-25">
+      <section className="flex flex-col items-center gap-5 lg:flex-row lg:justify-between py-8 px-5 lg:px-40">
         <div className="flex flex-col lg:items-start items-center gap-5 max-w-90 sm:max-w-120 md:max-w-150">
           <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold text-center lg:text-start">
             Spend less time at the bus stop.
@@ -58,15 +59,13 @@ export default function LandingPage() {
             Track campus transport live and leave your room
             <strong> exactly when you need to</strong>.
           </p>
-          <div className="cursor-pointer bg-brand rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2">
-            <Link
-              href="/map"
-              className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl"
-            >
-              View map
-            </Link>
+          <Link
+            href="/map"
+            className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-brand transition-all duration-150 hover:bg-[#7871f1] hover:gap-3 active:scale-85 rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2"
+          >
+            <p>View map</p>
             <ArrowRight color="white" size={17} />
-          </div>
+          </Link>
         </div>
         <Image
           src="/mapScreenPicture.png"
@@ -78,7 +77,7 @@ export default function LandingPage() {
       </section>
 
       {/* Everything you need to catch a bus or keke */}
-      <section className="bg-[#e9edfe] py-12 lg:py-15 px-5 lg:px-20 xl:px-25 flex flex-col items-center gap-4 ">
+      <section className="bg-[#e9edfe] py-12 lg:py-15 px-5 lg:px-20 xl:px-25 flex flex-col items-center gap-4 lg:gap-6 ">
         <h1 className="text-xl md:text-2xl xl:text-3xl text-center font-bold">
           Everything you need to catch a bus or keke
         </h1>
@@ -91,7 +90,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={each.heading}
-                  className="bg-card p-5 flex flex-col gap-3 rounded-lg shadow-md"
+                  className="bg-card p-5 flex flex-col gap-3 rounded-lg shadow-md transition-all duration-300 hover:scale-105"
                 >
                   <div className="bg-[#e9edfe] p-2.5 lg:p-3.5 rounded-full w-fit">
                     <Icon color="#4F46E5" size={20} className="lg:scale-125" />
@@ -135,22 +134,19 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <div className="py-12 lg:py-15 px-5 lg:px-20 xl:px-25"><HowItWorks/></div>
+      <div className="py-12 lg:py-15 px-5 lg:px-20 xl:px-25">
+        <HowItWorks />
+      </div>
 
       {/* CTA */}
       <section className="bg-brand flex flex-col items-center gap-4  py-12 lg:py-15 px-5 lg:px-20 xl:px-25">
         <h1 className="text-white text-xl md:text-2xl xl:text-3xl text-center font-bold">
           Don&apos;t just wait at the stop. <br /> Check the map first
         </h1>
-        <div className="cursor-pointer bg-white rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2">
-          <Link
-            href="/map"
-            className="text-[#4F46E5] font-semibold text-xs sm:text-sm md:text-base lg:text-xl"
-          >
-            View map
-          </Link>
+        <Link href="/map" className="text-[#4F46E5] font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-white rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2 transition-all duration-150 hover:bg-background hover:gap-3 active:scale-85">
+           View map
           <ArrowRight color="#4F46E5" size={17} />
-        </div>
+        </  Link>
       </section>
     </div>
   );

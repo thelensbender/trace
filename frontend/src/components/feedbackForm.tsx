@@ -60,25 +60,14 @@ export default function FeedbackPageForm({
     >
       <div className="flex flex-col gap-1">
         <p className="text-sm font-bold">What is this about?</p>
-        <div>
+        <div className="flex items-center gap-1">
           {label.map((each) => {
-            if (selectedFor === each.for) {
-              return (
-                <label
-                  key={each.for}
-                  htmlFor={each.for}
-                  className="px-3 py-1 bg-brand text-white text-xs font-semibold rounded-full text-nowrap cursor-pointer"
-                >
-                  {each.text}
-                </label>
-              );
-            }
             return (
               <label
                 key={each.for}
                 onClick={() => setSeletedFor(each.for)}
                 htmlFor={each.for}
-                className="px-3 py-1 bg-background text-muted text-xs font-semibold rounded-full text-nowrap cursor-pointer"
+                className={`px-3 py-1 text-xs font-semibold rounded-full text-nowrap cursor-pointer ${selectedFor === each.for ? " bg-brand text-white" : " bg-white text-muted transition-all duration-150 hover:bg-background"}`}
               >
                 {each.text}
               </label>
@@ -96,7 +85,7 @@ export default function FeedbackPageForm({
             id="message"
             required
             placeholder="Tell us what happened or what you would like to see"
-            className="w-full h-50 p-3 bg-background focus:bg-[#ebebfc] focus:outline-0 resize-none overflow-y-scroll placeholder:text-sm text-sm rounded-lg"
+            className="w-full h-50 p-3 bg-background transition-all duration-150 focus:bg-[#ebebfc] outline-0 focus:outline-0 resize-none overflow-y-scroll placeholder:text-sm text-sm rounded-lg"
           />
           <div className="flex items-start gap-1">
             <Info color="#4A4F5C" size={15} />
@@ -108,7 +97,7 @@ export default function FeedbackPageForm({
         </div>
         <p
           role="alert"
-          className={`flex items-center gap-2 text-sm text-error ${status === "error" ? "flex" : "invisible"}`}
+          className={`flex items-center gap-2 text-sm text-error transition-all duration-200 ${status === "error" ? "flex scale-100 opacity-100" : "invisible scale-95 opacity-0 pointer-events-none"}`}
         >
           <AlertCircle size={16} /> Something went wrong. Please try again.
         </p>
@@ -116,7 +105,7 @@ export default function FeedbackPageForm({
         <button
           type="submit"
           disabled={status === "submitting"}
-          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base ${status === "submitting" ? "opacity-40" : ""}`}
+          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-[#7871f1] active:scale-85 ${status === "submitting" ? "opacity-40" : ""}`}
         >
           {status === "submitting" ? "Sending…" : "Send feedback"}
         </button>

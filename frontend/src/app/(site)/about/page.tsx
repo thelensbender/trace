@@ -60,14 +60,12 @@ export default function AboutPage() {
       </div>
 
       {/* Open Map Button */}
-      <div className="cursor-pointer bg-brand rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2">
-        <Link
-          href="/map  "
-          className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl"
-        >
-          Open live map
-        </Link>
-      </div>
+      <Link
+        href="/map"
+        className="cursor-pointer bg-brand rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2 text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl transition-all duration-150 hover:bg-[#7871f1] active:scale-85"
+      >
+        Open live map
+      </Link>
     </div>
   );
 }

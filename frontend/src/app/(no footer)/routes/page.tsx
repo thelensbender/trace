@@ -52,11 +52,11 @@ export default function Routes() {
           return (
             <div
               key={i}
-              className="flex flex-col gap-4 bg-white py-5 px-4 rounded-lg shadow-xs"
+              onClick={() => setOpenRoute(openRoute === i ? null : i)}
+              className="flex flex-col gap-4 bg-white py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-gray-50 cursor-pointer"
             >
               <div
-                onClick={() => setOpenRoute(openRoute === i ? null : i)}
-                className="flex items-start justify-between cursor-pointer"
+                className="flex items-start justify-between"
               >
                 <div className="flex flex-col gap-1 items-start justify-between">
                   <h1 className="text-lg font-bold">{each.route}</h1>
@@ -79,14 +79,23 @@ export default function Routes() {
                   {openRoute === i ? (
                     <ChevronUp size={18} />
                   ) : (
-                    <ChevronDown size={18} />
+                    <ChevronDown
+                      size={18}
+                      className="group-hover:animate-[chevron-bounce_5s_ease-in-out_infinite]"
+                    />
                   )}
                 </span>
               </div>
 
-              {openRoute === i && (
-                <div className="flex flex-col gap-4">
-                  {/* List of stops */}
+              {/* List of stops */}
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  openRoute === i
+                    ? "grid-rows-[1fr] translate-y-0 scale-100 opacity-100"
+                    : "invisible grid-rows-[0fr] -translate-y-2 scale-95 opacity-0 pointer-events-none"
+                }`}
+              >
+                <div className="flex flex-col gap-4 overflow-hidden">
                   <ol className="px-4 py-2">
                     {stops.map((name, i) => {
                       const isEnd = i === 0 || i === stops.length - 1;
@@ -121,12 +130,12 @@ export default function Routes() {
                   {/* See on live map */}
                   <Link
                     href="/map"
-                    className={`flex items-center justify-center w-full cursor-pointer bg-[#e9edfe] rounded-full px-7 py-2.5 lg:py-3 text-brand font-semibold text-sm`}
+                    className="flex items-center justify-center w-full cursor-pointer bg-[#e9edfe] rounded-full px-7 py-2.5 lg:py-3 text-brand font-semibold text-sm transition-all duration-150 hover:bg-[#e6e6f5] hover:gap-3 active:scale-85"
                   >
                     See on live map
                   </Link>
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
@@ -134,8 +143,10 @@ export default function Routes() {
 
       {/* Disclaimer */}
       <div className="p-4 bg-[#e9edfe] flex items-center gap-2 shadow-xs rounded-lg">
-        <Info color="#4F46E5" size={20}/>
-        <p className="text-sm text-muted font-bold">Stops are shown in the order a vehicle reaches them.</p>
+        <Info color="#4F46E5" size={20} />
+        <p className="text-sm text-muted font-bold">
+          Stops are shown in the order a vehicle reaches them.
+        </p>
       </div>
     </div>
   );
