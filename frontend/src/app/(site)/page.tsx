@@ -144,7 +144,7 @@ export default function LandingPage() {
         </h1>
         <div className="cursor-pointer bg-white rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2">
           <Link
-            href="/"
+            href="/map"
             className="text-[#4F46E5] font-semibold text-xs sm:text-sm md:text-base lg:text-xl"
           >
             View map

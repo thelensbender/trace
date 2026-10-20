@@ -1,7 +1,9 @@
+import Link from "next/link";
+
 // components/Logo.tsx
 export default function Logo({ size = 25 }: { size?: number }) {
   return (
-    <span className="logo" style={{ ["--logo-size" as string]: `${size}px` }}>
+    <Link href="/" className="logo" style={{ ["--logo-size" as string]: `${size}px` }}>
       <svg
         className="logo-icon"
         viewBox="0 0 88 72"
@@ -20,6 +22,6 @@ export default function Logo({ size = 25 }: { size?: number }) {
         Trace
         <i className="logo-dot" />
       </span>
-    </span>
+    </Link>
   );
 }

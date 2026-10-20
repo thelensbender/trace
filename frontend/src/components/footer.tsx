@@ -6,7 +6,7 @@ export default function Footer() {
     { name: "Map", link: "/map" },
     { name: "Routes & Stops", link: "/routes" },
     { name: "About", link: "/about" },
-    { name: "FAQ", link: "/FAQ" },
+    { name: "FAQ", link: "/faq" },
     { name: "Feedback", link: "/feedback" },
   ];
   return (
@@ -23,7 +23,7 @@ export default function Footer() {
             return (
               <Link
                 key={each.name}
-                href=""
+                href={each.link}
                 className="flex justify-center items-center text-muted text-xs lg:text-base font-semibold cursor-pointer px-2 py-1.5 rounded-full"
               >
                 {each.name}

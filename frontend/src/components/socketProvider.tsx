@@ -37,8 +37,8 @@ export default function SocketProvider({
       // Remove stale IDs from registeredVehicles so a reused ID gets fresh listeners
       for (const id of registered) {
         if (!currentIds.has(id)) {
-          socket.off(`vehicleUpdate-${id}`); // new
-          socket.off(`vehicleRoute-${id}`); // new
+          socket.off(`vehicleUpdate-${id}`);
+          socket.off(`vehicleRoute-${id}`);
           registered.delete(id);
         }
       }

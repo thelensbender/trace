@@ -59,7 +59,13 @@ export default function FAQ() {
             >
               <span className="font-medium">{faq.question}</span>
 
-              <span>{openIndex === index ? <ChevronUp size={18}/> : <ChevronDown size={18}/>}</span>
+              <span>
+                {openIndex === index ? (
+                  <ChevronUp size={18} />
+                ) : (
+                  <ChevronDown size={18} />
+                )}
+              </span>
             </button>
 
             {openIndex === index && (
@@ -72,14 +78,17 @@ export default function FAQ() {
       <div className="flex flex-col w-full items-start gap-3 p-4 rounded-lg bg-[#e9edfe] shadow-xs">
         <div className="flex flex-col">
           <p className="font-medium">Still have a question?</p>
-          <p className="text-muted text-sm">Send them to us on the Feedback page.</p>
+          <p className="text-muted text-sm">
+            Send them to us on the Feedback page.
+          </p>
         </div>
-        <button
+        <Link
+          href="/feedback"
           type="submit"
           className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm`}
         >
-          <Link href="/feedback">Send feedback</Link>
-        </button>
+          Send feedback
+        </Link>
       </div>
     </div>
   );

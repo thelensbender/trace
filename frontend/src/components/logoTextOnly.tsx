@@ -1,13 +1,14 @@
 "use client";
 
 import { useTraceStore } from "@/store/useTraceStore";
+import Link from "next/link";
 
 // components/Logo.tsx
 export default function LogoTextOnly({ size = 25 }: { size?: number }) {
   const status = useTraceStore((s) => s.connectionStatus);
   const offline = status === "disconnected";
   return (
-    <span className="logo" style={{ ["--logo-size" as string]: `${size}px` }}>
+    <Link href="/" className="logo" style={{ ["--logo-size" as string]: `${size}px` }}>
       <span className="logo-name">
         Trace
         <span
@@ -33,6 +34,6 @@ export default function LogoTextOnly({ size = 25 }: { size?: number }) {
           />
         </span>
       </span>
-    </span>
+    </Link>
   );
 }

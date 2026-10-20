@@ -11,7 +11,6 @@ import {
   CircleMarker,
 } from "react-leaflet";
 import { getGreatCircleBearing } from "geolib";
-import { io } from "socket.io-client";
 import { useState, useEffect } from "react";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -19,7 +18,6 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { fetchNearestStop, getUserLocation } from "../../utils/geolocation";
 import { getRouteProgress } from "../../../shared/routeMath";
-import { routePoint } from "@/store/useTraceStore";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
@@ -81,8 +79,6 @@ export default function VehicleMap() {
 
   const stopProgress = useStopProgress();
   const selectedStop = useSelectedStop();
-
-  const registeredVehicles = useRef<Set<string>>(new Set());
 
   const allStops = useMemo(() => {
     if (selectedVehicle == null) {

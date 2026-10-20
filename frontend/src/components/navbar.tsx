@@ -5,7 +5,10 @@ import LogoTextOnly from "./logoTextOnly";
 import Link from "next/link";
 import HamburgerMenu from "./hamburgerMenu";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+
 export default function NavBar() {
+  const pathname = usePathname();
   const tabs = [
     { name: "Map", link: "/map" },
     { name: "Routes & Stops", link: "/routes" },
@@ -37,22 +40,12 @@ export default function NavBar() {
       {/* Tab and desktop Navbar */}
       <nav className="sm:flex hidden items-center">
         {tabs.map((each) => {
-          if (each.name === "Map") {
-            return (
-              <Link
-                key={each.name}
-                href={each.link}
-                className="flex justify-center items-center bg-brand text-white text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full"
-              >
-                {each.name}
-              </Link>
-            );
-          }
+          const isActive = pathname === each.link;
           return (
             <Link
               key={each.name}
               href={each.link}
-              className="flex justify-center items-center text-muted text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full"
+              className={`flex justify-center items-center text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full ${isActive ? " bg-brand text-white" : "text-muted"}`}
             >
               {each.name}
             </Link>
@@ -111,7 +104,7 @@ export default function NavBar() {
             }`}
           />
         </button>
-        <HamburgerMenu show={show} setShow = {setShow}/>
+        <HamburgerMenu show={show} setShow={setShow} />
       </div>
     </div>
   );
