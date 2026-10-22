@@ -40,7 +40,7 @@ export default function FAQ() {
   return (
     <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none">
       {/* Heading and descriptions */}
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-center gap-2">
         <p className="text-brand font-bold">FAQ</p>
         <p className="text-center text-sm md:text-base text-muted">
           Quick answers about how Trace works.

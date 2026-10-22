@@ -16,7 +16,7 @@ export default function FeedbackPage() {
   }
   return (
     <div className="flex flex-col items-center select-none">
-      <div className="flex flex-col items-start gap-2 pt-8 px-5 md:px-40 lg:px-60">
+      <div className="flex flex-col items-center gap-2 pt-8 px-5 md:px-40 lg:px-60">
         <h3 className="text-brand font-bold">Feedback</h3>
         <div className="text-2xl text-start font-bold">
           Tell us what you think

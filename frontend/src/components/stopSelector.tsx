@@ -1,4 +1,4 @@
-import { routePoint } from "./vehicleMap";
+import { routePoint } from "@/store/useTraceStore";
 
 type prop = {
   allStop: routePoint[];
@@ -19,7 +19,7 @@ export default function StopSelector({
   }
 
   return (
-    <select value={selectedStop?.stopName ?? ""} onChange={handleChange}>
+    <select className="animate-[fade-in-up_300ms_ease-out]" value={selectedStop?.stopName ?? ""} onChange={handleChange}>
       {allStop.map((stop, i) => (
         <option key={i} value={stop?.stopName ?? ""}>
           {stop?.stopName}

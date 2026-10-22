@@ -54,6 +54,42 @@ function arrowIcon(angle: number) {
   });
 }
 
+const makeIcon = (url: string, size: number) =>
+  L.icon({
+    iconUrl: url,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size], // tip of the pin stays on the exact point
+  });
+
+// User Icon
+const userIcon = L.divIcon({
+  className: "", // removes Leaflet's default white square
+  html: '<div class="user-dot"></div>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10], // center of the dot sits on the exact point
+});
+
+// Stop Icon
+const selectedStopIcon = L.divIcon({
+  className: "",
+  html: `
+    <div class="stop-pin">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 44" width="32" height="44">
+        <!-- pole -->
+        <rect x="6.75" y="5" width="2.5" height="35" rx="1.25" fill="#9B0A14" stroke="#fff" stroke-width="1.2" paint-order="stroke"/>
+        <!-- base -->
+        <circle cx="8" cy="40" r="3.5" fill="#E5121F" stroke="#fff" stroke-width="2"/>
+        <!-- flag -->
+        <g class="stop-flag">
+          <path d="M9.25 5 H28 L22.5 11.5 L28 18 H9.25 Z" fill="#E5121F" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="11.5" r="2.6" fill="#fff"/>
+        </g>
+      </svg>
+    </div>`,
+  iconSize: [32, 44],
+  iconAnchor: [8, 40],
+});
+
 export default function VehicleMap() {
   // List of tiles. One as main, the other as fallback in case of network issue or traffic
   const PRIMARY_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -127,6 +163,7 @@ export default function VehicleMap() {
     }
     return result;
   }, [selectedVehicle, vehicles]);
+
   // Get User location at first load
   useEffect(() => {
     async function gettingUserLocation() {
@@ -285,16 +322,10 @@ export default function VehicleMap() {
   }
 
   // Vehicle pointers
-  const busPointer = L.icon({
-    iconUrl: "/pointers/busPointer.png",
-    iconSize: [48, 48],
-    iconAnchor: [24, 48],
-  });
-  const kekePointer = L.icon({
-    iconUrl: "/pointers/kekePointer.png",
-    iconSize: [48, 48],
-    iconAnchor: [24, 48],
-  });
+  const busPointer = makeIcon("/pointers/busPointer.png", 48);
+  const busIconSelected = makeIcon("/pointers/busPointer.png", 68);
+  const kekePointer = makeIcon("/pointers/kekePointer.png", 48);
+  const kekeIconSelected = makeIcon("/pointers/kekePointer.png", 68);
 
   return (
     <div className="overflow-hidden relative">
@@ -317,7 +348,14 @@ export default function VehicleMap() {
             eventHandlers={{ tileerror: handleTileError }}
           />
           {Object.entries(vehicles).map(([id, vehicleData]) => {
-            const icon = vehicleData.type === "bus" ? busPointer : kekePointer;
+            const icon =
+              vehicleData.type === "bus"
+                ? id === selectedVehicle
+                  ? busIconSelected
+                  : busPointer
+                : id === selectedVehicle
+                  ? kekeIconSelected
+                  : kekePointer;
             return (
               <React.Fragment key={id}>
                 {vehicleData.lat && (
@@ -334,33 +372,26 @@ export default function VehicleMap() {
                   >
                     {/* Selected Stop Marker */}
                     {selectedStop && stopProgress && (
-                      <CircleMarker
-                        center={[selectedStop.lat, selectedStop.lng]}
-                        radius={6}
-                        pathOptions={{
-                          color: "red",
-                          fillColor: "red",
-                          fillOpacity: 0.8,
-                        }}
-                      ></CircleMarker>
+                      <Marker
+                        position={[selectedStop.lat, selectedStop.lng]}
+                        icon={selectedStopIcon}
+                        zIndexOffset={800}
+                      />
                     )}
                   </Marker>
                 )}
                 {/* User Location Marker */}
                 {userLocation && (
-                  <CircleMarker
-                    center={userLocation}
-                    radius={6}
-                    pathOptions={{
-                      color: "blue",
-                      fillColor: "blue",
-                      fillOpacity: 0.8,
-                    }}
+                  <Marker
+                    position={userLocation}
+                    icon={userIcon}
+                    zIndexOffset={500}
+                    interactive={false}
                   >
                     <Tooltip permanent direction="top" offset={[0, -8]}>
                       You&apos;re here
                     </Tooltip>
-                  </CircleMarker>
+                  </Marker>
                 )}
                 {/* Distance traveled Polyline */}
                 {selectedVehicle === id && vehicleData.progress?.traveled && (

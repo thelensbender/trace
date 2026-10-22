@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import ContainerContent from "./draggableContent";
+import { useTraceStore } from "@/store/useTraceStore";
 
 export default function DraggableContainer() {
+  const isFullScreen = useTraceStore((s) => s.isFullScreen);
   // Vertical height
   const [height, setHeight] = useState(350);
   const startY = useRef(0);
@@ -63,7 +65,11 @@ export default function DraggableContainer() {
           "--sheet-w": `${width}px`,
         } as React.CSSProperties
       }
-      className="fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col  pt-10 md:pt-0"
+      className={`fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col pt-10 md:pt-0 transition-[translate,opacity,visibility] duration-300 ease-out ${
+        isFullScreen
+          ? "pointer-events-none invisible translate-y-full opacity-0 md:-translate-x-full md:translate-y-0"
+          : "translate-y-0 opacity-100 md:translate-x-0"
+      }`}
     >
       {/* Drag handle (mobile) */}
       <div className="w-screen absolute inset-x-0 top-0 h-7 flex items-center justify-center md:hidden">

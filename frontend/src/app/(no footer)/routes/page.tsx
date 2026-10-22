@@ -38,10 +38,10 @@ export default function Routes() {
   return (
     <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none overflow-scroll scrollbar-none">
       {/* Heading */}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl lg:text-3xl font-bold">Routes & Stops</h1>
-        <p className="text-xs lg:text-sm text-muted">
-          See which stops each route passes, in order.
+      <div className="flex flex-col items-center gap-2">
+        <p className="text-brand font-bold">Routes & Stops</p>
+        <p className="text-center text-sm md:text-base text-muted">
+          See which stops each route passes, in order
         </p>
       </div>
 

@@ -72,9 +72,142 @@ html::-webkit-scrollbar {
   border-radius: 50%;
 }
 
+/* animation for chevron icon */
 @keyframes chevron-bounce {
   0%, 20%, 100% { transform: translateY(0); }
   5%  { transform: translateY(-6px); }
   10% { transform: translateY(0); }
   15% { transform: translateY(-3px); }
 }
+
+/* animation for banner */
+@keyframes banner-content-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Animation for 404 icon */
+@keyframes trace-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+@keyframes trace-breathe-pin {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}
+@keyframes trace-breathe-shadow {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(0.9); }
+}
+@keyframes trace-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-18deg); }
+  35% { transform: rotate(16deg); }
+  55% { transform: rotate(-12deg); }
+  75% { transform: rotate(7deg); }
+}
+
+.trace-pop {
+  transform-origin: center;
+  animation: trace-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.trace-breathe-pin,
+.trace-breathe-shadow,
+.trace-wiggle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* breathing starts after the pop finishes */
+.trace-breathe-pin    { animation: trace-breathe-pin 3s ease-in-out 700ms infinite; }
+.trace-breathe-shadow { animation: trace-breathe-shadow 3s ease-in-out 700ms infinite; }
+.trace-wiggle         { animation: trace-wiggle 600ms ease-in-out both; }
+
+@keyframes trace-mouth {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  30% {
+    transform: translate(var(--mx), var(--my)) rotate(var(--mr))
+      scale(var(--msx), var(--msy));
+  }
+  60% {
+    transform: translate(calc(var(--mx) * -0.5), calc(var(--my) * -0.5))
+      rotate(calc(var(--mr) * -0.5))
+      scale(calc(2 - var(--msx)), calc(2 - var(--msy)));
+  }
+  80% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+}
+
+.trace-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trace-mouth 600ms ease-in-out both;
+}
+
+
+/* User location marker animation */
+@keyframes user-pulse {
+  0%   { transform: scale(0.6); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.user-dot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.user-dot-static::before {
+  animation: none;
+  opacity: 0;
+}
+
+.user-dot::before { /* pulsing ring */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #2563eb;
+  animation: user-pulse 2s ease-out infinite;
+}
+
+.user-dot::after { /* the dot */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+
+@keyframes stop-flag-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50%      { transform: skewY(-5deg) scaleX(0.94); }
+}
+
+.stop-pin {
+  width: 100%;
+  height: 100%;
+  transform-origin: 25% 91%; /* the base of the pole */
+  animation: stop-pin-pop 350ms ease-out both;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+
+.stop-flag {
+  transform-box: fill-box;
+  transform-origin: left center; /* the flag waves from the pole */
+  animation: stop-flag-wave 2.4s ease-in-out 350ms infinite;
+}
+
+
+/* @media (prefers-reduced-motion: reduce) {
+  .trace-pop, .trace-breathe-pin, .trace-breathe-shadow, .trace-wiggle, .trace-mouth, .stop-pin, .stop-flag, .user-dot::before, {
+    animation: none;
+  }
+} */

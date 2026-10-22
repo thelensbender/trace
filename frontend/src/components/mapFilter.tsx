@@ -1,9 +1,13 @@
+"use client";
+
 import { ChevronDown } from "lucide-react";
+import { useTraceStore } from "@/store/useTraceStore";
 
 export default function MapFilter() {
   const filter = ["All", "Bus", "Keke", "All routes"];
+  const isFullScreen = useTraceStore((s) => s.isFullScreen)
   return (
-    <nav className="absolute top-3 md:left-110 left-3 flex gap-2 items-center z-1000">
+    <nav className={`absolute top-3 left-3 ${isFullScreen ? "lg:left-10" : "md:left-110"} flex gap-2 items-center z-1000`}>
       {filter.map((each) => {
         if (each === "All") {
           return (

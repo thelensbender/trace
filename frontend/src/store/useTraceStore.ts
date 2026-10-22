@@ -85,6 +85,12 @@ type traceStore = {
 
   showBanner: boolean;
   setShowBanner: (value: boolean) => void;
+
+  isFullScreen: boolean;
+  setIsFullScreen: (value: boolean) => void;
+
+  legendOpen: boolean;
+  setLegendOpen: (open: boolean) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
@@ -229,4 +235,16 @@ export const useTraceStore = create<traceStore>((set) => ({
       };
     });
   },
+
+  isFullScreen: false,
+  setIsFullScreen: (value: boolean) => {
+    set(() => {
+      return {
+        isFullScreen: value,
+      };
+    });
+  },
+
+  legendOpen: false,
+  setLegendOpen: (open) => set({ legendOpen: open }),
 }));

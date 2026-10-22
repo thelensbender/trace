@@ -73,7 +73,7 @@ export default function ContainerContent() {
   // If not connected to the server
   if (!isConnected) {
     return (
-      <div className="flex flex-col text-muted text-sm md:text-base text-center">
+      <div key={String(!isConnected)} className="flex flex-col text-muted text-sm md:text-base text-center animate-[fade-in-up_300ms_ease-out]">
         {`Last updated ${connectionLossCount} ago`}
       </div>
     );
@@ -84,7 +84,7 @@ export default function ContainerContent() {
       // Finding vehicle and skeleton displays for just 5 seconds
       if (findVehicle) {
         return (
-          <div className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5">
+          <div key={String(findVehicle)} className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
@@ -100,7 +100,7 @@ export default function ContainerContent() {
       // Show that there is no Vehicle
       if (tilesLoaded) {
         return (
-          <div className="flex flex-col gap-4 items-center justify-center px-3 md:px-5">
+          <div key={String(tilesLoaded)} className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
             <div className="bg-[#e9edfe] p-4 rounded-full">
               <Clock color="#4F46E5" size={30} />
             </div>
@@ -122,7 +122,7 @@ export default function ContainerContent() {
       // If vehicle details are still loading up
       if (!vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded) {
         return (
-          <div className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5">
+          <div key={String(!vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded)} className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
@@ -138,8 +138,7 @@ export default function ContainerContent() {
       // If no vehicle is selected
       if (!selectedVehicle) {
         return (
-          //
-          <div className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white">
+          <div key={String(!selectedVehicle)} className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white animate-[fade-in-up_300ms_ease-out]">
             <div>
               <div className="text-2xl lg:text-3xl font-bold">{`${Object.keys(vehicles).length} vehicles running`}</div>
               <div className="text-muted text-xs sm:text-sm md:text-base text-center md:text-start">
@@ -157,7 +156,7 @@ export default function ContainerContent() {
       }
       // If there is a selected Vehicle
       return (
-        <div className="px-3 pb-5 flex flex-col gap-4 bg-white">
+        <div key={String(selectedVehicle)} className="px-3 pb-5 flex flex-col gap-4 bg-white animate-[fade-in-up_300ms_ease-out]">
           {/* Selected Vehicle Data */}
           <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
             <div className="flex flex-col gap-2">
