@@ -6,7 +6,7 @@ import {
   useStopProgress,
 } from "@/hooks/useStops";
 import { useTraceStore, vehicleData } from "@/store/useTraceStore";
-import { Bus, ChevronDown, Clock, Scooter, X } from "lucide-react";
+import { Bus, ChevronDown, Clock, Scooter, SearchX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import StopListPicker from "./stoplistpicker";
 import VehicleList from "./vehiclesList";
@@ -55,6 +55,10 @@ export default function ContainerContent() {
   const [showStops, setShowStops] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
+  const routeChips = [
+    { label: "Gate to Hall", value: "gateToHall" },
+    { label: "Hall to Gate", value: "hallToGate" },
+  ] as const;
 
   // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
@@ -164,6 +168,33 @@ export default function ContainerContent() {
 
         const label =
           count === 1 ? nouns[typeFilter].one : nouns[typeFilter].many;
+
+        if (typeFilter !== "all" && count < 1) {
+          return (
+            <div
+              key={String(count < 1)}
+              className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
+            >
+              <div className="bg-[#e9edfe] p-4 rounded-full">
+                <SearchX color="#4F46E5" size={30} />
+              </div>
+              <h2 className="font-semibold lg:text-lg">
+                {`No ${typeFilter} on selected route right now`}
+              </h2>
+              <p className="text-muted text-xs sm:text-sm lg:text-base text-center">
+                Transport is not running at the moment. Check back a little
+                later.
+              </p>
+              <button
+                type="reset"
+                onClick={() => useTraceStore.getState().resetFilters()}
+                className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-[#7871f1] active:scale-85`}
+              >
+                Clear filters
+              </button>
+            </div>
+          );
+        }
         return (
           <div
             key={String(!selectedVehicle)}

@@ -99,6 +99,7 @@ type traceStore = {
   routeFilter: string[];
   setTypeFilter: (filter: "all" | "bus" | "keke") => void;
   toggleRouteFilter: (route: string) => void;
+  resetFilters: () => void;
 
   panelHeight: number;
   setPanelHeight: (value:number) => void;
@@ -269,6 +270,8 @@ export const useTraceStore = create<traceStore>((set) => ({
         ? state.routeFilter.filter((r) => r !== route)
         : [...state.routeFilter, route],
     })),
+  resetFilters: () => set({ typeFilter: "all", routeFilter: [] }),
+
     panelHeight: 350,
     setPanelHeight: (value:number) => {
       set(() => {
