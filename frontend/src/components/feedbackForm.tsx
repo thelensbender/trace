@@ -2,7 +2,7 @@
 
 import { Status } from "@/app/(no footer)/feedback/page";
 import { AlertCircle, Info } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function FeedbackPageForm({
@@ -13,6 +13,7 @@ export default function FeedbackPageForm({
   setStatus: React.Dispatch<React.SetStateAction<Status>>;
 }) {
   const router = useRouter();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Labels for the form. Reason selection
   const label = [
@@ -46,10 +47,10 @@ export default function FeedbackPageForm({
       setTimeout(() => router.push("/map"), 2000); // redirect after 2s
     } catch {
       setStatus("error");
-      const timer = setTimeout(() => {
+      if (timerRef.current) clearTimeout(timerRef.current); // clear the old one first
+      timerRef.current = setTimeout(() => {
         setStatus("idle");
       }, 2000);
-      return () => clearTimeout(timer);
     }
   }
   return (
