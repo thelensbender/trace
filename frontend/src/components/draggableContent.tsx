@@ -42,7 +42,9 @@ function useStopwatch(isConnected: boolean) {
 }
 export default function ContainerContent() {
   const vehicles = useTraceStore((s) => s.vehicles);
-  const vehiclesPopulation = Object.keys(vehicles).length;
+  const filtered = useFilteredVehicles();
+  const typeFilter = useTraceStore((s) => s.typeFilter);
+  const vehiclesPopulation = Object.keys(filtered).length;
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const nearestStop = useTraceStore((s) => s.nearestStop);
   const selectedStop = useSelectedStop();
@@ -53,8 +55,6 @@ export default function ContainerContent() {
   const [showStops, setShowStops] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
-  const filtered = useFilteredVehicles();
-  const typeFilter = useTraceStore((s) => s.typeFilter);
 
   // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
@@ -288,7 +288,7 @@ export default function ContainerContent() {
           {/* Vehicles */}
           <VehicleList
             vehiclesPopulation={vehiclesPopulation}
-            vehicles={vehicles}
+            vehicles={filtered}
             selectedVehicle={selectedVehicle}
             allStops={allStops}
           />
