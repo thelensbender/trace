@@ -243,7 +243,7 @@ export default function ContainerContent() {
 
           {/* Stops */}
           <div className="p-4 shadow-sm flex flex-col gap-2 rounded-lg">
-            <div className="flex justify-between">
+            <div className="relative flex justify-between">
               <div>
                 {nearestStop?.stopName === selectedStop?.stopName ? (
                   <p className="text-brand text-xs lg:text-sm">

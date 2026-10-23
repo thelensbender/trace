@@ -20,7 +20,7 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
   if (!open) return null;
 
   return (
-    <div className="absolute right-5 top-40 rounded-2xl border border-slate-200 bg-white shadow-lg">
+    <div className="absolute right-0 top-0 rounded-2xl border border-slate-200 bg-white shadow-lg">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <h3 className="text-base font-bold text-slate-900">
