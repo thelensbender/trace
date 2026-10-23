@@ -58,7 +58,9 @@ export default function VehicleList({
                   <div>
                     {/* Selected indicator */}
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold h-fit w-fit lg:text-lg">{vehicleID}</p>
+                      <p className="font-semibold h-fit w-fit lg:text-lg">
+                        {vehicleID}
+                      </p>
                       <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
                         Selected
                       </p>
@@ -88,6 +90,7 @@ export default function VehicleList({
               className="p-3 flex  cursor-pointer items-center justify-between rounded-lg shadow-sm"
               onClick={() => {
                 useTraceStore.getState().setSelectedVehicle(vehicleID);
+                useTraceStore.getState().setPanelHeight(350);
                 const vehiclePosition = {
                   lat: vehicles[vehicleID].lat,
                   lng: vehicles[vehicleID].lng,
@@ -108,7 +111,9 @@ export default function VehicleList({
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold lg:text-lg h-fit w-fit">{vehicleID}</p>
+                    <p className="font-semibold lg:text-lg h-fit w-fit">
+                      {vehicleID}
+                    </p>
                   </div>
                   <p className="text-xs lg:text-sm text-muted">
                     {`${stopsForThisVehicle && stopsForThisVehicle[0]?.stopName ? (vehicles[vehicleID]?.stopName ? "Stopped at " + vehicles[vehicleID]?.stopName : "Heading towards " + stopsForThisVehicle[0]?.stopName) : vehicles && vehicles[vehicleID]?.eta === 0 && stopsForThisVehicle.length === 0 ? "Trip ended" : ""}`}

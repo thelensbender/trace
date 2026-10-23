@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ContainerContent from "./draggableContent";
 import { useTraceStore } from "@/store/useTraceStore";
 
 export default function DraggableContainer() {
   const isFullScreen = useTraceStore((s) => s.isFullScreen);
+
   // Vertical height
-  const [height, setHeight] = useState(350);
+  const panelHeight = useTraceStore((s) => s.panelHeight);
   const startY = useRef(0);
   const startHeight = useRef(400);
 
@@ -19,12 +20,16 @@ export default function DraggableContainer() {
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     startY.current = e.clientY;
-    startHeight.current = height;
+    startHeight.current = panelHeight;
 
     const handlePointerMove = (e: PointerEvent) => {
       const delta = startY.current - e.clientY;
 
-      setHeight(Math.min(600, Math.max(350, startHeight.current + delta)));
+      useTraceStore
+        .getState()
+        .setPanelHeight(
+          Math.min(600, Math.max(350, startHeight.current + delta)),
+        );
     };
 
     const handlePointerUp = () => {
@@ -57,11 +62,18 @@ export default function DraggableContainer() {
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up); // added
   };
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [selectedVehicle]);
   return (
     <div
       style={
         {
-          "--sheet-h": `${height}px`,
+          "--sheet-h": `${panelHeight}px`,
           "--sheet-w": `${width}px`,
         } as React.CSSProperties
       }
@@ -87,7 +99,10 @@ export default function DraggableContainer() {
         className="absolute top-4/9 right-0 hidden w-2 h-18 rounded-full bg-gray-400 cursor-ew-resize touch-none md:block"
       />
 
-      <div className=" md:pt-15 flex-1 min-h-0 overflow-y-auto rounded-t-3xl md:rounded-none overscroll-contain touch-pan-y scrollbar-none pb-20">
+      <div
+        ref={scrollRef}
+        className=" md:pt-15 flex-1 min-h-0 overflow-y-auto rounded-t-3xl md:rounded-none overscroll-contain touch-pan-y scrollbar-none pb-20"
+      >
         <ContainerContent />
       </div>
     </div>
