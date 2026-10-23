@@ -53,7 +53,7 @@ export default function Routes() {
             <div
               key={i}
               onClick={() => setOpenRoute(openRoute === i ? null : i)}
-              className="flex flex-col gap-4 bg-white py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-gray-50 cursor-pointer"
+              className="flex flex-col bg-white py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-gray-50 cursor-pointer"
             >
               <div
                 className="flex items-start justify-between"
