@@ -6,7 +6,6 @@ import { useTraceStore } from "@/store/useTraceStore";
 type Item =
   | { kind: "marker"; label: string; src: string; big?: boolean }
   | { kind: "line"; label: string; color: string }
-  | { kind: "dot"; label: string; color: string }
   | { kind: "user"; label: string }
   | { kind: "selected-stop"; label: string };
 
@@ -14,7 +13,6 @@ const MARKERS: Item[] = [
   { kind: "marker", label: "Bus", src: "/pointers/busPointer.png" },
   { kind: "marker", label: "Keke", src: "/pointers/kekePointer.png" }, // use your real file
   { kind: "marker", label: "Selected vehicle", src: "/pointers/busPointer.png", big: true },
-  { kind: "dot", label: "Stop", color: "#E5121F" },
   { kind: "selected-stop", label: "Selected stop" },
   { kind: "user", label: "You are here" },
 ];
@@ -45,9 +43,6 @@ function Row({ item }: { item: Item }) {
         )}
         {item.kind === "line" && (
           <span className="block h-1 w-8 rounded-full" style={{ backgroundColor: item.color }} />
-        )}
-        {item.kind === "dot" && (
-          <span className="block h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
         )}
         {item.kind === "user" && <span className="user-dot user-dot-static block h-4 w-4" />}
         {item.kind === "selected-stop" && <StopFlag />}

@@ -11,6 +11,7 @@ export type routePoint = {
 export type vehicleData = {
   type: string;
   lat: number;
+  routeName: string;
   lng: number;
   stopName: string | null;
   status: string;
@@ -26,6 +27,7 @@ export type vehicleData = {
 type vehicleUpdateData = {
   type: string;
   tick: string;
+  routeName: string;
   pos: routePoint;
   status: string;
   distance: number;
@@ -36,6 +38,7 @@ type vehicleUpdateData = {
 };
 
 type ConnectionStatus = "idle" | "connected" | "disconnected";
+export type TypeFilter = "all" | "bus" | "keke";
 
 type traceStore = {
   map: LeafletMap | null;
@@ -91,6 +94,11 @@ type traceStore = {
 
   legendOpen: boolean;
   setLegendOpen: (open: boolean) => void;
+
+  typeFilter: "all" | "bus" | "keke";
+  routeFilter: string[];
+  setTypeFilter: (filter: "all" | "bus" | "keke") => void;
+  toggleRouteFilter: (route: string) => void;
 };
 
 export const useTraceStore = create<traceStore>((set) => ({
@@ -128,6 +136,7 @@ export const useTraceStore = create<traceStore>((set) => ({
           ...currentVehiclesData[id],
           ...update.pos,
           type: update.type,
+          routeName: update.routeName,
           status: update.status,
           eta: Number((update.eta / 60).toFixed(1)),
           finished: update.finished,
@@ -247,4 +256,14 @@ export const useTraceStore = create<traceStore>((set) => ({
 
   legendOpen: false,
   setLegendOpen: (open) => set({ legendOpen: open }),
+
+  typeFilter: "all",
+  routeFilter: [],
+  setTypeFilter: (filter) => set({ typeFilter: filter }),
+  toggleRouteFilter: (route) =>
+    set((state) => ({
+      routeFilter: state.routeFilter.includes(route)
+        ? state.routeFilter.filter((r) => r !== route)
+        : [...state.routeFilter, route],
+    })),
 }));

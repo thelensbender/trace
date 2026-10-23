@@ -24,13 +24,48 @@ const {
 } = require("./simulation.js");
 
 const vehicles = {
-  MX7JK: createVehicle("MX7JK", VehicleType.BUS, ["gateToSUB", "subToHall"]),
-  UJW8I: createVehicle("UJW8I", VehicleType.BUS, ["hallToSub", "subToGate"]),
-  B4AAL: createVehicle("B4AAL", VehicleType.KEKE, ["gateToSUB", "subToHall"]),
-  WQ6DO: createVehicle("WQ6DO", VehicleType.BUS, ["hallToSub", "subToGate"]),
-  PO33R: createVehicle("PO33R", VehicleType.KEKE, ["hallToSub", "subToGate"]),
-  ZUQ22: createVehicle("ZUQ22", VehicleType.BUS, ["gateToSUB", "subToHall"]),
-  GY21F: createVehicle("GY21F", VehicleType.KEKE, ["hallToSub", "subToGate"]),
+  MX7JK: createVehicle(
+    "MX7JK",
+    VehicleType.BUS,
+    ["gateToSUB", "subToHall"],
+    "gateToHall",
+  ),
+  UJW8I: createVehicle(
+    "UJW8I",
+    VehicleType.BUS,
+    ["hallToSub", "subToGate"],
+    "hallToGate",
+  ),
+  B4AAL: createVehicle(
+    "B4AAL",
+    VehicleType.KEKE,
+    ["gateToSUB", "subToHall"],
+    "gateToHall",
+  ),
+  WQ6DO: createVehicle(
+    "WQ6DO",
+    VehicleType.BUS,
+    ["hallToSub", "subToGate"],
+    "hallToGate",
+  ),
+  PO33R: createVehicle(
+    "PO33R",
+    VehicleType.KEKE,
+    ["hallToSub", "subToGate"],
+    "hallToGate",
+  ),
+  ZUQ22: createVehicle(
+    "ZUQ22",
+    VehicleType.BUS,
+    ["gateToSUB", "subToHall"],
+    "gateToHall",
+  ),
+  GY21F: createVehicle(
+    "GY21F",
+    VehicleType.KEKE,
+    ["hallToSub", "subToGate"],
+    "hallToGate",
+  ),
 };
 
 function addVehicles(id, type, segments) {
@@ -57,12 +92,18 @@ const emitTick = (vehicle) => {
   if (vehicle.trip.finished) {
     if (vehicle.direction === "to") {
       vehicle.route = buildRoute(["hallToSub", "subToGate"]);
+      vehicle.routeName = "hallToGate";
       vehicle.direction = "fro";
     } else if (vehicle.direction === "fro") {
       vehicle.route = buildRoute(["gateToSUB", "subToHall"]);
+      vehicle.routeName = "gateToHall";
       vehicle.direction = "to";
     }
-    vehicle.trip = createTrip(vehicle.route, generateSpeed());
+    vehicle.trip = createTrip(
+      vehicle.route,
+      vehicle.routeName,
+      generateSpeed(),
+    );
     io.emit(`vehicleRoute-${vehicle.id}`, vehicle.route);
   }
 
@@ -78,6 +119,7 @@ const emitTick = (vehicle) => {
 
   return {
     type: vehicle.type,
+    routeName: vehicle.trip.routeName,
     tick: `Tick ${vehicle.i}:`,
     pos: pos,
     status: vehicle.trip.status,

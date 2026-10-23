@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import StopListPicker from "./stoplistpicker";
 import VehicleList from "./vehiclesList";
 import SkeletonLoader from "./skeletonLoader";
+import { useFilteredVehicles } from "@/hooks/useFilteredVehicles";
 
 // Counter for connection loss
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
@@ -52,6 +53,9 @@ export default function ContainerContent() {
   const [showStops, setShowStops] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
+  const filtered = useFilteredVehicles();
+  const typeFilter = useTraceStore((s) => s.typeFilter);
+
   // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
     if (!isConnected || tilesLoaded) return;
@@ -73,7 +77,10 @@ export default function ContainerContent() {
   // If not connected to the server
   if (!isConnected) {
     return (
-      <div key={String(!isConnected)} className="flex flex-col text-muted text-sm md:text-base text-center animate-[fade-in-up_300ms_ease-out]">
+      <div
+        key={String(!isConnected)}
+        className="flex flex-col text-muted text-sm md:text-base text-center animate-[fade-in-up_300ms_ease-out]"
+      >
         {`Last updated ${connectionLossCount} ago`}
       </div>
     );
@@ -84,7 +91,10 @@ export default function ContainerContent() {
       // Finding vehicle and skeleton displays for just 5 seconds
       if (findVehicle) {
         return (
-          <div key={String(findVehicle)} className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
+          <div
+            key={String(findVehicle)}
+            className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
+          >
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
@@ -100,7 +110,10 @@ export default function ContainerContent() {
       // Show that there is no Vehicle
       if (tilesLoaded) {
         return (
-          <div key={String(tilesLoaded)} className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
+          <div
+            key={String(tilesLoaded)}
+            className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
+          >
             <div className="bg-[#e9edfe] p-4 rounded-full">
               <Clock color="#4F46E5" size={30} />
             </div>
@@ -122,7 +135,12 @@ export default function ContainerContent() {
       // If vehicle details are still loading up
       if (!vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded) {
         return (
-          <div key={String(!vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded)} className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]">
+          <div
+            key={String(
+              !vehicles[Object.keys(vehicles)[0]].status || !tilesLoaded,
+            )}
+            className="flex flex-col justify-center items-center w-full gap-4 px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
+          >
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
@@ -137,17 +155,29 @@ export default function ContainerContent() {
       }
       // If no vehicle is selected
       if (!selectedVehicle) {
+        const count = Object.keys(filtered).length;
+        const nouns = {
+          all: { one: "vehicle", many: "vehicles" },
+          bus: { one: "bus", many: "buses" },
+          keke: { one: "keke", many: "keke" },
+        } as const;
+
+        const label =
+          count === 1 ? nouns[typeFilter].one : nouns[typeFilter].many;
         return (
-          <div key={String(!selectedVehicle)} className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white animate-[fade-in-up_300ms_ease-out]">
+          <div
+            key={String(!selectedVehicle)}
+            className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white animate-[fade-in-up_300ms_ease-out]"
+          >
             <div>
-              <div className="text-2xl lg:text-3xl font-bold">{`${Object.keys(vehicles).length} vehicles running`}</div>
+              <div className="text-2xl lg:text-3xl font-bold">{`${count} ${label} running`}</div>{" "}
               <div className="text-muted text-xs sm:text-sm md:text-base text-center md:text-start">
                 Select a vehicle to see its arrival time
               </div>
             </div>
             <VehicleList
               vehiclesPopulation={vehiclesPopulation}
-              vehicles={vehicles}
+              vehicles={filtered}
               selectedVehicle={selectedVehicle}
               allStops={allStops}
             />
@@ -156,7 +186,10 @@ export default function ContainerContent() {
       }
       // If there is a selected Vehicle
       return (
-        <div key={String(selectedVehicle)} className="px-3 pb-5 flex flex-col gap-4 bg-white animate-[fade-in-up_300ms_ease-out]">
+        <div
+          key={String(selectedVehicle)}
+          className="px-3 pb-5 flex flex-col gap-4 bg-white animate-[fade-in-up_300ms_ease-out]"
+        >
           {/* Selected Vehicle Data */}
           <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
             <div className="flex flex-col gap-2">

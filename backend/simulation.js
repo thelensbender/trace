@@ -5,15 +5,16 @@ function generateSpeed() {
   return Math.random() * (19 - 8) + 8;
 }
 
-function createVehicle(id, type, initialSegments) {
+function createVehicle(id, type, initialSegments, routeName) {
   const route = buildRoute(initialSegments);
-  const trip = createTrip(route, generateSpeed()); // speed here for now
+  const trip = createTrip(route, routeName, generateSpeed());
   return { id, type, route, trip, direction: "to", i: 0 };
 }
 
-function createTrip(route, speed = 8) {
+function createTrip(route, routeName, speed = 8) {
   return {
     route,
+    routeName: routeName,
     speed: speed,
     distanceTraveled: 0,
     status: "moving",

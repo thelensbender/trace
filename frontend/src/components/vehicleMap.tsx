@@ -8,7 +8,6 @@ import {
   TileLayer,
   Polyline,
   Tooltip,
-  CircleMarker,
 } from "react-leaflet";
 import { getGreatCircleBearing } from "geolib";
 import { useState, useEffect } from "react";
@@ -21,16 +20,17 @@ import { getRouteProgress } from "../../../shared/routeMath";
 
 // Components
 import MapClickHandler from "./mapClickHandler";
+import MapControls from "./mapControls";
+import MapInstanceSaver from "./MapInstanceSaver";
+import MapFilter from "./mapFilter";
+import ConnectionBanner from "./connectionBanner";
 
 // Hooks
 import { useStopProgress, useSelectedStop } from "@/hooks/useStops";
 
 // Store
 import { useTraceStore } from "@/store/useTraceStore";
-import MapControls from "./mapControls";
-import MapInstanceSaver from "./MapInstanceSaver";
-import MapFilter from "./mapFilter";
-import ConnectionBanner from "./connectionBanner";
+import { useFilteredVehicles } from "@/hooks/useFilteredVehicles";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
   ._getIconUrl;
@@ -115,6 +115,8 @@ export default function VehicleMap() {
 
   const stopProgress = useStopProgress();
   const selectedStop = useSelectedStop();
+
+  const filtered = useFilteredVehicles();
 
   const allStops = useMemo(() => {
     if (selectedVehicle == null) {
@@ -347,7 +349,7 @@ export default function VehicleMap() {
             url={tileUrl}
             eventHandlers={{ tileerror: handleTileError }}
           />
-          {Object.entries(vehicles).map(([id, vehicleData]) => {
+          {Object.entries(filtered).map(([id, vehicleData]) => {
             const icon =
               vehicleData.type === "bus"
                 ? id === selectedVehicle
