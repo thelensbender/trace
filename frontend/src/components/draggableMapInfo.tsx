@@ -12,7 +12,7 @@ export default function DraggableContainer() {
   const startHeight = useRef(400);
 
   // Horizontal height change
-  const [width, setWidth] = useState(320);
+  const [width, setWidth] = useState(400);
   const startX = useRef(0);
   const startWidth = useRef(320);
 
@@ -45,7 +45,7 @@ export default function DraggableContainer() {
 
     const move = (e: PointerEvent) => {
       const delta = e.clientX - startX.current;
-      setWidth(Math.min(560, Math.max(300, startWidth.current + delta)));
+      setWidth(Math.min(560, Math.max(390, startWidth.current + delta)));
     };
     const up = () => {
       window.removeEventListener("pointermove", move);

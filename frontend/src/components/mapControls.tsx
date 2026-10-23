@@ -72,7 +72,7 @@ export default function MapControls() {
         <button
           onClick={() => {
             useTraceStore.getState().setLegendOpen(!legendOpen);
-            useTraceStore.getState().setIsFullScreen(!isFullScreen);
+            useTraceStore.getState().setIsFullScreen(true);
           }}
           aria-expanded={legendOpen}
           aria-controls="map-legend"
