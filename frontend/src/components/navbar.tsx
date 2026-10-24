@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Settings, Sun } from "lucide-react";
 import LogoTextOnly from "./logoTextOnly";
 import Link from "next/link";
 import HamburgerMenu from "./hamburgerMenu";
@@ -58,7 +58,7 @@ export default function NavBar() {
         <button
           onClick={() => setDark(!dark)}
           aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full shadow"
+          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full shadow sm:hidden"
         >
           <Sun
             size={20}
@@ -104,6 +104,16 @@ export default function NavBar() {
             }`}
           />
         </button>
+
+        {/* Settings */}
+        <Link
+          href={"/settings"}
+          className="hidden sm:flex items-center justify-center h-10 w-10 shrink-0 cursor-pointer rounded-full shadow transition-all duration-150 active:scale-85"
+        >
+          <Settings
+            size={20}
+          />
+        </Link>
         <HamburgerMenu show={show} setShow={setShow} />
       </div>
     </div>

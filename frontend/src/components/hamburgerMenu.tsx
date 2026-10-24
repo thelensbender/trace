@@ -18,6 +18,7 @@ export default function HamburgerMenu({
     { name: "About", link: "/about" },
     { name: "FAQ", link: "/faq" },
     { name: "Feedback", link: "/feedback" },
+    { name: "Settings", link: "/settings" },
   ];
   return (
     <nav
