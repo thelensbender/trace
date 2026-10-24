@@ -3,9 +3,18 @@
 import Toggle from "@/components/toggleButton";
 import { useTraceStore } from "@/store/useTraceStore";
 import { Bell, BusFront, ChevronDown, Info, SunMoon } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+function useHydrated() {
+  return useSyncExternalStore(
+    (onChange) => useTraceStore.persist.onFinishHydration(onChange),
+    () => useTraceStore.persist.hasHydrated(),
+    () => false,
+  );
+}
 
 export default function SettingsPage() {
+  const hydrated = useHydrated();
   const [enabled, setEnabled] = useState(false);
   const settingsTabs = [
     {
@@ -80,13 +89,13 @@ export default function SettingsPage() {
                 {/* Options */}
                 <div className="flex w-full items-center bg-background rounded-full">
                   {options.map((option) => {
-                    const activeAppearance = option.value === appearance;
-                    const activeVehicleChoice = option.value === vehicleChoice;
+                    const activeAppearance = hydrated && option.value === appearance;
+                    const activeVehicleChoice = hydrated && option.value === vehicleChoice;
                     return (
                       <p
                         key={option.value}
                         onClick={() => handleSelect(each.type, option.value)}
-                        className={`flex justify-center w-1/3 text-xs lg:text-sm font-semibold px-8 py-2 lg:py-3 rounded-full cursor-pointer ${activeAppearance || activeVehicleChoice ? "bg-brand text-white" : "bg-background text-muted"}`}
+                        className={`flex justify-center w-1/3 text-xs lg:text-sm font-semibold px-8 py-2 lg:py-3 rounded-full cursor-pointer transition-all duration-300 ${activeAppearance || activeVehicleChoice ? "bg-brand text-white" : "bg-background text-muted"}`}
                       >
                         {option.label}
                       </p>
@@ -119,7 +128,7 @@ export default function SettingsPage() {
               {/* Alert type */}
               <div>
                 <p className="text-xs lg:text-base font-semibold">Alert type</p>
-                <button className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
+                <button name="alert type button" className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
                   <p className="text-muted text-xs lg:text-base">Distance</p>
                   <ChevronDown size={16} color="#4A4F5C" />
                 </button>
@@ -128,7 +137,7 @@ export default function SettingsPage() {
               {/* Alert Value */}
               <div>
                 <p className="text-xs lg:text-base font-semibold">Distance</p>
-                <button className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
+                <button name="alert value button" className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
                   <p className="text-muted text-xs lg:text-base">2 km</p>
                   <ChevronDown size={16} color="#4A4F5C" />
                 </button>
