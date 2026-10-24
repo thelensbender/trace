@@ -24,7 +24,7 @@ export default function HamburgerMenu({
     <nav
       aria-hidden={!show}
       inert={!show}
-      className={`absolute top-full right-4 mt-2 px-4 py-4 bg-background rounded-xl border-b border-[#EBECF3] shadow-md origin-top-right transition-all duration-300 ease-out sm:hidden ${
+      className={`absolute top-full right-4 mt-2 px-4 py-4 bg-background rounded-xl shadow-md origin-top-right transition-all duration-300 ease-out sm:hidden ${
         show
           ? "translate-y-0 scale-100 opacity-100"
           : "-translate-y-2 scale-95 opacity-0 pointer-events-none"
@@ -38,7 +38,7 @@ export default function HamburgerMenu({
               key={each.name}
               href={each.link}
               onClick={() => setShow(false)}
-              className={`px-4 py-2.5 rounded-full flex justify-between items-center text-sm font-semibold text-nowrap ${isActive ? "bg-brand  gap-3 text-white" : "hover:bg-[#e3e3e4]"}`}
+              className={`px-4 py-2.5 rounded-full flex justify-between items-center text-sm font-semibold text-nowrap ${isActive ? "bg-brand  gap-3 text-white" : "hover:bg-hardbg"}`}
             >
               {each.name}
               {isActive && <Compass color="white" size={15} />}

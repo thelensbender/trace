@@ -229,7 +229,7 @@ export default function NotFound() {
       <div className="flex flex-col gap-2">
         <Link
           href="/map"
-          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-10 lg:px-15 py-3 lg:py-4 text-white font-semibold text-sm lg:text-base transition-all duration-150 hover:bg-[#7871f1] active:scale-85`}
+          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-10 lg:px-15 py-3 lg:py-4 text-white font-semibold text-sm lg:text-base transition-all duration-150 hover:bg-brandHover active:scale-85`}
         >
           Open live map
         </Link>

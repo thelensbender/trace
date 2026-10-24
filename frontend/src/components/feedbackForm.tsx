@@ -58,7 +58,7 @@ export default function FeedbackPageForm({
     <form
       onSubmit={handleSubmit}
       action="/submit-feedback"
-      className="w-full flex flex-col items-start gap-5 bg-white p-5 rounded-lg shadow-sm"
+      className="w-full flex flex-col items-start gap-5 bg-card p-5 rounded-lg shadow-sm"
     >
       <div className="flex flex-col gap-1">
         <p className="text-sm font-bold">What is this about?</p>
@@ -77,7 +77,7 @@ export default function FeedbackPageForm({
               />
               <label
                 htmlFor={each.for}
-                className="cursor-pointer text-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-muted transition-all duration-150 hover:bg-background peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+                className={`cursor-pointer text-nowrap rounded-full bg-card px-3 py-1 text-xs font-semibold text-muted transition-all duration-150 peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand ${selectedFor === each.for ? "" : " hover:bg-background"}`}
               >
                 {each.text}
               </label>
@@ -95,7 +95,7 @@ export default function FeedbackPageForm({
             id="message"
             required
             placeholder="Tell us what happened or what you would like to see"
-            className="w-full h-50 p-3 bg-background transition-all duration-150 focus:bg-[#ebebfc] outline-0 focus:outline-0 resize-none overflow-y-scroll placeholder:text-sm text-sm rounded-lg"
+            className="w-full h-50 p-3 bg-background transition-all duration-150 focus:bg-hardbg outline-0 focus:outline-0 resize-none overflow-y-scroll scrollbar-thin [scrollbar-color:var(--border)_transparent] placeholder:text-sm text-sm rounded-lg"
           />
           <div className="flex items-start gap-1">
             <Info color="#4A4F5C" size={15} />
@@ -115,7 +115,7 @@ export default function FeedbackPageForm({
         <button
           type="submit"
           disabled={status === "submitting"}
-          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-[#7871f1] active:scale-85 ${status === "submitting" ? "opacity-40" : ""}`}
+          className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-brandHover active:scale-85 ${status === "submitting" ? "opacity-40" : ""}`}
         >
           {status === "submitting" ? "Sending…" : "Send feedback"}
         </button>

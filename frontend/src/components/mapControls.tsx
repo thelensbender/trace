@@ -37,7 +37,7 @@ export default function MapControls() {
       {/* Find me button */}
       <button
         onClick={() => changeCenter()}
-        className="bg-white rounded-full flex items-center p-2.5 shadow cursor-pointer"
+        className="bg-card rounded-full flex items-center p-2.5 shadow cursor-pointer"
       >
         <LocateFixed size={17} />
       </button>
@@ -45,13 +45,13 @@ export default function MapControls() {
       {/* Full screen button */}
       <button
         onClick={() => useTraceStore.getState().setIsFullScreen(!isFullScreen)}
-        className="bg-white rounded-full flex items-center p-2.5 shadow cursor-pointer"
+        className="bg-card rounded-full flex items-center p-2.5 shadow cursor-pointer"
       >
         {isFullScreen ? <Shrink size={17} /> : <Maximize size={17} />}
       </button>
 
       {/* Zoom in and out buttons */}
-      <div className="flex flex-col bg-white rounded-full shadow">
+      <div className="flex flex-col bg-card rounded-full shadow">
         <button
           onClick={() => map.zoomIn()}
           className="flex items-center p-2.5 cursor-pointer"
@@ -77,7 +77,7 @@ export default function MapControls() {
           aria-expanded={legendOpen}
           aria-controls="map-legend"
           aria-label="Map legend"
-          className="bg-white rounded-full flex items-center p-2.5 shadow cursor-pointer"
+          className="bg-card rounded-full flex items-center p-2.5 shadow cursor-pointer"
         >
           <CircleQuestionMark size={17} />
         </button>

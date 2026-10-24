@@ -49,7 +49,7 @@ export default function MapFilter() {
             ${
               typeFilter === chip.value
                 ? "bg-brand text-white"
-                : "bg-white text-black"
+                : "bg-card text-foreground"
             }
           `}
         >
@@ -61,7 +61,7 @@ export default function MapFilter() {
         <button
           onClick={() => setRoutesOpen((open) => !open)}
           aria-expanded={routesOpen}
-          className="flex justify-center bg-white text-black items-center gap-1 text-xs xl:text-sm cursor-pointer px-4 py-1.5 rounded-full"
+          className="flex justify-center bg-card text-foreground items-center gap-1 text-xs xl:text-sm cursor-pointer px-4 py-1.5 rounded-full"
         >
           {routeLabel}
           <ChevronDown
@@ -71,7 +71,7 @@ export default function MapFilter() {
         </button>
 
         <div
-          className={`absolute left-0 top-full z-1000 mt-2 w-52 rounded-2xl bg-white p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
+          className={`absolute left-0 top-full z-1000 mt-2 w-52 rounded-2xl bg-card p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
             routesOpen
               ? "translate-y-0 opacity-100"
               : "pointer-events-none invisible -translate-y-2 opacity-0"
@@ -80,7 +80,7 @@ export default function MapFilter() {
           {routeChips.map((chip) => (
             <label
               key={chip.value}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-gray-50"
+              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-hardbg"
             >
               <input
                 type="checkbox"

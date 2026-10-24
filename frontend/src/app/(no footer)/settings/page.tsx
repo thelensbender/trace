@@ -72,7 +72,7 @@ export default function SettingsPage() {
             return (
               <div
                 key={each.heading}
-                className="flex flex-col items-start gap-3 bg-white px-5 py-3.5 rounded-lg shadow-xs"
+                className="flex flex-col items-start gap-3 bg-card px-5 py-3.5 rounded-lg shadow-xs"
               >
                 {/* Header */}
                 <div>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
           })}
 
           {/* Alert */}
-          <div className="flex flex-col items-start gap-3 bg-white px-5 py-3.5 rounded-lg shadow-xs grayscale-60 opacity-70 pointer-events-none cursor-not-allowed">
+          <div className="flex flex-col items-start gap-3 bg-card px-5 py-3.5 rounded-lg shadow-xs grayscale-60 opacity-70 pointer-events-none cursor-not-allowed">
             {/* Header */}
             <div className="w-full">
               <div className="flex items-center justify-between w-full">
@@ -115,7 +115,7 @@ export default function SettingsPage() {
                   <Bell size={22} color="#4F46E5" />
                   <h2 className="text-lg lg:text-xl font-bold">Alerts</h2>
                 </div>
-                <p className="bg-[#e9edfe] rounded-full px-2.5 py-0.5 text-xs lg:text-sm flex items-center h-fit">
+                <p className="bg-hardbg rounded-full px-2.5 py-0.5 text-xs lg:text-sm flex items-center h-fit">
                   Coming soon
                 </p>
               </div>
@@ -126,18 +126,18 @@ export default function SettingsPage() {
             {/* Options */}
             <div className="w-full flex flex-col gap-3">
               {/* Alert type */}
-              <div>
+              <div className="flex flex-col items-start gap-1">
                 <p className="text-xs lg:text-base font-semibold">Alert type</p>
-                <button name="alert type button" className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
+                <button name="alert type button" className="relative flex items-center justify-between px-3 py-3 w-full bg-hardbg rounded-lg">
                   <p className="text-muted text-xs lg:text-base">Distance</p>
                   <ChevronDown size={16} color="#4A4F5C" />
                 </button>
               </div>
 
               {/* Alert Value */}
-              <div>
+              <div className="flex flex-col items-start gap-1">
                 <p className="text-xs lg:text-base font-semibold">Distance</p>
-                <button name="alert value button" className="relative flex items-center justify-between px-3 py-3 w-full bg-[#e9edfe] rounded-lg">
+                <button name="alert value button" className="relative flex items-center justify-between px-3 py-3 w-full bg-hardbg rounded-lg">
                   <p className="text-muted text-xs lg:text-base">2 km</p>
                   <ChevronDown size={16} color="#4A4F5C" />
                 </button>

@@ -20,15 +20,15 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
   if (!open) return null;
 
   return (
-    <div className="absolute right-0 top-0 rounded-2xl border border-slate-200 bg-white shadow-lg">
+    <div className="absolute right-0 top-0 rounded-2xl border border-border bg-card shadow-lg">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3">
-        <h3 className="text-base font-bold text-slate-900">
+      <div className="flex items-center gap-2 justify-between px-4 py-3">
+        <h3 className="text-base font-bold text-foreground">
           Choose a stop
         </h3>
         <div
           onClick={onClose}
-          className="p-2 cursor-pointer rounded-full flex items-center text-xs font-medium text-slate-600 hover:bg-slate-100"
+          className="p-1 rounded-full bg-card cursor-pointer flex items-center text-xs font-medium text-muted hover:bg-cardHover"
         >
           <X size={18}/>
         </div>
@@ -36,14 +36,14 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
 
       {/* List */}
       {allStops.length === 0 ? (
-        <p className="bg-white px-4 pb-4 text-sm text-slate-600 ">
+        <p className="bg-card px-4 pb-4 text-sm text-muted">
           No stops left ahead for this vehicle.
         </p>
       ) : (
         <ul
           role="listbox"
           aria-label="Upcoming stops"
-          className="max-h-64 divide-y divide-slate-100 overflow-y-auto border-t border-slate-100"
+          className="max-h-64 divide-y divide-border overflow-y-auto border-t border-border"
         >
           {allStops.map((stop) => {
             const isSelected = selectedStop?.stopName === stop.stopName;
@@ -62,22 +62,19 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
                   }}
                   className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
                     isSelected
-                      ? "bg-indigo-50"
-                      : "hover:bg-slate-50"
+                      ? "bg-hardgbg"
+                      : "hover:bg-background cursor-pointer"
                   }`}
                 >
                   <span className="flex flex-col">
                     <span
-                      className={`text-sm font-semibold ${
-                        isSelected
-                          ? "text-indigo-700 "
-                          : "text-slate-900"
+                      className={`text-sm font-semibold text-foreground"
                       }`}
                     >
                       {stop.stopName}
                     </span>
                     {isNearest && (
-                      <span className="text-xs text-slate-600 ">
+                      <span className="text-xs text-muted">
                         Nearest to you
                       </span>
                     )}
@@ -86,7 +83,7 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
                   {isSelected && (
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-5 w-5 shrink-0 text-indigo-600 "
+                      className="h-5 w-5 shrink-0 text-brand"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2.5"

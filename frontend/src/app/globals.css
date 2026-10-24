@@ -2,35 +2,63 @@
 
 :root {
   --brand: #4F46E5;
-  --brand-soft: #8B85F5;
+  --brand-hover: #392feb;
+
   --page-bg: #F7F7FB;
+  --hard-bg: #e9edfe;
+  --hard-bg-hover: #ececfa;
+
   --card: #FFFFFF;
+  --card-hover: #f9fafb;
+
   --text: #12121A;
   --text-muted: #4A4F5C;
+
   --border: #D9DAE6;
+
   --live: #1E9E5A;
   --error: #D64545;
+
+  --button-T-hover: #e6e6f5;
 }
 
 [data-theme="dark"] {
-  --brand: #8B85F5;
+  --brand: #4F46E5;
+
   --page-bg: #0F1020;
+  --hard-bg: #0B0C18;
+  --hard-bg-hover:#0e1022;
+
   --card: #181A30;
+  --card-hover: #121325;
+
   --text: #F2F3FA;
   --text-muted: #A9AEC4;
+
   --border: #2A2D4A;
+
+  --button-T-hover: #0b0c1a;
 }
 
 @theme inline {
   --color-background: var(--page-bg);
-  --color-foreground: var(--text);
-  --color-brand: var(--brand);
+  --color-hardbg: var(--hard-bg);
+  --color-hardbgHover: var(--hard-bg-hover);
   --color-card: var(--card);
+  --color-cardHover: var(--card-hover);
+  --color-brand: var(--brand);
+
+  --color-brandHover: var(--brand-hover);
+  --color-buttonThover: var(--button-T-hover);
+
+  --color-foreground: var(--text);
   --color-muted: var(--text-muted);
+  --font-sans: var(--font-jakarta);
+
   --color-border: var(--border);
+
   --color-live: var(--live);
   --color-error: var(--error);
-  --font-sans: var(--font-jakarta);
 }
 
 body {
@@ -41,6 +69,10 @@ body {
 
 html::-webkit-scrollbar {
   display: none;
+}
+
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(200deg) brightness(0.9) contrast(0.9);
 }
 
 .logo {

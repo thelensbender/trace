@@ -34,7 +34,7 @@ export default function VehicleList({
             return (
               <div
                 key={vehicleID}
-                className="bg-[#e9edfe] cursor-pointer p-3 flex items-center justify-between rounded-lg shadow-sm"
+                className="bg-hardbg cursor-pointer p-3 flex items-center justify-between rounded-lg shadow-sm"
                 onClick={() => {
                   const vehiclePosition = {
                     lat: vehicles[vehicleID].lat,
@@ -61,7 +61,7 @@ export default function VehicleList({
                       <p className="font-semibold h-fit w-fit lg:text-lg">
                         {vehicleID}
                       </p>
-                      <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
+                      <p className="bg-brand text-xs text-foreground px-2 py-px flex items-center rounded-sm h-fit w-fit">
                         Selected
                       </p>
                     </div>
@@ -87,7 +87,7 @@ export default function VehicleList({
           return (
             <div
               key={vehicleID}
-              className="p-3 flex  cursor-pointer items-center justify-between rounded-lg shadow-sm"
+              className="p-3 flex cursor-pointer items-center justify-between rounded-lg shadow-sm hover:bg-hardbgHover"
               onClick={() => {
                 useTraceStore.getState().setSelectedVehicle(vehicleID);
                 useTraceStore.getState().setPanelHeight(350);

@@ -53,7 +53,7 @@ export default function Routes() {
             <div
               key={i}
               onClick={() => setOpenRoute(openRoute === i ? null : i)}
-              className="flex flex-col bg-white py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-gray-50 cursor-pointer"
+              className="flex flex-col bg-card py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-cardHover cursor-pointer"
             >
               <div
                 className="flex items-start justify-between"
@@ -66,7 +66,7 @@ export default function Routes() {
                       return (
                         <p
                           key={each}
-                          className="bg-[#e9edfe] text-brand text-xs font-semibold rounded-full px-3 py-0.5"
+                          className="bg-hardbg text-brand text-xs font-semibold rounded-full px-3 py-0.5"
                         >
                           {each}
                         </p>
@@ -118,7 +118,7 @@ export default function Routes() {
                           />
                           <span
                             className={`text-sm ${
-                              isEnd ? "font-semibold text-black " : "text-muted"
+                              isEnd ? "font-semibold text-foreground " : "text-muted"
                             }`}
                           >
                             {name}
@@ -130,7 +130,7 @@ export default function Routes() {
                   {/* See on live map */}
                   <Link
                     href="/map"
-                    className="flex items-center justify-center w-full cursor-pointer bg-[#e9edfe] rounded-full px-7 py-2.5 lg:py-3 text-brand font-semibold text-sm transition-all duration-150 hover:bg-[#e6e6f5] hover:gap-3 active:scale-85"
+                    className="flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm transition-all duration-150 hover:bg-brandHover hover:gap-3 active:scale-85"
                   >
                     See on live map
                   </Link>
@@ -142,7 +142,7 @@ export default function Routes() {
       </div>
 
       {/* Disclaimer */}
-      <div className="p-4 bg-[#e9edfe] flex items-center gap-2 shadow-xs rounded-lg">
+      <div className="p-4 bg-hardbg flex items-center gap-2 shadow-xs rounded-lg">
         <Info color="#4F46E5" size={20} />
         <p className="text-sm text-muted font-bold">
           Stops are shown in the order a vehicle reaches them.

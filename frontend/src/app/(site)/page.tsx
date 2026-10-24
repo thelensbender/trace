@@ -61,7 +61,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/map"
-            className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-brand transition-all duration-150 hover:bg-[#7871f1] hover:gap-3 active:scale-85 rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2"
+            className="text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-brand transition-all duration-150 hover:bg-brandHover hover:gap-3 active:scale-85 rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2"
           >
             <p>View map</p>
             <ArrowRight color="white" size={17} />
@@ -77,7 +77,7 @@ export default function LandingPage() {
       </section>
 
       {/* Everything you need to catch a bus or keke */}
-      <section className="bg-[#e9edfe] py-12 lg:py-15 px-5 lg:px-20 xl:px-25 flex flex-col items-center gap-4 lg:gap-6 ">
+      <section className="bg-hardbg py-12 lg:py-15 px-5 lg:px-20 xl:px-25 flex flex-col items-center gap-4 lg:gap-6 ">
         <h1 className="text-xl md:text-2xl xl:text-3xl text-center font-bold">
           Everything you need to catch a bus or keke
         </h1>
@@ -92,7 +92,7 @@ export default function LandingPage() {
                   key={each.heading}
                   className="bg-card p-5 flex flex-col gap-3 rounded-lg shadow-md transition-all duration-300 hover:scale-105"
                 >
-                  <div className="bg-[#e9edfe] p-2.5 lg:p-3.5 rounded-full w-fit">
+                  <div className="bg-background p-2.5 lg:p-3.5 rounded-full w-fit">
                     <Icon color="#4F46E5" size={20} className="lg:scale-125" />
                   </div>
                   <div className="flex flex-col gap-3">
@@ -115,7 +115,7 @@ export default function LandingPage() {
                   <div className="bg-[#e9edfe] p-2.5 lg:p-3.5 rounded-full w-fit">
                     <Icon color="#4F46E5" size={20} className="lg:scale-125" />
                   </div>
-                  <p className="bg-[#e9edfe] rounded-full px-2.5 py-0.5 text-xs lg:text-sm flex items-center h-fit">
+                  <p className="bg-background rounded-full px-2.5 py-0.5 text-xs lg:text-sm flex items-center h-fit">
                     Coming soon
                   </p>
                 </div>
@@ -143,10 +143,13 @@ export default function LandingPage() {
         <h1 className="text-white text-xl md:text-2xl xl:text-3xl text-center font-bold">
           Don&apos;t just wait at the stop. <br /> Check the map first
         </h1>
-        <Link href="/map" className="text-[#4F46E5] font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-white rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2 transition-all duration-150 hover:bg-background hover:gap-3 active:scale-85">
-           View map
+        <Link
+          href="/map"
+          className="text-brand font-semibold text-xs sm:text-sm md:text-base lg:text-xl cursor-pointer bg-white rounded-full px-7 md:px-8 lg:px-10 py-3 md:py-3.5 lg:py-5 flex items-center gap-2 transition-all duration-150 hover:bg-[#ffffffe3] hover:gap-3 active:scale-85"
+        >
+          View map
           <ArrowRight color="#4F46E5" size={17} />
-        </  Link>
+        </Link>
       </section>
     </div>
   );

@@ -6,6 +6,7 @@ import Link from "next/link";
 import HamburgerMenu from "./hamburgerMenu";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useTraceStore } from "@/store/useTraceStore";
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -17,7 +18,6 @@ export default function NavBar() {
     { name: "Feedback", link: "/feedback" },
   ];
   const [show, setShow] = useState(false);
-  const [dark, setDark] = useState(false);
 
   // Closes the hamburger menu automatically when max screensize is exceeded.
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function NavBar() {
   }, []);
 
   return (
-    <div className="fixed z-100 bg-white w-full flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
+    <div className="fixed z-100 bg-card w-full flex justify-between items-center px-5 lg:px-25 py-4 border-b border-border select-none">
       <LogoTextOnly />
       {/* Tab and desktop Navbar */}
       <nav className="sm:flex hidden items-center gap-1">
@@ -45,7 +45,7 @@ export default function NavBar() {
             <Link
               key={each.name}
               href={each.link}
-              className={`flex justify-center items-center text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full transition-all duration-150 ${isActive ? " bg-brand text-white" : "text-muted hover:bg-[#e6e6f5] hover:gap-3 active:scale-85"} `}
+              className={`flex justify-center items-center text-sm xl:text-base font-semibold cursor-pointer px-4 py-1.5 rounded-full transition-all duration-150 ${isActive ? " bg-brand text-white" : "text-muted hover:bg-buttonThover hover:gap-3 active:scale-85"} `}
             >
               {each.name}
             </Link>
@@ -56,25 +56,19 @@ export default function NavBar() {
       <div className="flex gap-4">
         {/* Theme mode toggle */}
         <button
-          onClick={() => setDark(!dark)}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full shadow sm:hidden"
+          onClick={() => {
+            const isDark = document.documentElement.dataset.theme === "dark";
+            useTraceStore.getState().setAppearance(isDark ? "light" : "dark");
+          }}
+          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full sm:hidden shadow shadow-border"
         >
           <Sun
             size={20}
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ${
-              dark
-                ? "rotate-0 scale-100 opacity-100"
-                : "rotate-90 scale-0 opacity-0"
-            }`}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 scale-0 opacity-0 transition-all duration-500 in-data-[theme=dark]:rotate-0 in-data-[theme=dark]:scale-100 in-data-[theme=dark]:opacity-100"
           />
           <Moon
             size={20}
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ${
-              dark
-                ? "-rotate-90 scale-0 opacity-0"
-                : "rotate-0 scale-100 opacity-100"
-            }`}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-0 scale-100 opacity-100 transition-all duration-500 in-data-[theme=dark]:-rotate-90 in-data-[theme=dark]:scale-0 in-data-[theme=dark]:opacity-0"
           />
         </button>
 
@@ -83,23 +77,23 @@ export default function NavBar() {
           onClick={() => setShow(!show)}
           aria-label={show ? "Close menu" : "Open menu"}
           aria-expanded={show}
-          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full shadow sm:hidden"
+          className="relative h-10 w-10 shrink-0 cursor-pointer rounded-full shadow shadow-border sm:hidden"
         >
           {/* top bar */}
           <span
-            className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-black transition-all duration-300 ${
+            className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-foreground transition-all duration-300 ${
               show ? "top-1/2 rotate-45" : "top-[calc(50%-6px)]"
             }`}
           />
           {/* middle bar */}
           <span
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-black transition-all duration-300 ${
+            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-foreground transition-all duration-300 ${
               show ? "opacity-0" : "opacity-100"
             }`}
           />
           {/* bottom bar */}
           <span
-            className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-black transition-all duration-300 ${
+            className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-0.5 w-4 rounded bg-foreground transition-all duration-300 ${
               show ? "top-1/2 -rotate-45" : "top-[calc(50%+6px)]"
             }`}
           />
@@ -110,9 +104,7 @@ export default function NavBar() {
           href={"/settings"}
           className="hidden sm:flex items-center justify-center h-10 w-10 shrink-0 cursor-pointer rounded-full shadow transition-all duration-150 active:scale-85"
         >
-          <Settings
-            size={20}
-          />
+          <Settings size={20} />
         </Link>
         <HamburgerMenu show={show} setShow={setShow} />
       </div>

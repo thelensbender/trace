@@ -245,7 +245,7 @@ export default function VehicleMap() {
   // Loading UI. If Vehicle data is yet to be received
   if (!tilesLoaded) {
     return (
-      <div className="flex animate-pulse relative h-full w-full overflow-hidden flex-col items-center md:justify-center justify-start bg-gray-50 select-none">
+      <div className="flex animate-pulse relative h-full w-full overflow-hidden flex-col items-center md:justify-center justify-start bg-background select-none">
         <style>{`
             .map-loading {
             display: flex;

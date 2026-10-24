@@ -77,7 +77,7 @@ export default function DraggableContainer() {
           "--sheet-w": `${width}px`,
         } as React.CSSProperties
       }
-      className={`fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-white flex flex-col pt-10 md:pt-0 transition-[translate,opacity,visibility] duration-300 ease-out ${
+      className={`fixed -bottom-10 left-0 z-10 w-full h-(--sheet-h) md:h-full md:w-(--sheet-w) rounded-t-3xl md:rounded-none bg-card flex flex-col pt-10 md:pt-0 transition-[translate,opacity,visibility] duration-300 ease-out ${
         isFullScreen
           ? "pointer-events-none invisible translate-y-full opacity-0 md:-translate-x-full md:translate-y-0"
           : "translate-y-0 opacity-100 md:translate-x-0"

@@ -55,11 +55,6 @@ export default function ContainerContent() {
   const [showStops, setShowStops] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
-  const routeChips = [
-    { label: "Gate to Hall", value: "gateToHall" },
-    { label: "Hall to Gate", value: "hallToGate" },
-  ] as const;
-
   // Clears finding vehicle UI after 5 seconds
   useEffect(() => {
     if (!isConnected || tilesLoaded) return;
@@ -102,7 +97,7 @@ export default function ContainerContent() {
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-[#e9edfe] border-t-brand"
+                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-border border-t-brand"
               />
               <p className="text-brand text-sm">Finding Vehicles...</p>
             </div>
@@ -118,7 +113,7 @@ export default function ContainerContent() {
             key={String(tilesLoaded)}
             className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
           >
-            <div className="bg-[#e9edfe] p-4 rounded-full">
+            <div className="bg-hardbg p-4 rounded-full">
               <Clock color="#4F46E5" size={30} />
             </div>
             <h2 className="font-semibold lg:text-lg">
@@ -148,7 +143,7 @@ export default function ContainerContent() {
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-[#e9edfe] border-t-brand"
+                className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-hardbg border-t-brand"
               />
               <p className="text-brand text-sm">Finding Vehicles...</p>
             </div>
@@ -175,20 +170,16 @@ export default function ContainerContent() {
               key={String(count < 1)}
               className="flex flex-col gap-4 items-center justify-center px-3 md:px-5 animate-[fade-in-up_300ms_ease-out]"
             >
-              <div className="bg-[#e9edfe] p-4 rounded-full">
+              <div className="bg-hardbg p-4 rounded-full">
                 <SearchX color="#4F46E5" size={30} />
               </div>
               <h2 className="font-semibold lg:text-lg">
                 {`No ${typeFilter} on selected route right now`}
               </h2>
-              <p className="text-muted text-xs sm:text-sm lg:text-base text-center">
-                Transport is not running at the moment. Check back a little
-                later.
-              </p>
               <button
                 type="reset"
                 onClick={() => useTraceStore.getState().resetFilters()}
-                className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-[#7871f1] active:scale-85`}
+                className={`flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 gap-2 text-white font-semibold text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-brandHover active:scale-85`}
               >
                 Clear filters
               </button>
@@ -198,7 +189,7 @@ export default function ContainerContent() {
         return (
           <div
             key={String(!selectedVehicle)}
-            className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-white animate-[fade-in-up_300ms_ease-out]"
+            className="overflow-y-scroll px-3 md:px-5 pb-5 flex flex-col items-start gap-4 bg-card animate-[fade-in-up_300ms_ease-out]"
           >
             <div>
               <div className="text-2xl lg:text-3xl font-bold">{`${count} ${label} running`}</div>{" "}
@@ -219,10 +210,10 @@ export default function ContainerContent() {
       return (
         <div
           key={String(selectedVehicle)}
-          className="px-3 pb-5 flex flex-col gap-4 bg-white animate-[fade-in-up_300ms_ease-out]"
+          className="px-3 pb-5 flex flex-col gap-4 bg-card animate-[fade-in-up_300ms_ease-out]"
         >
           {/* Selected Vehicle Data */}
-          <div className="bg-[#e9edfe] p-4 flex items-start justify-between rounded-lg">
+          <div className="bg-hardbg p-4 flex items-start justify-between rounded-lg">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 xl:p-2.5 rounded-full flex items-center bg-brand">
@@ -251,14 +242,16 @@ export default function ContainerContent() {
             </div>
 
             <div className="flex flex-col items-end gap-2">
+              {/* X button */}
               <div
                 onClick={() =>
                   useTraceStore.getState().setSelectedVehicle(null)
                 }
-                className="p-1 cursor-pointer w-fit rounded-full flex items-center bg-[#c7c9d6b4]"
+                className="p-1 rounded-full bg-card hover:bg-cardHover cursor-pointer w-fit flex items-center text-foreground"
               >
-                <X color="#4A4F5C" size={18} />
+                <X size={18} />
               </div>
+              {/* Vehicle motion status */}
               <div
                 className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[selectedVehicle]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
               >
@@ -289,7 +282,7 @@ export default function ContainerContent() {
               </div>
               <button
                 onClick={() => setShowStops(true)}
-                className="relative flex items-center gap-2 px-3 py-2 h-fit bg-[#e9edfe] rounded-lg"
+                className="relative flex items-center gap-2 px-3 py-2 h-fit bg-hardbg rounded-lg"
               >
                 <p className="text-muted text-xs lg:text-sm">Change Stop</p>
                 <ChevronDown size={16} color="#4A4F5C" />

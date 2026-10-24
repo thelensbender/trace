@@ -61,7 +61,7 @@ export default function Legend() {
       id="map-legend"
       role="region"
       aria-label="Map legend"
-      className={`absolute right-0 top-full z-1000 mt-2 w-56 rounded-2xl bg-white p-4 shadow-lg transition-[translate,opacity,visibility] duration-300 ease-out ${
+      className={`absolute right-0 top-full z-1000 mt-2 w-56 rounded-2xl bg-card p-4 shadow-lg transition-[translate,opacity,visibility] duration-300 ease-out ${
         open
           ? "translate-x-0 opacity-100"
           : "pointer-events-none invisible translate-x-[120%] opacity-0"

@@ -50,7 +50,7 @@ export default function FAQ() {
       {/* Questions and Answers */}
       <div className="w-full space-y-3">
         {faqs.map((faq, index) => (
-          <div key={index} className="group rounded-lg bg-white transition-all duration-300 hover:bg-gray-50 shadow-xs">
+          <div key={index} className="group rounded-lg bg-card transition-all duration-300 hover:bg-cardHover shadow-xs">
             <button
               type="button"
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
@@ -83,7 +83,7 @@ export default function FAQ() {
         ))}
       </div>
 
-      <div className="flex flex-col w-full items-start gap-3 p-4 rounded-lg bg-[#e9edfe] shadow-xs">
+      <div className="flex flex-col w-full items-start gap-3 p-4 rounded-lg bg-hardbg shadow-xs">
         <div className="flex flex-col">
           <p className="font-medium">Still have a question?</p>
           <p className="text-muted text-sm">
@@ -93,7 +93,7 @@ export default function FAQ() {
         <Link
           href="/feedback"
           type="submit"
-          className="flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm transition-all duration-150 hover:bg-[#7871f1] active:scale-85"
+          className="flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-7 py-2.5 lg:py-3 text-white font-semibold text-sm transition-all duration-150 hover:bg-brandHover active:scale-85"
         >
           Send feedback
         </Link>

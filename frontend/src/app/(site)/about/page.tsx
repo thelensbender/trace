@@ -21,7 +21,7 @@ export default function AboutPage() {
         {/* How it works */}
         <HowItWorks />
         {/* How Trace started */}
-        <div className="flex flex-col w-full sm:w-6/7 items-start gap-2 py-5 px-5 bg-white shadow-sm rounded-lg">
+        <div className="flex flex-col w-full sm:w-6/7 items-start gap-2 py-5 px-5 bg-card shadow-sm rounded-lg">
           <h1 className="text-lg xl:text-xl font-bold">
             How Trace started
           </h1>
@@ -47,7 +47,7 @@ export default function AboutPage() {
           </p>
         </div>
         {/* Disclaimer */}
-        <div className="w-full flex gap-2 py-5 px-5 items-start justify-start bg-[#e9edfe] rounded-lg">
+        <div className="w-full flex gap-2 py-5 px-5 items-start justify-start bg-hardbg rounded-lg">
           <Info color="#4F46E5" size={20} />
           <div className="flex flex-col items-start">
             <h2 className="text-sm xl:text-base font-semibold">This is an early version</h2>
@@ -62,7 +62,7 @@ export default function AboutPage() {
       {/* Open Map Button */}
       <Link
         href="/map"
-        className="cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 flex items-center gap-2 text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl transition-all duration-150 hover:bg-[#7871f1] active:scale-85"
+        className="cursor-pointer bg-brand rounded-full px-7 md:px-8 py-3 md:py-3.5 flex items-center gap-2 text-white font-semibold text-xs sm:text-sm md:text-base lg:text-xl transition-all duration-150 hover:bg-brandHover active:scale-85"
       >
         Open live map
       </Link>
