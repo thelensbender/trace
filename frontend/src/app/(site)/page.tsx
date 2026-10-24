@@ -68,11 +68,20 @@ export default function LandingPage() {
           </Link>
         </div>
         <Image
-          src="/mapScreenPicture.png"
-          width={1122}
-          height={1402}
+          src="/mapScreenPictureLight.png"
+          width={627}
+          height={941}
           alt="Map screen mockup"
-          className="sm:w-100 lg:w-110 drop-shadow-2xl"
+          loading="eager"
+          className="w-90 sm:w-100 drop-shadow-2xl block in-data-[theme=dark]:hidden"
+        />
+        <Image
+          src="/mapScreenPictureDark.png"
+          width={627}
+          height={941}
+          alt="Map screen mockup"
+          loading="eager"
+          className="w-90 sm:w-100 drop-shadow-2xl hidden in-data-[theme=dark]:block"
         />
       </section>
 
