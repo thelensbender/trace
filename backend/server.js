@@ -4,9 +4,8 @@ import express from "express";
 import http from "http";
 import { Server } from "socket.io";
 
-import feedbackRoute from "./feedbackRoute.js";
+import { router as feedbackRoute } from "./feedbackRoute.js";
 import rateLimit from "express-rate-limit";
-
 
 const app = express();
 const server = http.createServer(app);
