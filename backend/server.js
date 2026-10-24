@@ -1,11 +1,11 @@
-require("dotenv").config();
+import "dotenv/config";
 
-const express = require("express");
-const http = require("http");
-const { Server } = require("socket.io");
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
 
-const feedbackRoute = require("./feedbackRoute.js");
-const rateLimit = require("express-rate-limit");
+import feedbackRoute from "./feedbackRoute.js";
+import rateLimit from "express-rate-limit";
 
 
 const app = express();
@@ -14,7 +14,7 @@ const io = new Server(server, {
   cors: { origin: "*" },
 });
 
-const cors = require("cors");
+import cors from "cors";
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
@@ -26,14 +26,14 @@ const VehicleType = {
   KEKE: "keke",
 };
 
-const { buildRoute } = require("./routes.js");
-const { getRouteProgress } = require("../shared/routeMath.js");
-const {
+import { buildRoute } from "./routes.js";
+import { getRouteProgress } from "../shared/routeMath.js";
+import {
   createVehicle,
   createTrip,
   generateSpeed,
   tick,
-} = require("./simulation.js");
+} from "./simulation.js";
 
 const vehicles = {
   MX7JK: createVehicle(

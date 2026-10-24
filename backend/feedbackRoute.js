@@ -1,7 +1,7 @@
-const { Router } = require("express");
-const nodemailer = require("nodemailer");
+import { Router } from "express";
+import nodemailer from "nodemailer";
 
-const router = Router();
+export const router = Router();
 
 // created on first use, so .env is already loaded by then
 let transporter;
@@ -44,5 +44,3 @@ router.post("/feedback", async (req, res) => {
     return res.status(500).json({ error: "Could not send feedback" });
   }
 });
-
-module.exports = router;

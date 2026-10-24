@@ -1,17 +1,17 @@
-const { buildRoute } = require("./routes.js");
-const { segmentDistance, lerp } = require("../shared/routeMath.js");
+import { buildRoute } from "./routes.js";
+import { segmentDistance, lerp } from "../shared/routeMath.js";
 
-function generateSpeed() {
+export function generateSpeed() {
   return Math.random() * (19 - 8) + 8;
 }
 
-function createVehicle(id, type, initialSegments, routeName) {
+export function createVehicle(id, type, initialSegments, routeName) {
   const route = buildRoute(initialSegments);
   const trip = createTrip(route, routeName, generateSpeed());
   return { id, type, route, trip, direction: "to", i: 0 };
 }
 
-function createTrip(route, routeName, speed = 8) {
+export function createTrip(route, routeName, speed = 8) {
   return {
     route,
     routeName: routeName,
@@ -24,7 +24,7 @@ function createTrip(route, routeName, speed = 8) {
   };
 }
 
-function tick(trip, secondsSinceLastTick) {
+export function tick(trip, secondsSinceLastTick) {
   if (trip.finished) return trip.currentPosition;
 
   if (trip.status === "stopped") {
@@ -87,10 +87,3 @@ function tick(trip, secondsSinceLastTick) {
   trip.currentPosition = route[route.length - 1];
   return trip.currentPosition;
 }
-
-module.exports = {
-  generateSpeed,
-  createVehicle,
-  createTrip,
-  tick,
-};

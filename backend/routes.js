@@ -132,7 +132,7 @@ const subToGate = [
 ]
 
 // Registry of all known segments, keyed by name.
-const segments = {
+export const segments = {
   gateToSUB,
   subToHall,
   subToGate,
@@ -141,7 +141,7 @@ const segments = {
 
 // Builds a full trip route by chaining segment names together.
 // Drops the duplicate junction point at the start of every segment except the first, so no zero-length gap breaks the distance math.
-function buildRoute(segmentNames) {
+export function buildRoute(segmentNames) {
   let fullRoute = [];
 
   segmentNames.forEach((name, index) => {
@@ -154,5 +154,3 @@ function buildRoute(segmentNames) {
 
   return fullRoute;
 }
-
-module.exports = { segments, buildRoute };
