@@ -1,12 +1,24 @@
+require("dotenv").config();
+
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 
+const feedbackRoute = require("./feedbackRoute.js");
+const rateLimit = require("express-rate-limit");
+
+
 const app = express();
-const server = http.createServer(app); // wrap Express in a raw HTTP server
+const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: "*" }, // allows the Next.js frontend (different port) to connect
+  cors: { origin: "*" },
 });
+
+const cors = require("cors");
+app.use(cors({ origin: "http://localhost:3000" }));
+app.use(express.json());
+app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
+app.use("/api", feedbackRoute);
 
 // Strict Vehicle types
 const VehicleType = {

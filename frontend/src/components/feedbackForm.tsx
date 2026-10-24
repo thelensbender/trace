@@ -5,6 +5,7 @@ import { AlertCircle, Info } from "lucide-react";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+
 export default function FeedbackPageForm({
   status,
   setStatus,
@@ -36,7 +37,7 @@ export default function FeedbackPageForm({
     setStatus("submitting");
 
     try {
-      const res = await fetch("/api/feedback", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
@@ -62,18 +63,26 @@ export default function FeedbackPageForm({
       <div className="flex flex-col gap-1">
         <p className="text-sm font-bold">What is this about?</p>
         <div className="flex items-center gap-1">
-          {label.map((each) => {
-            return (
+          {label.map((each) => (
+            <div key={each.for}>
+              <input
+                type="radio"
+                name="reason"
+                id={each.for}
+                value={each.for}
+                checked={selectedFor === each.for}
+                onChange={() => setSeletedFor(each.for)}
+                required
+                className="peer sr-only"
+              />
               <label
-                key={each.for}
-                onClick={() => setSeletedFor(each.for)}
                 htmlFor={each.for}
-                className={`px-3 py-1 text-xs font-semibold rounded-full text-nowrap cursor-pointer ${selectedFor === each.for ? " bg-brand text-white" : " bg-white text-muted transition-all duration-150 hover:bg-background"}`}
+                className="cursor-pointer text-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-muted transition-all duration-150 hover:bg-background peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
               >
                 {each.text}
               </label>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </div>
 
