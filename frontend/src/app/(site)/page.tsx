@@ -73,7 +73,7 @@ export default function LandingPage() {
           height={941}
           alt="Map screen mockup"
           loading="eager"
-          className="w-90 sm:w-100 drop-shadow-2xl block in-data-[theme=dark]:hidden"
+          className="w-70 sm:w-90 drop-shadow-2xl block in-data-[theme=dark]:hidden"
         />
         <Image
           src="/mapScreenPictureDark.png"
@@ -81,7 +81,7 @@ export default function LandingPage() {
           height={941}
           alt="Map screen mockup"
           loading="eager"
-          className="w-90 sm:w-100 drop-shadow-2xl hidden in-data-[theme=dark]:block"
+          className="w-70 sm:w-90 drop-shadow-2xl hidden in-data-[theme=dark]:block"
         />
       </section>
 

@@ -3,30 +3,17 @@ import "dotenv/config";
 import express from "express";
 import http from "http";
 import { Server } from "socket.io";
+import cors from "cors";
 
 import { router as feedbackRoute } from "./feedbackRoute.js";
+import { router as adminRouter } from "./adminRoutes.js";
+import { router as accessRouter } from "./accessRoutes.js";
+import jwt from "jsonwebtoken";
+import { getSetting } from "./settings.js";
 import rateLimit from "express-rate-limit";
-
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: "*" },
-});
-
-import cors from "cors";
-app.use(cors({ origin: "http://localhost:3000" }));
-app.use(express.json());
-app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
-app.use("/api", feedbackRoute);
-
-// Strict Vehicle types
-const VehicleType = {
-  BUS: "bus",
-  KEKE: "keke",
-};
-
 import { buildRoute } from "./routes.js";
 import { getRouteProgress } from "../shared/routeMath.js";
+import { initialVehicles as vehicles, VehicleType } from "./vehicles.js";
 import {
   createVehicle,
   createTrip,
@@ -34,50 +21,44 @@ import {
   tick,
 } from "./simulation.js";
 
-const vehicles = {
-  MX7JK: createVehicle(
-    "MX7JK",
-    VehicleType.BUS,
-    ["gateToSUB", "subToHall"],
-    "gateToHall",
-  ),
-  UJW8I: createVehicle(
-    "UJW8I",
-    VehicleType.BUS,
-    ["hallToSub", "subToGate"],
-    "hallToGate",
-  ),
-  B4AAL: createVehicle(
-    "B4AAL",
-    VehicleType.KEKE,
-    ["gateToSUB", "subToHall"],
-    "gateToHall",
-  ),
-  WQ6DO: createVehicle(
-    "WQ6DO",
-    VehicleType.BUS,
-    ["hallToSub", "subToGate"],
-    "hallToGate",
-  ),
-  PO33R: createVehicle(
-    "PO33R",
-    VehicleType.KEKE,
-    ["hallToSub", "subToGate"],
-    "hallToGate",
-  ),
-  ZUQ22: createVehicle(
-    "ZUQ22",
-    VehicleType.BUS,
-    ["gateToSUB", "subToHall"],
-    "gateToHall",
-  ),
-  GY21F: createVehicle(
-    "GY21F",
-    VehicleType.KEKE,
-    ["hallToSub", "subToGate"],
-    "hallToGate",
-  ),
-};
+const app = express();
+const server = http.createServer(app);
+const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim());
+const io = new Server(server, {
+  cors: { origin: allowedOrigins },
+});
+app.set("io", io);
+io.use(async (socket, next) => {
+  const token = socket.handshake.auth?.token;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (payload.role === "admin") {
+      socket.data.role = "admin";
+      return next();
+    }
+
+    if (payload.role === "visitor") {
+      const currentVersion = (await getSetting("access_code_version")) ?? "0";
+      if (payload.v === currentVersion) {
+        socket.data.role = "visitor";
+        return next();
+      }
+    }
+  } catch {
+    // missing, forged, expired or unreadable token: fall through
+  }
+  return next(new Error("Not authorized"));
+});
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json());
+app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
+app.use("/api", feedbackRoute);
+app.use("/api", adminRouter);
+app.use("/api", accessRouter);
 
 function addVehicles(id, type, segments) {
   vehicles[id] = createVehicle(id, type, segments);

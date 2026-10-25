@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import { routePoint, useTraceStore } from "@/store/useTraceStore";
+import { API_URL, getToken, lock } from "./access";
 
 export default function SocketProvider({
   children,
@@ -13,19 +14,22 @@ export default function SocketProvider({
 
   // useEffect for updating vehicle data
   useEffect(() => {
-    // const socket = io("http://localhost:5000");
-    const socket = io("http://10.48.254.4:5000");
+    const socket = io(API_URL, { auth: { token: getToken() } });
     const registered = registeredVehicles.current; // captured for cleanup
 
     socket.on("connect", () =>
       useTraceStore.getState().setConnectionStatus("connected"),
     );
-    socket.on("disconnect", () =>
-      useTraceStore.getState().setConnectionStatus("disconnected"),
-    );
-    socket.on("connect_error", () =>
-      useTraceStore.getState().setConnectionStatus("disconnected"),
-    );
+    socket.on("disconnect", (reason) => {
+      useTraceStore.getState().setConnectionStatus("disconnected");
+      // The server kicks visitors out when the access code changes
+      if (reason === "io server disconnect") lock();
+    });
+    socket.on("connect_error", (err) => {
+      useTraceStore.getState().setConnectionStatus("disconnected");
+      // Missing, expired or outdated token: back to the code screen
+      if (err.message === "Not authorized") lock();
+    });
 
     // Gets the list of vehicles
     socket.on("vehicleID-Routes", (data) => {
