@@ -21,6 +21,8 @@ import {
   tick,
 } from "./simulation.js";
 
+const PORT = process.env.PORT || 5000;
+
 const app = express();
 const server = http.createServer(app);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000")
@@ -151,6 +153,6 @@ setInterval(() => {
   }
 }, 5000);
 
-server.listen(5000, () => {
-  console.log("Server running on port 5000");
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Trace backend running on port ${PORT}`);
 });
