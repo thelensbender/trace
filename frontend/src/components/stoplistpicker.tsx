@@ -3,6 +3,7 @@
 import { useTraceStore } from "@/store/useTraceStore";
 import { useAllStops, useSelectedStop } from "@/hooks/useStops";
 import { X } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 type StopListPickerProps = {
   open: boolean;
@@ -10,6 +11,30 @@ type StopListPickerProps = {
 };
 
 export default function StopListPicker({ open, onClose }: StopListPickerProps) {
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  // To close the list when user makes any clicks
+  useEffect(() => {
+    if (!open) return;
+
+    function handleClickOutside(event: MouseEvent) {
+        console.log("outside check", event.target);
+      if (
+        pickerRef.current &&
+        !pickerRef.current.contains(event.target as Node)
+      ) {
+        onClose();
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose, open]);
+
+
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const nearestStop = useTraceStore((s) => s.nearestStop);
   const setManualStop = useTraceStore((s) => s.setManualStop);
@@ -20,17 +45,15 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
   if (!open) return null;
 
   return (
-    <div className="absolute right-0 top-0 rounded-2xl border border-border bg-card shadow-lg">
+    <div ref={pickerRef} className="absolute z-10 right-0 top-0 rounded-2xl border border-border bg-card shadow-lg">
       {/* Header */}
       <div className="flex items-center gap-2 justify-between px-4 py-3">
-        <h3 className="text-base font-bold text-foreground">
-          Choose a stop
-        </h3>
+        <h3 className="text-base font-bold text-foreground">Choose a stop</h3>
         <div
           onClick={onClose}
           className="p-1 rounded-full bg-card cursor-pointer flex items-center text-xs font-medium text-muted hover:bg-cardHover"
         >
-          <X size={18}/>
+          <X size={18} />
         </div>
       </div>
 
@@ -74,9 +97,7 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
                       {stop.stopName}
                     </span>
                     {isNearest && (
-                      <span className="text-xs text-muted">
-                        Nearest to you
-                      </span>
+                      <span className="text-xs text-muted">Nearest to you</span>
                     )}
                   </span>
 

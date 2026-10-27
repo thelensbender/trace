@@ -1,3 +1,5 @@
+import LogoTextOnly from "./logoTextOnly";
+
 export const inputClass =
   "w-full rounded-lg border border-[color:var(--border)] bg-[var(--page-bg)] px-4 py-3 text-sm text-[color:var(--text)] placeholder:text-[color:var(--text-muted)] focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand)]";
 
@@ -17,16 +19,16 @@ export default function GateShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[color:var(--text)]">
-      <header className="border-b border-[color:var(--border)] bg-[var(--card)] px-8 py-4">
-        <span className="text-sm font-bold">Trace</span>
+    <main className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="border-b border-border bg-card px-8 py-4">
+        <LogoTextOnly/>
       </header>
 
       <div className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-2xl border border-[color:var(--border)] bg-[var(--card)] p-8">
+        <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8">
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           {subtitle && (
-            <p className="mt-2 text-sm text-[color:var(--text-muted)]">
+            <p className="mt-2 text-sm text-muted">
               {subtitle}
             </p>
           )}
@@ -34,7 +36,7 @@ export default function GateShell({
         </div>
       </div>
 
-      <footer className="px-8 py-4 text-center text-xs text-[color:var(--text-muted)]">
+      <footer className="px-8 py-4 text-center text-xs text-muted">
         Built by students, for students.
       </footer>
     </main>

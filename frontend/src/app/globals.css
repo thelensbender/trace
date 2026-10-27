@@ -213,7 +213,7 @@ html::-webkit-scrollbar {
   border-radius: 9999px;
   background: #2563eb;
   border: 3px solid #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 

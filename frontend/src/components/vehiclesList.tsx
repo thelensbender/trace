@@ -61,7 +61,7 @@ export default function VehicleList({
                       <p className="font-semibold h-fit w-fit lg:text-lg">
                         {vehicleID}
                       </p>
-                      <p className="bg-brand text-xs text-foreground px-2 py-px flex items-center rounded-sm h-fit w-fit">
+                      <p className="bg-brand text-xs text-white px-2 py-px flex items-center rounded-sm h-fit w-fit">
                         Selected
                       </p>
                     </div>
@@ -71,6 +71,7 @@ export default function VehicleList({
                   </div>
                 </div>
 
+                {/* Status */}
                 <div
                   className={`flex items-center gap-2 px-2 py-0.75 rounded-full text-xs  ${vehicles[vehicleID]?.status === "moving" ? "text-live bg-[#83F7A9]" : "text-muted bg-[#d3d5df]"}`}
                 >

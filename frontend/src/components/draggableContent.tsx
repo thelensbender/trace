@@ -62,6 +62,7 @@ export default function ContainerContent() {
     const timer = setTimeout(() => setTimedOut(true), 20000);
     return () => clearTimeout(timer);
   }, [isConnected, tilesLoaded]);
+
   const findVehicle = isConnected && !tilesLoaded && !timedOut;
 
   const connectionLossCount = useStopwatch(isConnected);
@@ -84,6 +85,7 @@ export default function ContainerContent() {
       </div>
     );
   }
+
   // If connected to the server
   if (isConnected) {
     if (Object.entries(vehicles).length < 1) {
