@@ -18,7 +18,7 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
     if (!open) return;
 
     function handleClickOutside(event: MouseEvent) {
-        console.log("outside check", event.target);
+      console.log("outside check", event.target);
       if (
         pickerRef.current &&
         !pickerRef.current.contains(event.target as Node)
@@ -34,7 +34,6 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
     };
   }, [onClose, open]);
 
-
   const selectedVehicle = useTraceStore((s) => s.selectedVehicle);
   const nearestStop = useTraceStore((s) => s.nearestStop);
   const setManualStop = useTraceStore((s) => s.setManualStop);
@@ -45,7 +44,10 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
   if (!open) return null;
 
   return (
-    <div ref={pickerRef} className="absolute z-10 right-0 top-0 rounded-2xl border border-border bg-card shadow-lg">
+    <div
+      ref={pickerRef}
+      className="absolute z-10 right-0 top-0 rounded-2xl border border-border bg-card shadow-lg"
+    >
       {/* Header */}
       <div className="flex items-center gap-2 justify-between px-4 py-3">
         <h3 className="text-base font-bold text-foreground">Choose a stop</h3>
@@ -68,12 +70,12 @@ export default function StopListPicker({ open, onClose }: StopListPickerProps) {
           aria-label="Upcoming stops"
           className="max-h-64 divide-y divide-border overflow-y-auto border-t border-border"
         >
-          {allStops.map((stop) => {
+          {allStops.map((stop, index) => {
             const isSelected = selectedStop?.stopName === stop.stopName;
             const isNearest = nearestStop?.stopName === stop.stopName;
 
             return (
-              <li key={stop.stopName}>
+              <li key={`${stop.stopName}-${index}`}>
                 <button
                   type="button"
                   role="option"

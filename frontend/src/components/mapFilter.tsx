@@ -4,6 +4,33 @@ import { ChevronDown } from "lucide-react";
 import { useTraceStore } from "@/store/useTraceStore";
 import { useState } from "react";
 
+const stopGroups = [
+  {
+    name: "Gate road",
+    stops: [
+      "Campus Gate",
+      "Local Government and Development Studies",
+      "Central Technological and Laboratory Workshops(CTLW)",
+      "Religious Ground",
+      "Banking Area",
+    ],
+  },
+  { name: "SUB", stops: ["SUB Bus Stop 1", "SUB Bus Stop 2", "Opposite SUB"] },
+  {
+    name: "Halls",
+    stops: [
+      "Fajuyi Hall",
+      "Moremi Hall",
+      "Alumni Hall",
+      "Awo Hall",
+      "PG Hall",
+      "Mozambique Hall",
+      "Angola Hall",
+    ],
+  },
+  { name: "Market", stops: ["ETF Hall", "Market"] },
+];
+
 export default function MapFilter() {
   const isFullScreen = useTraceStore((s) => s.isFullScreen);
   const typeFilter = useTraceStore((s) => s.typeFilter);
@@ -17,40 +44,16 @@ export default function MapFilter() {
     { label: "Keke", value: "keke" },
   ] as const;
 
-  const stopNames = [
-    "Campus Gate",
-    "Local Government and Development Studies",
-    "Central Technological and Laboratory Workshops(CTLW)",
-    "Religious Ground",
-    "Banking Area",
-    "SUB Bus Stop 1",
-    "SUB Bus Stop 2",
-    "SUB",
-    "Fajuyi Hall",
-    "Moremi Hall",
-    "Alumni Hall",
-    "Awo Hall",
-    "PG Hall",
-    "Mozambique Hall",
-    "Angola Hall",
-    "ETF Hall",
-    "Market",
-  ];
-
-  const routeChips = stopNames.map((name) => ({ label: name, value: name }));
-
   const [routesOpen, setRoutesOpen] = useState(false);
-
-  const selectedRoutes = routeChips.filter((chip) =>
-    routeFilter.includes(chip.value),
-  );
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   const routeLabel =
-    selectedRoutes.length === 0
-      ? "All routes"
-      : selectedRoutes.length === 1
-        ? selectedRoutes[0].label
-        : `${selectedRoutes.length} routes selected`;
+    routeFilter.length === 0
+      ? "All stops"
+      : routeFilter.length === 1
+        ? routeFilter[0]
+        : `${routeFilter.length} stops selected`;
+
   return (
     <nav
       className={`absolute top-3 left-3 ${isFullScreen ? "lg:left-10" : "md:left-110"} flex gap-2 items-center z-1000`}
@@ -80,34 +83,65 @@ export default function MapFilter() {
           aria-expanded={routesOpen}
           className="flex justify-center bg-card text-foreground items-center gap-1 text-xs xl:text-sm cursor-pointer px-4 py-1.5 rounded-full"
         >
-          {routeLabel}
+          <span className="max-w-32 truncate">{routeLabel}</span>
           <ChevronDown
             size={16}
-            className={`transition-transform duration-200 ${routesOpen ? "rotate-180" : ""}`}
+            className={`shrink-0 transition-transform duration-200 ${routesOpen ? "rotate-180" : ""}`}
           />
         </button>
 
         <div
-          className={`absolute left-0 top-full z-1000 mt-2 w-52 rounded-2xl bg-card p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
+          className={`absolute left-0 top-full z-1000 mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl bg-card p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
             routesOpen
               ? "translate-y-0 opacity-100"
               : "pointer-events-none invisible -translate-y-2 opacity-0"
           }`}
         >
-          {routeChips.map((chip) => (
-            <label
-              key={chip.value}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-hardbg"
-            >
-              <input
-                type="checkbox"
-                checked={routeFilter.includes(chip.value)}
-                onChange={() => toggleRouteFilter(chip.value)}
-                className="h-4 w-4 accent-[#4F46E5]"
-              />
-              {chip.label}
-            </label>
-          ))}
+          {stopGroups.map((group) => {
+            const isOpen = openGroup === group.name;
+            const ticked = group.stops.filter((s) =>
+              routeFilter.includes(s),
+            ).length;
+
+            return (
+              <div key={group.name}>
+                <button
+                  onClick={() => setOpenGroup(isOpen ? null : group.name)}
+                  aria-expanded={isOpen}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-hardbg"
+                >
+                  <span className="flex items-center gap-2">
+                    {group.name}
+                    {ticked > 0 && (
+                      <span className="rounded-full bg-brand px-2 text-xs text-white">
+                        {ticked}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {isOpen &&
+                  group.stops.map((stop) => (
+                    <label
+                      key={stop}
+                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 pl-6 text-sm hover:bg-hardbg"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={routeFilter.includes(stop)}
+                        onChange={() => toggleRouteFilter(stop)}
+                        className="h-4 w-4 shrink-0 accent-[#4F46E5]"
+                      />
+                      {stop}
+                    </label>
+                  ))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </nav>
