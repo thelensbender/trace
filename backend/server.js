@@ -13,13 +13,8 @@ import { getSetting } from "./settings.js";
 import rateLimit from "express-rate-limit";
 import { buildRoute } from "./routes.js";
 import { getRouteProgress } from "../shared/routeMath.js";
-import { initialVehicles as vehicles, VehicleType } from "./vehicles.js";
-import {
-  createVehicle,
-  createTrip,
-  generateSpeed,
-  tick,
-} from "./simulation.js";
+import { vehicles, initVehicleManager } from "./vehicleManager.js";
+import { tick, startNextTrip } from "./simulation.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -31,6 +26,7 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000")
 const io = new Server(server, {
   cors: { origin: allowedOrigins },
 });
+initVehicleManager(io);
 app.set("io", io);
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
@@ -62,44 +58,12 @@ app.use("/api", feedbackRoute);
 app.use("/api", adminRouter);
 app.use("/api", accessRouter);
 
-function addVehicles(id, type, segments) {
-  vehicles[id] = createVehicle(id, type, segments);
-  io.emit(
-    "vehicleID-Routes",
-    Object.fromEntries(
-      Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
-    ),
-  );
-}
-
-function deleteVehicles(id) {
-  if (!vehicles[id]) return;
-  delete vehicles[id];
-  io.emit(
-    "vehicleID-Routes",
-    Object.fromEntries(
-      Object.keys(vehicles).map((key) => [key, vehicles[key].route]),
-    ),
-  );
-}
 const emitTick = (vehicle) => {
   if (vehicle.trip.finished) {
-    if (vehicle.direction === "to") {
-      vehicle.route = buildRoute(["hallToSub", "subToGate"]);
-      vehicle.routeName = "hallToGate";
-      vehicle.direction = "fro";
-    } else if (vehicle.direction === "fro") {
-      vehicle.route = buildRoute(["gateToSUB", "subToHall"]);
-      vehicle.routeName = "gateToHall";
-      vehicle.direction = "to";
-    }
-    vehicle.trip = createTrip(
-      vehicle.route,
-      vehicle.routeName,
-      generateSpeed(),
-    );
+    startNextTrip(vehicle);
     io.emit(`vehicleRoute-${vehicle.id}`, vehicle.route);
   }
+  io.emit(`vehicleRoute-${vehicle.id}`, vehicle.route);
 
   const pos = tick(vehicle.trip, 5); // simulate a 5-second tick
   const getRoute = getRouteProgress(
@@ -113,7 +77,8 @@ const emitTick = (vehicle) => {
 
   return {
     type: vehicle.type,
-    routeName: vehicle.trip.routeName,
+    segments: vehicle.segments,
+    routeName: vehicle.segments.join("-"),
     tick: `Tick ${vehicle.i}:`,
     pos: pos,
     status: vehicle.trip.status,
@@ -138,13 +103,6 @@ io.on("connection", (socket) => {
   }
   console.log("A client connected:", socket.id);
 });
-
-setTimeout(() => {
-  addVehicles("TU4EN", VehicleType.BUS, ["gateToSUB", "subToHall"]);
-}, 34000);
-setTimeout(() => {
-  deleteVehicles("UJW8I");
-}, 60000);
 
 // Fires every 5 seconds. It sends the current location of the vehicles to the users
 setInterval(() => {

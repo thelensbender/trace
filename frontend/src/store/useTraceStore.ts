@@ -14,6 +14,7 @@ export type vehicleData = {
   type: string;
   lat: number;
   routeName: string;
+  segments: string[];
   lng: number;
   stopName: string | null;
   status: string;
@@ -30,6 +31,7 @@ type vehicleUpdateData = {
   type: string;
   tick: string;
   routeName: string;
+  segments: string[];
   pos: routePoint;
   status: string;
   distance: number;
@@ -152,6 +154,7 @@ export const useTraceStore = create<traceStore>()(
               ...update.pos,
               type: update.type,
               routeName: update.routeName,
+              segments: update.segments,
               status: update.status,
               eta: Number((update.eta / 60).toFixed(1)),
               finished: update.finished,

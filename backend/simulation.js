@@ -1,27 +1,35 @@
-import { buildRoute } from "./routes.js";
+import { buildRoute, randomTrip, tripEnd } from "./routes.js";
 import { segmentDistance, lerp } from "../shared/routeMath.js";
 
 export function generateSpeed() {
   return Math.random() * (19 - 8) + 8;
 }
 
-export function createVehicle(id, type, initialSegments, routeName) {
-  const route = buildRoute(initialSegments);
-  const trip = createTrip(route, routeName, generateSpeed());
-  return { id, type, route, trip, direction: "to", i: 0 };
+export function createVehicle(id, type, segmentNames) {
+  const route = buildRoute(segmentNames);
+  const trip = createTrip(route, segmentNames, generateSpeed());
+  return { id, type, route, trip, segments: segmentNames, i: 0 };
 }
 
-export function createTrip(route, routeName, speed = 8) {
+export function createTrip(route, segmentNames, speed = 8) {
   return {
     route,
-    routeName: routeName,
-    speed: speed,
+    segments: segmentNames,
+    speed,
     distanceTraveled: 0,
     status: "moving",
     stopUntil: null,
     currentPosition: route[0],
     finished: false,
   };
+}
+
+// Picks a random next trip starting where the last one ended
+export function startNextTrip(vehicle) {
+  const place = tripEnd(vehicle.segments);
+  vehicle.segments = randomTrip(place);
+  vehicle.route = buildRoute(vehicle.segments);
+  vehicle.trip = createTrip(vehicle.route, vehicle.segments, generateSpeed());
 }
 
 export function tick(trip, secondsSinceLastTick) {

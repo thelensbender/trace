@@ -57,7 +57,7 @@ export default function AccessGate({
       title="Enter access code"
       subtitle="Enter the access code you were given to continue."
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 select-none">
         <input
           type="password"
           value={code}

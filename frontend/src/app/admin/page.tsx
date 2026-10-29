@@ -7,6 +7,7 @@ import GateShell, {
   inputClass,
   primaryButton,
 } from "@/components/gateShell";
+import VehicleManager from "@/components/vehicleManager";
 
 type Stats = { connectedNow: number; totalVisits: number };
 
@@ -135,7 +136,7 @@ export default function AdminPage() {
             className={inputClass}
           />
           {loginError && (
-            <p role="alert" className="text-sm text-[color:var(--error)]">
+            <p role="alert" className="text-sm text-error">
               {loginError}
             </p>
           )}
@@ -152,10 +153,13 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--page-bg)] text-[color:var(--text)]">
-      <header className="flex items-center justify-between border-b border-[color:var(--border)] bg-[var(--card)] px-8 py-4">
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="flex items-center justify-between border-b border-border bg-card px-8 py-4">
         <span className="text-sm font-bold">
-          Trace <span className="font-medium text-[color:var(--text-muted)]">/ Admin</span>
+          Trace{" "}
+          <span className="font-medium text-muted">
+            / Admin
+          </span>
         </span>
         <button onClick={() => setToken(null)} className={ghostButton}>
           Log out
@@ -164,17 +168,17 @@ export default function AdminPage() {
 
       <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--card)] p-6">
-            <p className="flex items-center gap-2 text-sm text-[color:var(--text-muted)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--live)]" />
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <span className="h-2 w-2 rounded-full bg-live" />
               Connected now
             </p>
             <p className="mt-2 text-4xl font-bold tracking-tight">
               {stats ? stats.connectedNow : "–"}
             </p>
           </div>
-          <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--card)] p-6">
-            <p className="text-sm text-[color:var(--text-muted)]">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <p className="text-sm text-muted">
               Total visits
             </p>
             <p className="mt-2 text-4xl font-bold tracking-tight">
@@ -183,12 +187,15 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[color:var(--border)] bg-[var(--card)] p-6">
+        <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-lg font-bold">Change access code</h2>
           <p className="mt-1 text-sm text-[color:var(--text-muted)]">
             Everyone currently unlocked is signed out as soon as you save.
           </p>
-          <form onSubmit={handleChangeCode} className="mt-5 flex flex-col gap-4">
+          <form
+            onSubmit={handleChangeCode}
+            className="mt-5 flex flex-col gap-4"
+          >
             <input
               type="text"
               value={newCode}
@@ -218,6 +225,7 @@ export default function AdminPage() {
             </button>
           </form>
         </section>
+        <VehicleManager token={token} setToken={setToken} />
       </div>
     </main>
   );

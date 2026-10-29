@@ -2,6 +2,9 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { setSetting, getSetting } from "./settings.js";
+import { VehicleType } from "./vehicles.js";
+import { vehicles, addVehicle, removeVehicle } from "./vehicleManager.js";
+import { findTrip, getPlaces, randomTrip, tripEnd } from "./routes.js";
 
 export const router = Router();
 
@@ -82,4 +85,62 @@ router.get("/admin/stats", requireAdmin, async (req, res) => {
     console.error("Could not load stats:", err);
     return res.status(500).json({ error: "Could not load stats" });
   }
+});
+
+// Places for the start/end dropdowns
+router.get("/admin/places", requireAdmin, (req, res) => {
+  res.json(getPlaces());
+});
+
+// "Build a route for me": a random start and end for the form to fill in
+router.get("/admin/random-trip", requireAdmin, (req, res) => {
+  const places = getPlaces();
+  const start = places[Math.floor(Math.random() * places.length)];
+  res.json({ start, end: tripEnd(randomTrip(start)) });
+});
+
+// Vehicles currently running
+router.get("/admin/vehicles", requireAdmin, (req, res) => {
+  res.json(
+    Object.values(vehicles).map((v) => ({
+      id: v.id,
+      type: v.type,
+      segments: v.segments,
+      status: v.trip.status,
+    })),
+  );
+});
+
+// Create a vehicle
+router.post("/admin/vehicles", requireAdmin, (req, res) => {
+  const { id, type, start, end } = req.body ?? {};
+  const vehicleId = typeof id === "string" ? id.trim() : "";
+
+  if (!/^[A-Za-z0-9]{2,12}$/.test(vehicleId)) {
+    return res
+      .status(400)
+      .json({ error: "ID must be 2-12 letters or numbers" });
+  }
+  if (!Object.values(VehicleType).includes(type)) {
+    return res.status(400).json({ error: "Choose bus or keke" });
+  }
+  const trip = findTrip(start, end);
+  if (!trip) {
+    return res.status(400).json({ error: "No route between those places" });
+  }
+
+  try {
+    addVehicle(vehicleId, type, trip);
+  } catch (err) {
+    return res.status(409).json({ error: err.message });
+  }
+  res.status(201).json({ id: vehicleId, segments: trip });
+});
+
+// Remove one vehicle
+router.delete("/admin/vehicles/:id", requireAdmin, (req, res) => {
+  if (!removeVehicle(req.params.id)) {
+    return res.status(404).json({ error: "Vehicle not found" });
+  }
+  res.json({ ok: true });
 });
