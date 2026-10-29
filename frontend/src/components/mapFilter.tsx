@@ -18,13 +18,11 @@ export default function MapFilter() {
   ] as const;
 
   const routeChips = [
-    { label: "Gate to SUB", value: "gateToSUB" },
-    { label: "SUB to Hall", value: "subToHall" },
-    { label: "Hall to SUB", value: "hallToSub" },
-    { label: "SUB to Gate", value: "subToGate" },
-    { label: "SUB to Market", value: "subToMarket" },
-    { label: "Market to SUB", value: "marketToSUB" },
-    { label: "Hall to Market", value: "hallToMarket" },
+    { label: "Going to Gate", value: "Campus Gate" },
+    { label: "Going to Halls", value: "Angola Hall" },
+    { label: "Going to Market", value: "Market" },
+    { label: "Going to SUB", value: "SUB" },
+    { label: "Going to SUB Bus Stop 2", value: "SUB Bus Stop 2" },
   ] as const;
 
   const [routesOpen, setRoutesOpen] = useState(false);

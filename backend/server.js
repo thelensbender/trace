@@ -15,6 +15,7 @@ import { buildRoute } from "./routes.js";
 import { getRouteProgress } from "../shared/routeMath.js";
 import { vehicles, initVehicleManager } from "./vehicleManager.js";
 import { tick, startNextTrip } from "./simulation.js";
+import { tripEnd } from "./routes.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -78,6 +79,7 @@ const emitTick = (vehicle) => {
   return {
     type: vehicle.type,
     segments: vehicle.segments,
+    destination: tripEnd(vehicle.segments),
     routeName: vehicle.segments.join("-"),
     tick: `Tick ${vehicle.i}:`,
     pos: pos,

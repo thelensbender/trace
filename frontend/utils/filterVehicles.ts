@@ -9,8 +9,7 @@ export function filterVehicles(
     Object.entries(vehicles).filter(
       ([, v]) =>
         (typeFilter === "all" || v.type === typeFilter) &&
-        (routeFilter.length === 0 ||
-          (v.segments ?? []).some((s) => routeFilter.includes(s))),
+        (routeFilter.length === 0 || routeFilter.includes(v.destination)),
     ),
   );
 }
