@@ -398,7 +398,7 @@ export default function VehicleMap() {
                 {/* Distance traveled Polyline */}
                 {selectedVehicle === id && vehicleData.progress?.traveled && (
                   <Polyline
-                    key={vehicleData.progress.traveled.length}
+                    key={id}
                     pathOptions={{ color: "blue" }}
                     positions={vehicleData.progress.traveled}
                   />

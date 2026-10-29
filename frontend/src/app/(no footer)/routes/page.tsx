@@ -34,6 +34,30 @@ export default function Routes() {
         "Angola Hall",
       ],
     },
+    {
+      route: "SUB to Market",
+      vehicles: ["Bus", "Keke"],
+      stops: ["SUB Bus Stop 2", "Fajuyi Hall", "ETF Hall", "Market"],
+    },
+  ];
+
+  const stopGroups = [
+    {
+      name: "SUB",
+      stops: ["SUB Bus Stop 1", "SUB Bus Stop 2", "Opposite SUB"],
+    },
+    {
+      name: "Halls",
+      stops: [
+        "Fajuyi Hall",
+        "Moremi Hall",
+        "Alumni Hall",
+        "Awo Hall",
+        "PG Hall",
+        "Mozambique Hall",
+        "Angola Hall",
+      ],
+    },
   ];
   return (
     <div className="flex flex-col gap-4 justify-start w-full md:w-4/5 lg:max-w-2/5 py-8 px-5 select-none overflow-scroll scrollbar-none">
@@ -55,9 +79,7 @@ export default function Routes() {
               onClick={() => setOpenRoute(openRoute === i ? null : i)}
               className="flex flex-col bg-card py-5 px-4 rounded-lg shadow-xs group transition-all duration-300 hover:bg-cardHover cursor-pointer"
             >
-              <div
-                className="flex items-start justify-between"
-              >
+              <div className="flex items-start justify-between">
                 <div className="flex flex-col gap-1 items-start justify-between">
                   <h1 className="text-lg font-bold">{each.route}</h1>
                   {/* Vehicle List */}
@@ -118,7 +140,9 @@ export default function Routes() {
                           />
                           <span
                             className={`text-sm ${
-                              isEnd ? "font-semibold text-foreground " : "text-muted"
+                              isEnd
+                                ? "font-semibold text-foreground "
+                                : "text-muted"
                             }`}
                           >
                             {name}
