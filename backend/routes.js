@@ -179,7 +179,7 @@ const hallToSub = [
     lat: 7.518203104827224,
     lng: 4.521303527373317,
     isStop: true,
-    stopName: "SUB",
+    stopName: "Opposite SUB",
   },
 ];
 
@@ -189,7 +189,7 @@ const subToGate = [
     lat: 7.518203104827224,
     lng: 4.521303527373317,
     isStop: true,
-    stopName: "SUB",
+    stopName: "Opposite SUB",
   }, // SUB Area
   { lat: 7.5181884794963665, lng: 4.521410815733788, isStop: false }, // SUB Area
   { lat: 7.518055521924835, lng: 4.521947257537209, isStop: false }, // SUB Area turn
@@ -359,7 +359,7 @@ const marketToSUB = [
     lat: 7.518203104827224,
     lng: 4.521303527373317,
     isStop: true,
-    stopName: "SUB",
+    stopName: "Opposite SUB",
   }, // SUB Bus stop
 ];
 
