@@ -115,8 +115,8 @@ const subToHall = [
     lat: 7.5210806228131375,
     lng: 4.517054605668687,
     isStop: true,
-    stopName: "Alumni  Hall",
-  }, // Alumni  Hall stop
+    stopName: "Alumni Hall",
+  }, // Alumni Hall stop
   {
     lat: 7.521170876782617,
     lng: 4.516337687775766,

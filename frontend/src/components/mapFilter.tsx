@@ -17,13 +17,27 @@ export default function MapFilter() {
     { label: "Keke", value: "keke" },
   ] as const;
 
-  const routeChips = [
-    { label: "Going to Gate", value: "Campus Gate" },
-    { label: "Going to Halls", value: "Angola Hall" },
-    { label: "Going to Market", value: "Market" },
-    { label: "Going to SUB", value: "SUB" },
-    { label: "Going to SUB Bus Stop 2", value: "SUB Bus Stop 2" },
-  ] as const;
+  const stopNames = [
+    "Campus Gate",
+    "Local Government and Development Studies",
+    "Central Technological and Laboratory Workshops(CTLW)",
+    "Religious Ground",
+    "Banking Area",
+    "SUB Bus Stop 1",
+    "SUB Bus Stop 2",
+    "SUB",
+    "Fajuyi Hall",
+    "Moremi Hall",
+    "Alumni Hall",
+    "Awo Hall",
+    "PG Hall",
+    "Mozambique Hall",
+    "Angola Hall",
+    "ETF Hall",
+    "Market",
+  ];
+
+  const routeChips = stopNames.map((name) => ({ label: name, value: name }));
 
   const [routesOpen, setRoutesOpen] = useState(false);
 
