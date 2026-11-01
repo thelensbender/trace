@@ -8,6 +8,7 @@ import GateShell, {
   primaryButton,
 } from "@/components/gateShell";
 import VehicleManager from "@/components/vehicleManager";
+import IndexingToggle from "@/components/indexingToggle";
 
 type Stats = { connectedNow: number; totalVisits: number };
 
@@ -156,10 +157,7 @@ export default function AdminPage() {
     <main className="min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between border-b border-border bg-card px-8 py-4">
         <span className="text-sm font-bold">
-          Trace{" "}
-          <span className="font-medium text-muted">
-            / Admin
-          </span>
+          Trace <span className="font-medium text-muted">/ Admin</span>
         </span>
         <button onClick={() => setToken(null)} className={ghostButton}>
           Log out
@@ -178,18 +176,17 @@ export default function AdminPage() {
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-6">
-            <p className="text-sm text-muted">
-              Total visits
-            </p>
+            <p className="text-sm text-muted">Total visits</p>
             <p className="mt-2 text-4xl font-bold tracking-tight">
               {stats ? stats.totalVisits : "–"}
             </p>
           </div>
         </section>
+        <IndexingToggle token={token} />
 
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-lg font-bold">Change access code</h2>
-          <p className="mt-1 text-sm text-[color:var(--text-muted)]">
+          <p className="mt-1 text-sm text-muted">
             Everyone currently unlocked is signed out as soon as you save.
           </p>
           <form
@@ -208,9 +205,7 @@ export default function AdminPage() {
               <p
                 role="alert"
                 className={`text-sm ${
-                  codeIsError
-                    ? "text-[color:var(--error)]"
-                    : "text-[color:var(--live)]"
+                  codeIsError ? "text-error" : "text-live"
                 }`}
               >
                 {codeMessage}
