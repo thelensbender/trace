@@ -1,6 +1,7 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { safeCompare } from "./safeCompare.js";
 import { setSetting, getSetting } from "./settings.js";
 import { VehicleType } from "./vehicles.js";
 import { vehicles, addVehicle, removeVehicle } from "./vehicleManager.js";
@@ -19,10 +20,14 @@ router.post("/admin/login", (req, res) => {
     return res.status(401).json({ error: "Wrong password" });
   }
 
-  const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, {
-    expiresIn: "2h",
-  });
-  return res.json({ token });
+  if (safeCompare(password, process.env.ADMIN_PASSWORD)) {
+    const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, {
+      expiresIn: "2h",
+    });
+    return res.json({ token });
+  } else {
+    return res.status(401).json({ error: "Wrong password." });
+  }
 });
 
 function requireAdmin(req, res, next) {
@@ -30,7 +35,7 @@ function requireAdmin(req, res, next) {
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
     if (payload.role !== "admin") {
       return res.status(401).json({ error: "Not authorized" });
     }
@@ -86,6 +91,24 @@ router.get("/admin/stats", requireAdmin, async (req, res) => {
     return res.status(500).json({ error: "Could not load stats" });
   }
 });
+
+
+function validateVehicleInput({ id, type, start, end }, validPlaces) {
+  if (typeof id !== "string" || !/^[A-Za-z0-9 _-]{1,30}$/.test(id.trim())) {
+    return "Vehicle ID must be 1 to 30 letters, numbers, spaces, - or _.";
+  }
+  if (!["bus", "keke"].includes(type)) {
+    return "Vehicle type must be bus or keke.";
+  }
+  if (!validPlaces.includes(start) || !validPlaces.includes(end)) {
+    return "Start and end must be known places.";
+  }
+  return null;
+}
+
+// inside the create handler:
+const problem = validateVehicleInput(req.body, getPlaces());
+if (problem) return res.status(400).json({ error: problem });
 
 // Places for the start/end dropdowns
 router.get("/admin/places", requireAdmin, (req, res) => {

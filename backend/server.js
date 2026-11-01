@@ -4,18 +4,25 @@ import express from "express";
 import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
+import helmet from "helmet";
 
 import { router as feedbackRoute } from "./feedbackRoute.js";
 import { router as adminRouter } from "./adminRoutes.js";
 import { router as accessRouter } from "./accessRoutes.js";
 import jwt from "jsonwebtoken";
 import { getSetting } from "./settings.js";
-import rateLimit from "express-rate-limit";
-import { buildRoute } from "./routes.js";
+import { accessLimiter, adminLoginLimiter, feedbackLimiter } from "./rateLimits.js";
 import { getRouteProgress } from "../shared/routeMath.js";
 import { vehicles, initVehicleManager } from "./vehicleManager.js";
 import { tick, startNextTrip } from "./simulation.js";
 import { tripEnd } from "./routes.js";
+
+for (const name of ["JWT_SECRET", "ADMIN_PASSWORD", "DATABASE_URL"]) {
+  if (!process.env[name]) {
+    console.error(`Missing required env var: ${name}`);
+    process.exit(1);
+  }
+}
 
 const PORT = process.env.PORT || 5000;
 
@@ -32,7 +39,7 @@ app.set("io", io);
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
 
     if (payload.role === "admin") {
       socket.data.role = "admin";
@@ -57,7 +64,10 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ ok: true });
 });
-app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
+app.use(helmet());
+app.use("/api/access/verify", accessLimiter);
+app.use("/api/admin/login", adminLoginLimiter);
+app.use("/api/feedback", feedbackLimiter);   // use your real feedback path
 app.use("/api", feedbackRoute);
 app.use("/api", adminRouter);
 app.use("/api", accessRouter);
@@ -115,6 +125,10 @@ setInterval(() => {
     io.emit(`vehicleUpdate-${vehicles[key].id}`, emitTick(vehicles[key]));
   }
 }, 5000);
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong." });
+});
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Trace backend running on port ${PORT}`);
