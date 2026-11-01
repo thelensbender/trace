@@ -7,6 +7,7 @@ import HamburgerMenu from "./hamburgerMenu";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useTraceStore } from "@/store/useTraceStore";
+import InstallButton from "./installButton";
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -106,6 +107,7 @@ export default function NavBar() {
         >
           <Settings size={20} />
         </Link>
+        <div className="hidden sm:flex"><InstallButton/></div>
         <HamburgerMenu show={show} setShow={setShow} />
       </div>
     </div>

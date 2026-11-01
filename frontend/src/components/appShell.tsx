@@ -9,7 +9,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // The admin dashboard has its own password login, so it skips the visitor gate
   if (pathname.startsWith("/admin")) return <>{children}</>;
-
+  if (pathname === "/offline") return <>{children}</>;
   return (
     <AccessGate>
       <SocketProvider>{children}</SocketProvider>

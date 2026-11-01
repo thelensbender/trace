@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" xmlns:c2pa="http://c2pa.org/manifest">
+  <rect width="64" height="64" rx="14" fill="#F7F7FB"/>
+  <g transform="translate(5.2 10) scale(0.6)">
+    <path d="M8 20 Q44 13 80 20" fill="none" stroke="#12121A" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="8" cy="20" r="7" fill="#12121A"/>
+    <circle cx="80" cy="20" r="7" fill="#12121A"/>
+    <path fill="#4F46E5" fill-rule="evenodd" d="M44 66 C36 56 32 44 32 24 A12 12 0 0 1 56 24 C56 44 52 56 44 66 Z M44 19.5 a4.5 4.5 0 1 0 0 9 a4.5 4.5 0 1 0 0 -9 Z"/>
+  </g>
+</svg>

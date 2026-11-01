@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import ThemeSync from "@/components/ThemeSync";
 import AppShell from "@/components/appShell";
+import RegisterSW from "@/components/registerSW";
 
 const JakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -13,9 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   let allowIndexing = false;
 
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/indexing`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/admin/indexing`,
+      {
+        next: { revalidate: 60 },
+      },
+    );
     if (res.ok) {
       const data = await res.json();
       allowIndexing = data.allowIndexing === true;
@@ -35,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${JakartaSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeSync />
+        <RegisterSW />
         <AppShell>{children}</AppShell>
       </body>
     </html>

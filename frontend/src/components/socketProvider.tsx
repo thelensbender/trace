@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { io } from "socket.io-client";
+import { io, Socket } from "socket.io-client";
 import { routePoint, useTraceStore } from "@/store/useTraceStore";
 import { API_URL, getToken } from "./access";
 
@@ -11,10 +11,12 @@ export default function SocketProvider({
   children: React.ReactNode;
 }) {
   const registeredVehicles = useRef(new Set<string>());
+  const socketRef = useRef<Socket | null>(null);
 
   // useEffect for updating vehicle data
   useEffect(() => {
     const socket = io(API_URL, { auth: { token: getToken() } });
+    socketRef.current = socket;
     const registered = registeredVehicles.current; // captured for cleanup
 
     // Gets the list of vehicles
@@ -106,6 +108,51 @@ export default function SocketProvider({
     return () => {
       cancelled = true;
       clearInterval(id);
+      useTraceStore.getState().setConnectionStatus("idle");
+    };
+  }, []);
+
+  // When device sleeps or there is change of tab
+  useEffect(() => {
+    let cancelled = false;
+
+    async function check() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(`${API_URL}/api/health`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!cancelled) {
+          useTraceStore
+            .getState()
+            .setConnectionStatus(res.ok ? "connected" : "disconnected");
+        }
+      } catch {
+        if (!cancelled) {
+          useTraceStore.getState().setConnectionStatus("disconnected");
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    check();
+    const id = setInterval(check, 5000);
+    function wakeUp() {
+      if (document.visibilityState !== "visible") return;
+      check();
+      const socket = socketRef.current;
+      if (socket && !socket.connected) socket.connect();
+    }
+    document.addEventListener("visibilitychange", wakeUp);
+    window.addEventListener("online", wakeUp);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", wakeUp);
+      window.removeEventListener("online", wakeUp);
       useTraceStore.getState().setConnectionStatus("idle");
     };
   }, []);
