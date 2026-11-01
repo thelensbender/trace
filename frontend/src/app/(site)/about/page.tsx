@@ -47,7 +47,7 @@ export default function AboutPage() {
           </p>
         </div>
         {/* Disclaimer */}
-        <div className="w-full flex gap-2 py-5 px-5 items-start justify-start bg-hardbg rounded-lg">
+        <div className="w-full flex gap-2 py-5 px-5 items-start justify-start bg-hardbg rounded-lg ">
           <Info color="#4F46E5" size={20} />
           <div className="flex flex-col items-start">
             <h2 className="text-sm xl:text-base font-semibold">This is an early version</h2>

@@ -148,7 +148,12 @@ const subToHall = [
 
 // Hall to SUB Route
 const hallToSub = [
-  {lat: 7.5221692086037315, lng: 4.51335293321022, isStop: true, stopName: "Angola Hall"}, // Angola Hall stop
+  {
+    lat: 7.5221692086037315,
+    lng: 4.51335293321022,
+    isStop: true,
+    stopName: "Angola Hall",
+  }, // Angola Hall stop
   { lat: 7.521695165726644, lng: 4.516091061585776, isStop: false }, // AngloMoz to Awo Hall turn
   { lat: 7.521612431776433, lng: 4.5161925572834525, isStop: false }, // AngloMoz to Awo Hall turn
   { lat: 7.52154758623685, lng: 4.516199323663297, isStop: false }, // AngloMoz to Awo Hall turn
@@ -365,7 +370,12 @@ const marketToSUB = [
 
 // Hall to SUB Route
 const hallToMarket = [
-  {lat: 7.5221692086037315, lng: 4.51335293321022, isStop: true, stopName: "Angola Hall"}, // Angola Hall stop
+  {
+    lat: 7.5221692086037315,
+    lng: 4.51335293321022,
+    isStop: true,
+    stopName: "Angola Hall",
+  }, // Angola Hall stop
   { lat: 7.521695165726644, lng: 4.516091061585776, isStop: false }, // AngloMoz to Awo Hall turn
   { lat: 7.521612431776433, lng: 4.5161925572834525, isStop: false }, // AngloMoz to Awo Hall turn
   { lat: 7.52154758623685, lng: 4.516199323663297, isStop: false }, // AngloMoz to Awo Hall turn
@@ -439,6 +449,8 @@ export const segments = {
 
 // Builds a full trip route by chaining segment names together.
 // Drops the duplicate junction point at the start of every segment except the first, so no zero-length gap breaks the distance math.
+
+const TRIP_END_PLACE = "Campus Gate";
 export function buildRoute(segmentNames) {
   let fullRoute = [];
 
@@ -471,6 +483,7 @@ export function randomTrip(startPlace) {
     trip.push(next);
     const points = segments[next];
     place = points[points.length - 1].stopName;
+    if (place === TRIP_END_PLACE) break;
   }
   return trip;
 }
@@ -489,6 +502,7 @@ export function findTrip(start, end, maxSegments = 5) {
     const trip = queue.shift();
     const place = tripEnd(trip);
     if (place === end) return trip;
+    if (place === TRIP_END_PLACE) continue;
     if (trip.length < maxSegments) {
       for (const next of segmentsStartingAt(place)) {
         queue.push([...trip, next]);

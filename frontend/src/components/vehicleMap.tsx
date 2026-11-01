@@ -74,20 +74,21 @@ const selectedStopIcon = L.divIcon({
   className: "",
   html: `
     <div class="stop-pin">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 44" width="32" height="44">
-        <!-- pole -->
-        <rect x="6.75" y="5" width="2.5" height="35" rx="1.25" fill="#9B0A14" stroke="#fff" stroke-width="1.2" paint-order="stroke"/>
-        <!-- base -->
-        <circle cx="8" cy="40" r="3.5" fill="#E5121F" stroke="#fff" stroke-width="2"/>
-        <!-- flag -->
-        <g class="stop-flag">
-          <path d="M9.25 5 H28 L22.5 11.5 L28 18 H9.25 Z" fill="#E5121F" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-          <circle cx="16" cy="11.5" r="2.6" fill="#fff"/>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 72" width="36" height="54">
+        <g class="stop-sign">
+          <!-- pole -->
+          <rect x="22.5" y="36" width="3" height="28" fill="#1a1a1a"/>
+          <!-- base -->
+          <ellipse cx="24" cy="66" rx="9" ry="3.5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+          <!-- sign -->
+          <circle cx="24" cy="20" r="18" fill="#E5121F" stroke="#1a1a1a" stroke-width="3.5"/>
+          <text x="24" y="20" dy="0.35em" text-anchor="middle"
+                font-family="Arial, sans-serif" font-weight="800" font-size="10" fill="#fff">STOP</text>
         </g>
       </svg>
     </div>`,
-  iconSize: [32, 44],
-  iconAnchor: [8, 40],
+  iconSize: [36, 54],
+  iconAnchor: [18, 52],
 });
 
 export default function VehicleMap() {

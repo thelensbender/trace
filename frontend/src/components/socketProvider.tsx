@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import { routePoint, useTraceStore } from "@/store/useTraceStore";
-import { API_URL, getToken, lock } from "./access";
+import { API_URL, getToken } from "./access";
 
 export default function SocketProvider({
   children,
@@ -16,20 +16,6 @@ export default function SocketProvider({
   useEffect(() => {
     const socket = io(API_URL, { auth: { token: getToken() } });
     const registered = registeredVehicles.current; // captured for cleanup
-
-    socket.on("connect", () =>
-      useTraceStore.getState().setConnectionStatus("connected"),
-    );
-    socket.on("disconnect", (reason) => {
-      useTraceStore.getState().setConnectionStatus("disconnected");
-      // The server kicks visitors out when the access code changes
-      if (reason === "io server disconnect") lock();
-    });
-    socket.on("connect_error", (err) => {
-      useTraceStore.getState().setConnectionStatus("disconnected");
-      // Missing, expired or outdated token: back to the code screen
-      if (err.message === "Not authorized") lock();
-    });
 
     // Gets the list of vehicles
     socket.on("vehicleID-Routes", (data) => {
@@ -85,6 +71,41 @@ export default function SocketProvider({
     return () => {
       registered.clear();
       socket.disconnect();
+      useTraceStore.getState().setConnectionStatus("idle");
+    };
+  }, []);
+
+  // Connection status depends on the server answering, not on the socket
+  useEffect(() => {
+    let cancelled = false;
+
+    async function check() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(`${API_URL}/api/health`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!cancelled) {
+          useTraceStore
+            .getState()
+            .setConnectionStatus(res.ok ? "connected" : "disconnected");
+        }
+      } catch {
+        if (!cancelled) {
+          useTraceStore.getState().setConnectionStatus("disconnected");
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    check();
+    const id = setInterval(check, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
       useTraceStore.getState().setConnectionStatus("idle");
     };
   }, []);

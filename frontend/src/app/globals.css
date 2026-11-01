@@ -1,41 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #4F46E5;
+  --brand: #4f46e5;
   --brand-hover: #392feb;
 
-  --page-bg: #F7F7FB;
+  --page-bg: #f7f7fb;
   --hard-bg: #e9edfe;
   --hard-bg-hover: #ececfa;
 
-  --card: #FFFFFF;
+  --card: #ffffff;
   --card-hover: #f9fafb;
 
-  --text: #12121A;
-  --text-muted: #4A4F5C;
+  --text: #12121a;
+  --text-muted: #4a4f5c;
 
-  --border: #D9DAE6;
+  --border: #d9dae6;
 
-  --live: #1E9E5A;
-  --error: #D64545;
+  --live: #1e9e5a;
+  --error: #d64545;
 
   --button-T-hover: #e6e6f5;
 }
 
 [data-theme="dark"] {
-  --brand: #4F46E5;
+  --brand: #4f46e5;
 
-  --page-bg: #0F1020;
-  --hard-bg: #0B0C18;
-  --hard-bg-hover:#0e1022;
+  --page-bg: #0f1020;
+  --hard-bg: #0b0c18;
+  --hard-bg-hover: #0e1022;
 
-  --card: #181A30;
+  --card: #181a30;
   --card-hover: #121325;
 
-  --text: #F2F3FA;
-  --text-muted: #A9AEC4;
+  --text: #f2f3fa;
+  --text-muted: #a9aec4;
 
-  --border: #2A2D4A;
+  --border: #2a2d4a;
 
   --button-T-hover: #0b0c1a;
 }
@@ -97,8 +97,8 @@ html::-webkit-scrollbar {
 
 .logo-dot {
   position: absolute;
-  top: 0.20em;
-  right: 0.10em;
+  top: 0.2em;
+  right: 0.1em;
   width: 0.28em;
   height: 0.28em;
   border-radius: 50%;
@@ -106,42 +106,91 @@ html::-webkit-scrollbar {
 
 /* animation for chevron icon */
 @keyframes chevron-bounce {
-  0%, 20%, 100% { transform: translateY(0); }
-  5%  { transform: translateY(-6px); }
-  10% { transform: translateY(0); }
-  15% { transform: translateY(-3px); }
+  0%,
+  20%,
+  100% {
+    transform: translateY(0);
+  }
+  5% {
+    transform: translateY(-6px);
+  }
+  10% {
+    transform: translateY(0);
+  }
+  15% {
+    transform: translateY(-3px);
+  }
 }
 
 /* animation for banner */
 @keyframes banner-content-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Animation for 404 icon */
 @keyframes trace-pop {
-  from { transform: scale(0); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes trace-breathe-pin {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.1); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
 }
 @keyframes trace-breathe-shadow {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(0.9); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.9);
+  }
 }
 @keyframes trace-wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  15% { transform: rotate(-18deg); }
-  35% { transform: rotate(16deg); }
-  55% { transform: rotate(-12deg); }
-  75% { transform: rotate(7deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-18deg);
+  }
+  35% {
+    transform: rotate(16deg);
+  }
+  55% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
 }
 
 .trace-pop {
@@ -155,12 +204,21 @@ html::-webkit-scrollbar {
   transform-origin: center;
 }
 /* breathing starts after the pop finishes */
-.trace-breathe-pin    { animation: trace-breathe-pin 3s ease-in-out 700ms infinite; }
-.trace-breathe-shadow { animation: trace-breathe-shadow 3s ease-in-out 700ms infinite; }
-.trace-wiggle         { animation: trace-wiggle 600ms ease-in-out both; }
+.trace-breathe-pin {
+  animation: trace-breathe-pin 3s ease-in-out 700ms infinite;
+}
+.trace-breathe-shadow {
+  animation: trace-breathe-shadow 3s ease-in-out 700ms infinite;
+}
+.trace-wiggle {
+  animation: trace-wiggle 600ms ease-in-out both;
+}
 
 @keyframes trace-mouth {
-  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
   30% {
     transform: translate(var(--mx), var(--my)) rotate(var(--mr))
       scale(var(--msx), var(--msy));
@@ -170,7 +228,9 @@ html::-webkit-scrollbar {
       rotate(calc(var(--mr) * -0.5))
       scale(calc(2 - var(--msx)), calc(2 - var(--msy)));
   }
-  80% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  80% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
 }
 
 .trace-mouth {
@@ -179,11 +239,16 @@ html::-webkit-scrollbar {
   animation: trace-mouth 600ms ease-in-out both;
 }
 
-
 /* User location marker animation */
 @keyframes user-pulse {
-  0%   { transform: scale(0.6); opacity: 0.6; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
 }
 
 .user-dot {
@@ -197,7 +262,8 @@ html::-webkit-scrollbar {
   opacity: 0;
 }
 
-.user-dot::before { /* pulsing ring */
+.user-dot::before {
+  /* pulsing ring */
   content: "";
   position: absolute;
   inset: 0;
@@ -206,7 +272,8 @@ html::-webkit-scrollbar {
   animation: user-pulse 2s ease-out infinite;
 }
 
-.user-dot::after { /* the dot */
+.user-dot::after {
+  /* the dot */
   content: "";
   position: absolute;
   inset: 0;
@@ -217,29 +284,55 @@ html::-webkit-scrollbar {
   box-sizing: border-box;
 }
 
+@keyframes stop-pin-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 
-@keyframes stop-flag-wave {
-  0%, 100% { transform: skewY(0deg) scaleX(1); }
-  50%      { transform: skewY(-5deg) scaleX(0.94); }
+@keyframes stop-sign-wobble {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(1deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
 .stop-pin {
   width: 100%;
   height: 100%;
-  transform-origin: 25% 91%; /* the base of the pole */
+  transform-origin: 25% 91%; /* recalculate: iconAnchor x / width, iconAnchor y / height */
   animation: stop-pin-pop 350ms ease-out both;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
 }
 
-.stop-flag {
+.stop-sign {
   transform-box: fill-box;
-  transform-origin: left center; /* the flag waves from the pole */
-  animation: stop-flag-wave 2.4s ease-in-out 350ms infinite;
+  transform-origin: 50% 100%; /* bottom centre of the sign, i.e. the ground */
+  animation: stop-sign-wobble 700ms ease-in-out 350ms 1;
 }
-
 
 /* @media (prefers-reduced-motion: reduce) {
-  .trace-pop, .trace-breathe-pin, .trace-breathe-shadow, .trace-wiggle, .trace-mouth, .stop-pin, .stop-flag, .user-dot::before, {
+  .trace-pop, .trace-breathe-pin, .trace-breathe-shadow, .trace-wiggle, .trace-mouth, .user-dot::before, .stop-pin, .stop-sign {
     animation: none;
   }
 } */

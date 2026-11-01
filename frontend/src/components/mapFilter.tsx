@@ -37,6 +37,7 @@ export default function MapFilter() {
   const routeFilter = useTraceStore((s) => s.routeFilter);
   const setTypeFilter = useTraceStore((s) => s.setTypeFilter);
   const toggleRouteFilter = useTraceStore((s) => s.toggleRouteFilter);
+  const resetFilters = useTraceStore((s) => s.resetFilters);
 
   const typeChips = [
     { label: "All", value: "all" },
@@ -91,7 +92,7 @@ export default function MapFilter() {
         </button>
 
         <div
-          className={`absolute left-0 top-full z-1000 mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl bg-card p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
+          className={`absolute -left-15 top-full z-1000 mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl bg-card p-2 shadow-lg transition-[translate,opacity,visibility] duration-200 ease-out ${
             routesOpen
               ? "translate-y-0 opacity-100"
               : "pointer-events-none invisible -translate-y-2 opacity-0"
@@ -142,6 +143,12 @@ export default function MapFilter() {
               </div>
             );
           })}
+          <button
+            onClick={() => resetFilters()}
+            className="flex items-center justify-center w-full cursor-pointer bg-brand rounded-full px-5 py-3 gap-2 text-white text-xs sm:text-sm md:text-base transition-all duration-150 hover:bg-brandHover active:scale-85"
+          >
+            Clear route filter
+          </button>
         </div>
       </div>
     </nav>
