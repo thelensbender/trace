@@ -54,6 +54,9 @@ io.use(async (socket, next) => {
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true });
+});
 app.use("/api/feedback", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 }));
 app.use("/api", feedbackRoute);
 app.use("/api", adminRouter);
