@@ -35,7 +35,9 @@ function requireAdmin(req, res, next) {
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
     if (payload.role !== "admin") {
       return res.status(401).json({ error: "Not authorized" });
     }
@@ -92,7 +94,6 @@ router.get("/admin/stats", requireAdmin, async (req, res) => {
   }
 });
 
-
 function validateVehicleInput({ id, type, start, end }, validPlaces) {
   if (typeof id !== "string" || !/^[A-Za-z0-9 _-]{1,30}$/.test(id.trim())) {
     return "Vehicle ID must be 1 to 30 letters, numbers, spaces, - or _.";
@@ -105,10 +106,6 @@ function validateVehicleInput({ id, type, start, end }, validPlaces) {
   }
   return null;
 }
-
-// inside the create handler:
-const problem = validateVehicleInput(req.body, getPlaces());
-if (problem) return res.status(400).json({ error: problem });
 
 // Places for the start/end dropdowns
 router.get("/admin/places", requireAdmin, (req, res) => {
@@ -136,6 +133,12 @@ router.get("/admin/vehicles", requireAdmin, (req, res) => {
 
 // Create a vehicle
 router.post("/admin/vehicles", requireAdmin, (req, res) => {
+  // inside the create handler:
+  const problem = validateVehicleInput(req.body, getPlaces());
+  if (problem) {
+    return res.status(400).json({ error: problem });
+  }
+
   const { id, type, start, end } = req.body ?? {};
   const vehicleId = typeof id === "string" ? id.trim() : "";
 
@@ -166,4 +169,25 @@ router.delete("/admin/vehicles/:id", requireAdmin, (req, res) => {
     return res.status(404).json({ error: "Vehicle not found" });
   }
   res.json({ ok: true });
+});
+
+router.put("/admin/indexing", requireAdmin, async (req, res) => {
+  const { allowIndexing } = req.body;
+  if (typeof allowIndexing !== "boolean") {
+    return res
+      .status(400)
+      .json({ error: "allowIndexing must be true or false." });
+  }
+  await setSetting("allow_indexing", String(allowIndexing));
+  res.json({ allowIndexing });
+});
+
+router.get("/admin/indexing", async (req, res) => {
+  try {
+    const value = await getSetting("allow_indexing");
+    res.json({ allowIndexing: value === "true" });
+  } catch (err) {
+    console.error(err);
+    res.json({ allowIndexing: false }); // fail safe: stay hidden
+  }
 });

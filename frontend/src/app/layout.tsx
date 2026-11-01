@@ -9,11 +9,27 @@ const JakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Trace",
-  description: "A bus tracking app created by students for students",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let allowIndexing = false;
 
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/indexing`, {
+      next: { revalidate: 60 },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      allowIndexing = data.allowIndexing === true;
+    }
+  } catch {
+    // backend unreachable: stay hidden
+  }
+
+  return {
+    // title: "Trace",
+    // description: "...",
+    robots: { index: allowIndexing, follow: allowIndexing },
+  };
+}
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${JakartaSans.variable} h-full antialiased`}>

@@ -11,7 +11,11 @@ import { router as adminRouter } from "./adminRoutes.js";
 import { router as accessRouter } from "./accessRoutes.js";
 import jwt from "jsonwebtoken";
 import { getSetting } from "./settings.js";
-import { accessLimiter, adminLoginLimiter, feedbackLimiter } from "./rateLimits.js";
+import {
+  accessLimiter,
+  adminLoginLimiter,
+  feedbackLimiter,
+} from "./rateLimits.js";
 import { getRouteProgress } from "../shared/routeMath.js";
 import { vehicles, initVehicleManager } from "./vehicleManager.js";
 import { tick, startNextTrip } from "./simulation.js";
@@ -39,7 +43,9 @@ app.set("io", io);
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
     if (payload.role === "admin") {
       socket.data.role = "admin";
@@ -67,9 +73,10 @@ app.get("/api/health", (req, res) => {
 app.use(helmet());
 app.use("/api/access/verify", accessLimiter);
 app.use("/api/admin/login", adminLoginLimiter);
-app.use("/api/feedback", feedbackLimiter);   // use your real feedback path
+app.use("/api/feedback", feedbackLimiter); // use your real feedback path
 app.use("/api", feedbackRoute);
 app.use("/api", adminRouter);
+app.use("/api/site", adminRouter);
 app.use("/api", accessRouter);
 
 const emitTick = (vehicle) => {
