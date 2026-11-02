@@ -4,6 +4,8 @@ import "./globals.css";
 import ThemeSync from "@/components/ThemeSync";
 import AppShell from "@/components/appShell";
 import RegisterSW from "@/components/registerSW";
+import InstallBanner from "@/components/installBanner";
+import IosInstallHint from "@/components/iosInstallHint";
 
 const JakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -39,6 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${JakartaSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeSync />
+        <InstallBanner />
+        <IosInstallHint />
         <RegisterSW />
         <AppShell>{children}</AppShell>
       </body>
