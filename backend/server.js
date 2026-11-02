@@ -31,6 +31,7 @@ for (const name of ["JWT_SECRET", "ADMIN_PASSWORD", "DATABASE_URL"]) {
 const PORT = process.env.PORT || 5000;
 
 const app = express();
+app.set("trust proxy", 1);
 const server = http.createServer(app);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "http://localhost:3000")
   .split(",")
