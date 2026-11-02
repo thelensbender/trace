@@ -3,7 +3,7 @@ const CACHE = "trace-v1";
 // Runs once when the helper script is first installed:
 // save the offline page so it's ready for later.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add("/offline")));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.add("/offline.html")));
   self.skipWaiting();
 });
 
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   // Opening a page: try the internet first.
   // If there is no internet, show the saved offline page.
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match("/offline")));
+    event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
     return;
   }
 

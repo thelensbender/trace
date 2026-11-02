@@ -6,7 +6,7 @@ export default function InstallButton() {
   const { canInstall, install } = useInstallPrompt();
 
   // Not installable (or already installed): show nothing at all
-
+  if (!canInstall) return null;
   return (
     <button
       onClick={install}
