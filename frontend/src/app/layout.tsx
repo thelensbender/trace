@@ -6,7 +6,7 @@ import AppShell from "@/components/appShell";
 import RegisterSW from "@/components/registerSW";
 import InstallBanner from "@/components/installBanner";
 import IosInstallHint from "@/components/iosInstallHint";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const JakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InstallBanner />
         <IosInstallHint />
         <RegisterSW />
-        <SpeedInsights/>
+        <SpeedInsights />
         <AppShell>{children}</AppShell>
       </body>
     </html>
