@@ -52,6 +52,7 @@ router.get("/admin/check", requireAdmin, (req, res) => {
 });
 
 router.put("/admin/access-code", requireAdmin, async (req, res) => {
+  console.log("ACCESS CODE ROUTE HIT");
   const { code } = req.body ?? {};
 
   if (typeof code !== "string" || code.length < 10) {
@@ -68,8 +69,13 @@ router.put("/admin/access-code", requireAdmin, async (req, res) => {
 
     // Disconnect visitors who are connected right now
     const io = req.app.get("io");
+    console.log("Sockets connected:", io.sockets.sockets.size);
     for (const s of io.sockets.sockets.values()) {
-      if (s.data.role === "visitor") s.disconnect(true);
+      console.log("Socket", s.id, "role:", s.data.role);
+      if (s.data.role === "visitor") {
+        s.emit("access-revoked");
+        s.disconnect(true);
+      }
     }
 
     return res.json({ ok: true });

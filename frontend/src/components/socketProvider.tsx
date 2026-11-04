@@ -29,6 +29,10 @@ export default function SocketProvider({
         socket.connect();
       }
     });
+    socket.on("access-revoked", () => {
+      lock();
+      socket.disconnect();
+    });
     const registered = registeredVehicles.current; // captured for cleanup
 
     // Gets the list of vehicles
