@@ -23,6 +23,12 @@ export default function SocketProvider({
         socket.disconnect(); // stops retrying with the dead token
       }
     });
+    socket.on("disconnect", (reason) => {
+      // The server kicked us out on purpose; Socket.io won't retry by itself
+      if (reason === "io server disconnect") {
+        socket.connect();
+      }
+    });
     const registered = registeredVehicles.current; // captured for cleanup
 
     // Gets the list of vehicles
