@@ -74,7 +74,7 @@ app.get("/api/health", (req, res) => {
 app.use(helmet());
 app.use("/api/access/verify", accessLimiter);
 app.use("/api/admin/login", adminLoginLimiter);
-app.use("/api/feedback", feedbackLimiter); // use your real feedback path
+app.use("/api/feedback", feedbackLimiter);
 app.use("/api", feedbackRoute);
 app.use("/api", adminRouter);
 app.use("/api/site", adminRouter);

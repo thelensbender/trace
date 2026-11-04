@@ -36,7 +36,7 @@ router.post("/access/verify", async (req, res) => {
       { role: "visitor", v: version },
       process.env.JWT_SECRET,
       {
-        expiresIn: "24h",
+        expiresIn: "2h",
       },
     );
     return res.json({ token });
