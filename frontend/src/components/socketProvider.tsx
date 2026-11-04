@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import { routePoint, useTraceStore } from "@/store/useTraceStore";
-import { API_URL, getToken } from "./access";
+import { API_URL, getToken, lock } from "./access";
 
 export default function SocketProvider({
   children,
@@ -17,6 +17,12 @@ export default function SocketProvider({
   useEffect(() => {
     const socket = io(API_URL, { auth: { token: getToken() } });
     socketRef.current = socket;
+    socket.on("connect_error", (err) => {
+      if (err.message === "Not authorized") {
+        lock(); // clears the token and tells the gate
+        socket.disconnect(); // stops retrying with the dead token
+      }
+    });
     const registered = registeredVehicles.current; // captured for cleanup
 
     // Gets the list of vehicles
