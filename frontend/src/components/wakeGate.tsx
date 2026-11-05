@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {useServerWake} from "@/hooks/useServerWake";
+import SleepyCharacter, { type SleepyMood } from "./sleepyCharacter";
+
+type Phase = "checking" | "sleeping" | "greeting" | "done";
+
+export default function WakeGate({ children }: { children: React.ReactNode }) {
+  const { status, retry } = useServerWake();
+  const [phase, setPhase] = useState<Phase>("checking");
+  const [mood, setMood] = useState<SleepyMood>("asleep");
+  const [nudge, setNudge] = useState(0);
+  const dozeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // After 1 second with no answer, show the sleeping screen
+  useEffect(() => {
+    const t = setTimeout(
+      () => setPhase((p) => (p === "checking" ? "sleeping" : p)),
+      1000,
+    );
+    return () => clearTimeout(t);
+  }, []);
+
+  // Server answered: greet him if the screen was showing, else go straight in
+  useEffect(() => {
+    if (status !== "awake") return;
+    const t = setTimeout(
+      () => setPhase((p) => (p === "sleeping" ? "greeting" : "done")),
+      0,
+    );
+    return () => clearTimeout(t);
+  }, [status]);
+
+  // Show the greeting for 3.5 seconds, then open the app
+  useEffect(() => {
+    if (phase !== "greeting") return;
+    const t = setTimeout(() => setPhase("done"), 7000);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // Stop the doze timer if this component goes away
+  useEffect(
+    () => () => {
+      if (dozeTimer.current) clearTimeout(dozeTimer.current);
+    },
+    [],
+  );
+
+  function poke() {
+    if (phase !== "sleeping") return;
+    setNudge((n) => n + 1);
+    setMood("stir");
+    if (dozeTimer.current) clearTimeout(dozeTimer.current);
+    dozeTimer.current = setTimeout(() => setMood("asleep"), 7000);
+  }
+
+  if (phase === "done") return <>{children}</>;
+  if (phase === "checking") return null;
+
+  const screen: React.CSSProperties = {
+    minHeight: "100vh",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "16px",
+    padding: "24px",
+    textAlign: "center",
+    background: "var(--page-bg)",
+  };
+
+  if (status === "failed") {
+    return (
+      <main style={screen}>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>
+          Trace is having trouble waking up
+        </h1>
+        <p style={{ maxWidth: "320px", opacity: 0.8 }}>
+          The server isn’t answering. Check your connection, then try again.
+        </p>
+        <button
+          onClick={retry}
+          style={{
+            padding: "12px 24px",
+            borderRadius: "12px",
+            border: "none",
+            background: "#4F46E5",
+            color: "#fff",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          Try again
+        </button>
+      </main>
+    );
+  }
+
+  const shownMood: SleepyMood = phase === "greeting" ? "awake" : mood;
+  const text =
+    phase === "greeting"
+      ? "Hello, welcome to Trace!"
+      : mood === "stir"
+        ? "Mmm… five more minutes…"
+        : "Trace’s server is asleep (we couldn’t afford one that stays awake). Poke him until he wakes up.";
+
+  return (
+    <main style={screen}>
+      <button
+        type="button"
+        onClick={poke}
+        aria-label="Poke the sleepy character"
+        style={{
+          background: "none",
+          border: "none",
+          padding: 0,
+          width: "300px",
+          cursor: "pointer",
+        }}
+      >
+        <SleepyCharacter mood={shownMood} nudge={nudge} />
+      </button>
+      <p aria-live="polite" style={{ maxWidth: "320px", minHeight: "3.2em" }}>
+        {text}
+      </p>
+    </main>
+  );
+}

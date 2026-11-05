@@ -3,6 +3,7 @@
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import { API_URL, saveToken, getToken, subscribeToken } from "./access";
 import GateShell, { inputClass, primaryButton } from "./gateShell";
+import WakeGate from "./wakeGate";
 
 export default function AccessGate({
   children,
@@ -53,32 +54,37 @@ export default function AccessGate({
   if (hasToken) return <>{children}</>;
 
   return (
-    <GateShell
-      title="Enter access code"
-      subtitle="Enter the access code you were given to continue."
-    >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 select-none">
-        <input
-          type="password"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Access code"
-          autoComplete="off"
-          className={inputClass}
-        />
-        {error && (
-          <p role="alert" className="text-sm text-error">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={busy || code.length === 0}
-          className={primaryButton}
+    <WakeGate>
+      <GateShell
+        title="Enter access code"
+        subtitle="Enter the access code you were given to continue."
+      >
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4 select-none"
         >
-          {busy ? "Checking..." : "Continue →"}
-        </button>
-      </form>
-    </GateShell>
+          <input
+            type="password"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Access code"
+            autoComplete="off"
+            className={inputClass}
+          />
+          {error && (
+            <p role="alert" className="text-sm text-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={busy || code.length === 0}
+            className={primaryButton}
+          >
+            {busy ? "Checking..." : "Continue →"}
+          </button>
+        </form>
+      </GateShell>
+    </WakeGate>
   );
 }
