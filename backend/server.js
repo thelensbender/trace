@@ -55,6 +55,12 @@ io.use(async (socket, next) => {
 
     if (payload.role === "visitor") {
       const currentVersion = (await getSetting("access_code_version")) ?? "0";
+      console.log(
+        "VISITOR CONNECT: token v =",
+        payload.v,
+        "| current =",
+        currentVersion,
+      );
       if (payload.v === currentVersion) {
         socket.data.role = "visitor";
         return next();
