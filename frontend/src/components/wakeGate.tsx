@@ -59,7 +59,7 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
   if (phase === "checking") return null;
 
   const screen: React.CSSProperties = {
-    minHeight: "100vh",
+    height: "100dvh",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
