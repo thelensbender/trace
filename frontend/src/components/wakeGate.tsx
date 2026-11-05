@@ -68,7 +68,7 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
     padding: "24px",
     textAlign: "center",
     background: "var(--page-bg)",
-    oveflow: "hidden",
+    overflow: "hidden",
   };
 
   if (status === "failed") {
