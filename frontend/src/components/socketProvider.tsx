@@ -18,6 +18,7 @@ export default function SocketProvider({
     const socket = io(API_URL, { auth: { token: getToken() } });
     socketRef.current = socket;
     socket.on("connect_error", (err) => {
+      console.log("CONNECT_ERROR:", JSON.stringify(err.message));
       if (err.message === "Not authorized") {
         lock(); // clears the token and tells the gate
         socket.disconnect(); // stops retrying with the dead token
