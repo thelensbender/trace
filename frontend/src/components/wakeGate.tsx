@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {useServerWake} from "@/hooks/useServerWake";
-import SleepyCharacter, { type SleepyMood } from "./sleepyCharacter";
+import { useServerWake } from "@/hooks/useServerWake";
+import SleepyCharacter, {
+  GLITCH_MS,
+  STIR_MS,
+  type SleepyMood,
+} from "./sleepyCharacter";
 
 type Phase = "checking" | "sleeping" | "greeting" | "done";
 
@@ -11,7 +15,8 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>("checking");
   const [mood, setMood] = useState<SleepyMood>("asleep");
   const [nudge, setNudge] = useState(0);
-  const dozeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Timers for "poke -> glitch -> back to sleep"
+  const sleepTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // After 1 second with no answer, show the sleeping screen
   useEffect(() => {
@@ -22,7 +27,7 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, []);
 
-  // Server answered: greet him if the screen was showing, else go straight in
+  // Server answered: greet it if the screen was showing, else go straight in
   useEffect(() => {
     if (status !== "awake") return;
     const t = setTimeout(
@@ -32,27 +37,31 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [status]);
 
-  // Show the greeting for 3.5 seconds, then open the app
+  // Show the greeting for 7 seconds, then open the app
   useEffect(() => {
     if (phase !== "greeting") return;
     const t = setTimeout(() => setPhase("done"), 7000);
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Stop the doze timer if this component goes away
+  // Stop the sleep timers if this component goes away
   useEffect(
     () => () => {
-      if (dozeTimer.current) clearTimeout(dozeTimer.current);
+      sleepTimers.current.forEach(clearTimeout);
     },
     [],
   );
 
   function poke() {
     if (phase !== "sleeping") return;
+    sleepTimers.current.forEach(clearTimeout);
     setNudge((n) => n + 1);
     setMood("stir");
-    if (dozeTimer.current) clearTimeout(dozeTimer.current);
-    dozeTimer.current = setTimeout(() => setMood("asleep"), 7000);
+    // When the poke animation ends, it tries to sleep again, glitches, then powers down.
+    sleepTimers.current = [
+      setTimeout(() => setMood("glitch"), STIR_MS + 600),
+      setTimeout(() => setMood("asleep"), STIR_MS + 600 + GLITCH_MS),
+    ];
   }
 
   if (phase === "done") return <>{children}</>;
@@ -68,6 +77,8 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
     padding: "24px",
     textAlign: "center",
     background: "var(--page-bg)",
+    overflow: "hidden",
+    userSelect: "none",
   };
 
   if (status === "failed") {
@@ -102,15 +113,17 @@ export default function WakeGate({ children }: { children: React.ReactNode }) {
     phase === "greeting"
       ? "Hello, welcome to Trace!"
       : mood === "stir"
-        ? "Mmm… five more minutes…"
-        : "Trace’s server is asleep (we couldn’t afford one that stays awake). Poke him until he wakes up.";
+        ? "Rebooting… just five more minutes…"
+        : mood === "glitch"
+          ? "Bzzt… no… must… stay… online… fzzzt… standby."
+          : "Trace’s server is asleep (we couldn’t afford one that stays awake). Poke the robot until it wakes up.";
 
   return (
     <main style={screen}>
       <button
         type="button"
         onClick={poke}
-        aria-label="Poke the sleepy character"
+        aria-label="Poke the sleepy robot"
         style={{
           background: "none",
           border: "none",
