@@ -2,16 +2,20 @@
 
 import type { CSSProperties } from "react";
 
-export type SleepyMood = "asleep" | "stir" | "awake";
+export type SleepyMood = "asleep" | "stir" | "awake" | "glitch";
 
-// How long each animation runs, so the screen that uses him can time things.
+// How long each animation runs, so the screen that uses it can time things.
 export const STIR_MS = 5200; // one poke: tries to stand, wobbles, falls
-export const AWAKE_MS = 4200; // waking sequence, until "Hello!" has popped up
+export const AWAKE_MS = 4200; // boot-up sequence, until "Hello!" has popped up
+export const GLITCH_MS = 2600; // failing to go back to sleep (keep in sync with 2.6s in the CSS)
 
-// asleep = on his belly, snoring, snot bubble.
-// stir   = one poke: tries to stand, wobbles, spins his eyes, then either
-//          flops on his belly or tumbles onto his back (random per poke).
-// awake  = stands up, yawns, stretches, says hello and keeps wagging.
+// asleep = lying down in standby: breathing, dim LEDs, drooping antenna.
+// stir   = one poke: reboots, tries to stand, wobbles, spins its eyes, then
+//          either flops down or tumbles onto its back (random per poke).
+// glitch = it tries to go back to sleep and malfunctions very obviously
+//          (RGB split, static, flickering eyes, X eyes), then powers down.
+// awake  = boots up (LEDs light one by one, screen flashes), stands, vents,
+//          stretches, says hello and keeps twitching its antenna.
 // Change `nudge` on every poke so "stir" replays with new random values.
 
 // Cheap deterministic "random" from the poke number, so every render agrees.
@@ -20,14 +24,50 @@ function rnd(n: number, salt: number) {
   return x - Math.floor(x);
 }
 
-// Where he is after poke number n: alternates sides, random distance.
+// Where it is after poke number n: alternates sides, random distance.
 function spot(n: number) {
   if (n <= 0) return 0;
   return Math.round((n % 2 === 0 ? -1 : 1) * (18 + rnd(n, 1) * 32));
 }
 
 const TORSO =
-  "M88 188 C84 166 112 154 150 154 C188 154 216 164 218 186 C220 208 198 216 150 216 C112 216 92 210 88 188Z";
+  "M104 152 H204 Q218 152 218 166 V200 Q218 214 204 214 H104 Q90 214 90 200 V166 Q90 152 104 152Z";
+
+// Standing legs. The order matters: the CSS uses odd/even to mirror the wobble.
+const LEGS = [
+  { cls: "sc-leg-bl", x: 98, g: "dark" },
+  { cls: "sc-leg-br", x: 120, g: "body" },
+  { cls: "sc-leg-fl", x: 176, g: "dark" },
+  { cls: "sc-leg-fn", x: 196, g: "body" },
+];
+
+// Legs that kick in the air when it is on its back.
+const AIR = [
+  { x: 94, g: "dark" },
+  { x: 118, g: "body" },
+  { x: 164, g: "dark" },
+  { x: 188, g: "body" },
+];
+
+// Server-rack units on the torso (y of each slot).
+const UNITS = [160, 175, 190];
+
+// Dust puffs when it lands.
+const PUFF: [number, number, number][] = [
+  [104, 210, 11],
+  [122, 214, 8],
+  [206, 212, 9],
+  [222, 214, 7],
+];
+
+// Static bars that show on the screen while it glitches: x, y, width, height, colour.
+const NOISE: [number, number, number, number, string][] = [
+  [208, 162, 34, 3, "#67E8F9"],
+  [226, 170, 30, 2, "#F472B6"],
+  [209, 185, 46, 4, "#FFFFFF"],
+  [216, 193, 28, 2, "#67E8F9"],
+  [232, 166, 24, 3, "#F472B6"],
+];
 
 export default function SleepyCharacter({
   mood,
@@ -54,7 +94,7 @@ export default function SleepyCharacter({
     <svg
       viewBox="10 0 340 240"
       role="img"
-      aria-label="A goofy sleepy pup in a nightcap"
+      aria-label="A sleepy little server robot"
       className={`sc sc-${mood} ${tumble ? "sc-v-flip" : "sc-v-flop"} ${className}`}
       style={vars}
     >
@@ -77,6 +117,13 @@ export default function SleepyCharacter({
           <stop offset="0" stopColor="#1E1B4B" stopOpacity=".28" />
           <stop offset="1" stopColor="#1E1B4B" stopOpacity="0" />
         </radialGradient>
+        <filter id="sc-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.5" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
         <clipPath id="sc-clip-torso">
           <path d={TORSO} />
         </clipPath>
@@ -86,148 +133,152 @@ export default function SleepyCharacter({
         <ellipse cx="160" cy="219" rx="104" ry="9" fill="url(#sc-g-shadow)" />
 
         <g className="sc-puff">
-          <circle cx="104" cy="210" r="11" />
-          <circle cx="122" cy="214" r="8" />
-          <circle cx="206" cy="212" r="9" />
-          <circle cx="222" cy="214" r="7" />
+          {PUFF.map(([cx, cy, r]) => (
+            <circle key={cx} cx={cx} cy={cy} r={r} />
+          ))}
         </g>
         <g className="sc-puff2">
-          <circle cx="104" cy="210" r="11" />
-          <circle cx="122" cy="214" r="8" />
-          <circle cx="206" cy="212" r="9" />
-          <circle cx="222" cy="214" r="7" />
+          {PUFF.map(([cx, cy, r]) => (
+            <circle key={cx} cx={cx} cy={cy} r={r} />
+          ))}
         </g>
 
         <g className="sc-rig">
           <g className="sc-flip">
-            {/* legs that kick in the air when he is on his back */}
+            {/* legs that kick in the air when it is on its back */}
             <g className="sc-air">
-              <g className="sc-al">
-                <path d="M94 204 L114 204 C114 226 113 238 113 244 Q113 252 104 252 Q95 252 95 244 C95 238 94 226 94 204Z" fill="url(#sc-g-dark)" />
-                <ellipse cx="104" cy="246" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-al">
-                <path d="M118 204 L138 204 C138 226 137 238 137 244 Q137 252 128 252 Q119 252 119 244 C119 238 118 226 118 204Z" fill="url(#sc-g-body)" />
-                <ellipse cx="128" cy="246" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-al">
-                <path d="M164 204 L184 204 C184 226 183 238 183 244 Q183 252 174 252 Q165 252 165 244 C165 238 164 226 164 204Z" fill="url(#sc-g-dark)" />
-                <ellipse cx="174" cy="246" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-al">
-                <path d="M188 204 L208 204 C208 226 207 238 207 244 Q207 252 198 252 Q189 252 189 244 C189 238 188 226 188 204Z" fill="url(#sc-g-body)" />
-                <ellipse cx="198" cy="246" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
+              {AIR.map((l) => (
+                <g key={l.x} className="sc-al">
+                  <rect x={l.x} y="204" width="20" height="42" rx="7" fill={`url(#sc-g-${l.g})`} />
+                  <path d={`M${l.x + 3} 222H${l.x + 17}M${l.x + 3} 227H${l.x + 17}`} fill="none" stroke="#818CF8" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />
+                  <rect x={l.x - 1.5} y="240" width="23" height="12" rx="6" fill="url(#sc-g-light)" />
+                </g>
+              ))}
             </g>
 
-            {/* standing legs, squashed away while he lies down */}
+            {/* standing legs, squashed away while it lies down */}
             <g className="sc-legs">
-              <g className="sc-leg sc-leg-bl">
-                <path d="M98 170 L118 170 C118 190 117 200 117 206 Q117 216 108 216 Q99 216 99 206 C99 200 98 190 98 170Z" fill="url(#sc-g-dark)" />
-                <ellipse cx="108" cy="211" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-leg sc-leg-br">
-                <path d="M120 170 L140 170 C140 190 139 200 139 206 Q139 216 130 216 Q121 216 121 206 C121 200 120 190 120 170Z" fill="url(#sc-g-body)" />
-                <ellipse cx="130" cy="211" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-leg sc-leg-fl">
-                <path d="M176 170 L196 170 C196 190 195 200 195 206 Q195 216 186 216 Q177 216 177 206 C177 200 176 190 176 170Z" fill="url(#sc-g-dark)" />
-                <ellipse cx="186" cy="211" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
-              <g className="sc-leg sc-leg-fn">
-                <path d="M196 170 L216 170 C216 190 215 200 215 206 Q215 216 206 216 Q197 216 197 206 C197 200 196 190 196 170Z" fill="url(#sc-g-body)" />
-                <ellipse cx="206" cy="211" rx="11.5" ry="6.5" fill="url(#sc-g-light)" />
-              </g>
+              {LEGS.map((l) => (
+                <g key={l.cls} className={`sc-leg ${l.cls}`}>
+                  <rect x={l.x} y="170" width="20" height="40" rx="7" fill={`url(#sc-g-${l.g})`} />
+                  <path d={`M${l.x + 3} 186H${l.x + 17}M${l.x + 3} 191H${l.x + 17}`} fill="none" stroke="#818CF8" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />
+                  <rect x={l.x - 1.5} y="205" width="23" height="12" rx="6" fill="url(#sc-g-light)" />
+                </g>
+              ))}
             </g>
 
             <g className="sc-body">
+              {/* power cable instead of a tail */}
               <g className="sc-tail">
-                <path d="M92 180 C68 184 56 154 72 136" fill="none" stroke="#4F46E5" strokeWidth="15" strokeLinecap="round" />
-                <circle cx="72" cy="136" r="8.5" fill="#C7D2FE" />
+                <path d="M92 186 C66 192 56 162 72 144" fill="none" stroke="#818CF8" strokeWidth="5" strokeLinecap="round" />
+                <path d="M69 126 V119 M75 126 V119" fill="none" stroke="#C7D2FE" strokeWidth="2.6" strokeLinecap="round" />
+                <rect x="65" y="125" width="14" height="19" rx="4" fill="url(#sc-g-light)" />
               </g>
+
               <path d={TORSO} fill="url(#sc-g-body)" />
               <g clipPath="url(#sc-clip-torso)">
-                <ellipse cx="150" cy="212" rx="56" ry="13" fill="url(#sc-g-light)" />
-                <path d="M112 160 C128 152 160 154 164 168 C168 184 140 188 122 182 C108 178 104 166 112 160Z" fill="#4338CA" fillOpacity=".7" />
-                <path d="M100 166 C124 154 176 152 206 166" fill="none" stroke="#8B93FF" strokeOpacity=".55" strokeWidth="5" strokeLinecap="round" />
+                <rect x="90" y="202" width="128" height="14" fill="url(#sc-g-dark)" />
+                <path d="M100 157 H208" fill="none" stroke="#8B93FF" strokeOpacity=".55" strokeWidth="4" strokeLinecap="round" />
+                {UNITS.map((y, u) => (
+                  <g key={y}>
+                    <rect x="100" y={y} width="96" height="12" rx="4" fill="#1E1B4B" fillOpacity=".75" />
+                    <path d={`M106 ${y + 6}H${u === 1 ? 140 : 152}`} fill="none" stroke="#818CF8" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" />
+                    <circle className="sc-led sc-led-b" cx="176" cy={y + 6} r="2.6" fill="#FBBF24" style={{ "--i": u * 2 } as CSSProperties} />
+                    <circle className="sc-led" cx="186" cy={y + 6} r="2.6" fill="#34D399" style={{ "--i": u * 2 + 1 } as CSSProperties} />
+                  </g>
+                ))}
               </g>
-              {/* folded hind leg, only visible while he lies down */}
+              {/* folded hind leg, only visible while it lies down */}
               <g className="sc-tuck">
-                <ellipse cx="116" cy="194" rx="27" ry="19" fill="url(#sc-g-dark)" />
-                <ellipse cx="114" cy="188" rx="19" ry="10" fill="#6D69F2" fillOpacity=".25" />
-                <ellipse cx="140" cy="210" rx="17" ry="7" fill="url(#sc-g-light)" />
+                <rect x="94" y="184" width="46" height="30" rx="13" fill="url(#sc-g-dark)" />
+                <rect x="100" y="189" width="30" height="6" rx="3" fill="#6D69F2" fillOpacity=".3" />
+                <rect x="124" y="205" width="32" height="10" rx="5" fill="url(#sc-g-light)" />
               </g>
             </g>
 
             <g className="sc-head">
+              {/* antenna (sits behind the head, the cap is drawn on top below) */}
               <g className="sc-captail">
-                <path d="M208 146 C186 138 166 152 162 178" fill="none" stroke="#FBBF24" strokeWidth="17" strokeLinecap="round" />
-                <circle cx="162" cy="182" r="10" fill="#F8FAFC" />
+                <path d="M230 153 C229 141 236 133 240 123" fill="none" stroke="#818CF8" strokeWidth="4.5" strokeLinecap="round" />
+                <circle className="sc-tip" cx="240" cy="118" r="7" filter="url(#sc-glow)" />
               </g>
 
-              <ellipse cx="228" cy="182" rx="34" ry="31" fill="url(#sc-g-body)" />
-              <path d="M206 168 C214 158 232 155 246 160" fill="none" stroke="#8B93FF" strokeOpacity=".5" strokeWidth="4" strokeLinecap="round" />
-              <ellipse cx="255" cy="196" rx="21" ry="14" fill="url(#sc-g-light)" />
-              <ellipse cx="228" cy="201" rx="7" ry="4.5" fill="#F9A8D4" fillOpacity=".7" />
-              <ellipse cx="272" cy="189" rx="7" ry="5.5" fill="#1E1B4B" />
-              <ellipse cx="270" cy="187" rx="2.6" ry="1.5" fill="#fff" fillOpacity=".55" />
-              <path d="M241 204 Q252 212 266 203" fill="none" stroke="#312E81" strokeWidth="2.6" strokeLinecap="round" />
-              <ellipse className="sc-mouth" cx="254" cy="206" rx="9" ry="2.5" fill="#1E1B4B" />
+              <rect x="196" y="150" width="72" height="64" rx="18" fill="url(#sc-g-body)" />
+              <path d="M208 160 C216 153 240 151 256 155" fill="none" stroke="#8B93FF" strokeOpacity=".5" strokeWidth="4" strokeLinecap="round" />
 
-              {/* front paws under his chin */}
+              {/* screen face */}
+              <rect x="204" y="158" width="56" height="44" rx="12" fill="#0F0D2E" stroke="#312E81" strokeWidth="2" />
+              <path d="M210 164 C220 161 238 160 252 163" fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="3" strokeLinecap="round" />
+
+              <g className="sc-noise">
+                {NOISE.map(([x, y, w, h, c]) => (
+                  <rect key={y} x={x} y={y} width={w} height={h} fill={c} />
+                ))}
+              </g>
+
+              {/* speaker grille, opens for the yawn / "huh" */}
+              <path d="M212 206 H232 M214 210 H230" fill="none" stroke="#312E81" strokeWidth="2.4" strokeLinecap="round" />
+              <rect className="sc-mouth" x="213" y="203" width="18" height="4" rx="2" fill="#1E1B4B" />
+
+              {/* front feet under the chin */}
               <g className="sc-fpaws">
-                <ellipse cx="248" cy="210" rx="16" ry="7" fill="url(#sc-g-light)" />
-                <ellipse cx="270" cy="211" rx="15" ry="6.5" fill="url(#sc-g-light)" />
-                <path d="M244 205 V210 M251 204 V209 M266 206 V211 M273 206 V211" fill="none" stroke="#A5B4FC" strokeWidth="1.6" strokeLinecap="round" />
+                <rect x="236" y="204" width="32" height="11" rx="5.5" fill="url(#sc-g-light)" />
+                <rect x="260" y="205" width="26" height="10" rx="5" fill="url(#sc-g-light)" />
+                <path d="M244 208 V212 M251 208 V212 M268 209 V213 M275 209 V213" fill="none" stroke="#A5B4FC" strokeWidth="1.6" strokeLinecap="round" />
               </g>
 
-              <g className="sc-tongue">
-                <path d="M250 206 Q249 219 257 218 Q265 216 262 205Z" fill="#F472B6" />
-                <path d="M256 208 V214" fill="none" stroke="#DB2777" strokeWidth="1.5" strokeLinecap="round" />
-              </g>
-
-              <g className="sc-closed">
+              <g className="sc-closed" filter="url(#sc-glow)">
                 <path d="M212 181 Q222 190 232 181" />
                 <path d="M236 181 Q246 190 256 181" />
               </g>
               <g className="sc-half">
-                <path d="M212 180 A10 10 0 0 0 232 180Z" fill="#fff" />
-                <circle cx="222" cy="184" r="4" fill="#1E1B4B" />
-                <path d="M211 180H233" fill="none" stroke="#1E1B4B" strokeWidth="4" strokeLinecap="round" />
-                <path d="M236 180 A10 10 0 0 0 256 180Z" fill="#fff" />
-                <circle cx="246" cy="184" r="4" fill="#1E1B4B" />
-                <path d="M235 180H257" fill="none" stroke="#1E1B4B" strokeWidth="4" strokeLinecap="round" />
+                <path d="M212 180 A10 10 0 0 0 232 180Z" fill="#A5F3FC" />
+                <circle cx="222" cy="184" r="4" fill="#0F0D2E" />
+                <path d="M211 180H233" fill="none" stroke="#0F0D2E" strokeWidth="4" strokeLinecap="round" />
+                <path d="M236 180 A10 10 0 0 0 256 180Z" fill="#A5F3FC" />
+                <circle cx="246" cy="184" r="4" fill="#0F0D2E" />
+                <path d="M235 180H257" fill="none" stroke="#0F0D2E" strokeWidth="4" strokeLinecap="round" />
               </g>
-              <g className="sc-open">
-                <circle cx="222" cy="181" r="10.5" fill="#fff" />
-                <circle cx="246" cy="181" r="10.5" fill="#fff" />
+              <g className="sc-open" filter="url(#sc-glow)">
+                <circle cx="222" cy="181" r="10.5" fill="#A5F3FC" />
+                <circle cx="246" cy="181" r="10.5" fill="#A5F3FC" />
                 <g className="sc-orb sc-orbL">
-                  <circle cx="226" cy="181" r="5.4" fill="#1E1B4B" />
+                  <circle cx="226" cy="181" r="5.4" fill="#0F0D2E" />
                   <circle cx="227.6" cy="179.2" r="1.8" fill="#fff" />
                 </g>
                 <g className="sc-orb sc-orbR">
-                  <circle cx="250" cy="181" r="5.4" fill="#1E1B4B" />
+                  <circle cx="250" cy="181" r="5.4" fill="#0F0D2E" />
                   <circle cx="251.6" cy="179.2" r="1.8" fill="#fff" />
                 </g>
               </g>
+              {/* error eyes, only shown while it glitches */}
+              <g className="sc-xeyes" filter="url(#sc-glow)">
+                <path d="M213 172 L231 190 M231 172 L213 190" />
+                <path d="M237 172 L255 190 M255 172 L237 190" />
+              </g>
               <g className="sc-brow">
-                <path d="M212 168 Q221 164 230 168" />
-                <path d="M237 167 Q246 163 255 167" />
+                <path d="M212 167 Q221 163 230 167" />
+                <path d="M237 166 Q246 162 255 166" />
               </g>
 
-              <circle className="sc-snot" cx="283" cy="188" r="9" fill="#fff" fillOpacity=".55" stroke="#fff" strokeOpacity=".9" strokeWidth="1.5" />
+              {/* boot-up flash and scan line */}
+              <rect className="sc-flash" x="204" y="158" width="56" height="44" rx="12" fill="#A5F3FC" />
+              <rect className="sc-scan" x="206" y="158" width="52" height="4" rx="2" fill="#A5F3FC" />
 
-              {/* floppy ear */}
+              {/* standby icon instead of a snot bubble */}
+              <g className="sc-snot">
+                <circle cx="283" cy="188" r="9" fill="#0F0D2E" fillOpacity=".8" stroke="#67E8F9" strokeWidth="1.6" />
+                <path d="M283 182 V187 M279.4 184.4 A5 5 0 1 0 286.6 184.4" fill="none" stroke="#67E8F9" strokeWidth="1.8" strokeLinecap="round" />
+              </g>
+
+              {/* side panel instead of a floppy ear */}
               <g className="sc-ear">
-                <path d="M200 160 C184 168 182 200 196 216 C210 214 220 192 218 166Z" fill="url(#sc-g-dark)" />
-                <path d="M199 172 C192 180 191 198 197 208 C205 202 209 188 207 174Z" fill="#F9A8D4" fillOpacity=".5" />
+                <rect x="188" y="157" width="18" height="46" rx="9" fill="url(#sc-g-dark)" />
+                <rect x="194" y="166" width="6" height="28" rx="3" fill="#67E8F9" fillOpacity=".55" />
               </g>
 
-              {/* nightcap */}
-              <path d="M200 162 C196 134 226 122 248 138 C260 148 258 158 256 164 Q228 146 200 162Z" fill="#FBBF24" />
-              <path d="M214 134 C222 140 224 150 222 156" fill="none" stroke="#F59E0B" strokeWidth="6" strokeLinecap="round" />
-              <path d="M232 130 C240 138 242 148 240 154" fill="none" stroke="#F59E0B" strokeWidth="6" strokeLinecap="round" />
-              <path d="M200 164 Q228 146 256 164" fill="none" stroke="#F8FAFC" strokeWidth="9" strokeLinecap="round" />
+              {/* antenna base */}
+              <rect x="222" y="146" width="16" height="7" rx="3.5" fill="url(#sc-g-dark)" />
             </g>
           </g>
 
@@ -238,7 +289,7 @@ export default function SleepyCharacter({
           </g>
         </g>
 
-        {/* dizzy stars circling his head while he wobbles */}
+        {/* dizzy sparks circling its head while it wobbles */}
         <g className="sc-stars" transform="translate(238 52)">
           <path className="sc-star sc-star1" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" fill="#FBBF24" />
           <path className="sc-star sc-star2" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" fill="#FBBF24" />
@@ -260,14 +311,15 @@ const CSS = `
 .sc{overflow:visible;display:block}
 .sc-area{transform:translateX(var(--x1))}
 
-.sc-rig,.sc-flip,.sc-body,.sc-head,.sc-tail,.sc-ear,.sc-captail,.sc-orb,.sc-snot,.sc-bubble{transform-box:view-box}
+.sc-rig,.sc-flip,.sc-body,.sc-head,.sc-tail,.sc-ear,.sc-captail,.sc-orb,.sc-snot,.sc-bubble,.sc-open{transform-box:view-box}
 .sc-rig{transform-origin:160px 216px}
 .sc-flip{transform-origin:150px 186px}
 .sc-body{transform-origin:150px 216px}
 .sc-head{transform-origin:204px 190px}
-.sc-tail{transform-origin:92px 180px}
+.sc-tail{transform-origin:92px 186px}
 .sc-ear{transform-origin:204px 160px}
-.sc-captail{transform-origin:208px 146px}
+.sc-captail{transform-origin:230px 153px;transform:rotate(-38deg)}
+.sc-open{transform-origin:234px 181px}
 .sc-orbL{transform-origin:222px 181px}
 .sc-orbR{transform-origin:246px 181px}
 .sc-snot{transform-origin:276px 189px;opacity:0}
@@ -280,15 +332,20 @@ const CSS = `
 .sc-air,.sc-stars,.sc-puff,.sc-puff2{opacity:0}
 .sc-puff,.sc-puff2{transform-box:fill-box;transform-origin:50% 100%}
 .sc-puff circle,.sc-puff2 circle{fill:#C7D2FE}
-.sc-closed path{fill:none;stroke:#1E1B4B;stroke-width:4.5;stroke-linecap:round}
-.sc-brow path{fill:none;stroke:#312E81;stroke-width:4;stroke-linecap:round}
-.sc-half,.sc-open{opacity:0}
+.sc-closed path{fill:none;stroke:#67E8F9;stroke-width:4.5;stroke-linecap:round}
+.sc-xeyes path{fill:none;stroke:#F472B6;stroke-width:4.5;stroke-linecap:round}
+.sc-brow path{fill:none;stroke:#A5F3FC;stroke-opacity:.7;stroke-width:3.5;stroke-linecap:round}
+.sc-half,.sc-open,.sc-xeyes,.sc-noise,.sc-flash,.sc-scan{opacity:0}
 .sc-zzz text{fill:#818CF8;font-weight:800;opacity:0}
+.sc-tip{fill:#FBBF24;opacity:.5}
+.sc-led{opacity:.25}
 
-/* ---------- asleep ---------- */
+/* ---------- asleep: standby ---------- */
 .sc-asleep .sc-body{animation:sc-breathe 3.4s ease-in-out infinite}
 .sc-asleep .sc-snot{animation:sc-snot 3.4s ease-in-out infinite}
-.sc-asleep .sc-captail{animation:sc-capsway 3.4s ease-in-out infinite}
+.sc-asleep .sc-captail{animation:sc-ant-sleep 3.4s ease-in-out infinite}
+.sc-asleep .sc-tip{animation:sc-tipsleep 3.4s ease-in-out infinite}
+.sc-asleep .sc-led{animation:sc-ledsleep 3.4s ease-in-out infinite;animation-delay:calc(var(--i) * .45s)}
 .sc-asleep .sc-ear{animation:sc-earsway 3.4s ease-in-out infinite}
 .sc-asleep .sc-zzz text{animation:sc-z 2.6s ease-in-out infinite}
 .sc-asleep .sc-zzz text:nth-child(2){animation-delay:.8s}
@@ -302,15 +359,17 @@ const CSS = `
 .sc-stir .sc-star2{animation:sc-star .9s linear -.3s infinite}
 .sc-stir .sc-star3{animation:sc-star .9s linear -.6s infinite}
 .sc-stir .sc-ear{animation:sc-ear .38s ease-in-out 1.5s 8 alternate both}
-.sc-stir .sc-captail{animation:sc-capflap .4s ease-in-out 1.5s 8 alternate both}
+.sc-stir .sc-captail{animation:sc-ant-stir 5.2s ease-in-out both}
+.sc-stir .sc-tip{animation:sc-tip-stir 5.2s linear both}
 .sc-stir .sc-orbL{animation:sc-orbit .5s linear 1.6s 3 both}
 .sc-stir .sc-orbR{animation:sc-orbit .5s linear 1.6s 3 reverse both}
 
-/* ---------- stir: flop onto his belly ---------- */
+/* ---------- stir: flop onto its belly ---------- */
 .sc-stir.sc-v-flop .sc-rig{animation:sc-rig-flop 5.2s ease-in-out both}
 .sc-stir.sc-v-flop .sc-body{animation:sc-body-flop 5.2s ease-in-out both}
 .sc-stir.sc-v-flop .sc-head{animation:sc-head-flop 5.2s ease-in-out both}
 .sc-stir.sc-v-flop .sc-leg{animation:sc-leg-flop 5.2s ease-in-out both}
+.sc-stir.sc-v-flop .sc-led{animation:sc-led-flop 5.2s linear both}
 .sc-stir.sc-v-flop .sc-tuck,.sc-stir.sc-v-flop .sc-fpaws{animation:sc-tuck-flop 5.2s linear both}
 .sc-stir.sc-v-flop .sc-closed{animation:sc-sc-flop 5.2s linear both}
 .sc-stir.sc-v-flop .sc-half{animation:sc-sh-flop 5.2s linear both}
@@ -318,12 +377,13 @@ const CSS = `
 .sc-stir.sc-v-flop .sc-mouth{animation:sc-huh-flop 5.2s both}
 .sc-stir.sc-v-flop .sc-puff{animation:sc-puff .6s ease-out 4s forwards}
 
-/* ---------- stir: tumble onto his back, kick, roll over ---------- */
+/* ---------- stir: tumble onto its back, kick, roll over ---------- */
 .sc-stir.sc-v-flip .sc-rig{animation:sc-rig-flip 5.2s ease-in-out both}
 .sc-stir.sc-v-flip .sc-flip{animation:sc-flip 5.2s ease-in-out both}
 .sc-stir.sc-v-flip .sc-body{animation:sc-body-flip 5.2s ease-in-out both}
 .sc-stir.sc-v-flip .sc-head{animation:sc-head-flip 5.2s ease-in-out both}
 .sc-stir.sc-v-flip .sc-leg{animation:sc-leg-flip 5.2s ease-in-out both}
+.sc-stir.sc-v-flip .sc-led{animation:sc-led-flip 5.2s linear both}
 .sc-stir.sc-v-flip .sc-air{animation:sc-air-flip 5.2s linear both}
 .sc-stir.sc-v-flip .sc-al{animation:sc-kick .2s ease-in-out 3.95s 4 alternate both}
 .sc-stir.sc-v-flip .sc-tuck,.sc-stir.sc-v-flip .sc-fpaws{animation:sc-tuck-flip 5.2s linear both}
@@ -336,7 +396,24 @@ const CSS = `
 .sc-stir.sc-v-flip .sc-puff{animation:sc-puff .6s ease-out 3.9s forwards}
 .sc-stir.sc-v-flip .sc-puff2{animation:sc-puff .6s ease-out 5.05s forwards}
 
-/* ---------- awake: stands, yawns, stretches, says hello ---------- */
+/* ---------- glitch: fails to go back to sleep ---------- */
+.sc-glitch{animation:sc-g-rgb 2.6s steps(1,end) both}
+.sc-glitch .sc-rig{animation:sc-g-jit 2.6s steps(1,end) both}
+.sc-glitch .sc-head{animation:sc-g-head 2.6s steps(1,end) both}
+.sc-glitch .sc-captail{animation:sc-g-ant 2.6s steps(1,end) both}
+.sc-glitch .sc-ear{animation:sc-g-ear 2.6s steps(1,end) both}
+.sc-glitch .sc-tip{fill:#F43F5E;animation:sc-g-tip 2.6s steps(1,end) both}
+.sc-glitch .sc-led{animation:sc-g-led 2.6s steps(1,end) both;animation-delay:calc(var(--i) * .06s)}
+.sc-glitch .sc-closed{animation:sc-g-closed 2.6s linear both}
+.sc-glitch .sc-half{animation:sc-g-half 2.6s linear both}
+.sc-glitch .sc-open{animation:sc-g-open 2.6s linear both}
+.sc-glitch .sc-xeyes{animation:sc-g-x 2.6s linear both}
+.sc-glitch .sc-noise{animation:sc-g-noise 2.6s linear both,sc-g-shift .3s steps(1,end) infinite}
+.sc-glitch .sc-flash{animation:sc-g-flash 2.6s linear both}
+.sc-glitch .sc-orbL{animation:sc-orbit .7s steps(7) .1s 3 both}
+.sc-glitch .sc-orbR{animation:sc-orbit .7s steps(7) .1s 3 reverse both}
+
+/* ---------- awake: boots up, stands, vents, stretches, says hello ---------- */
 .sc-awake .sc-body{transform:translateY(-34px);animation:sc-aw-body 4.2s ease-in-out both}
 .sc-awake .sc-head{transform:translate(8px,-52px);animation:sc-aw-head 4.2s ease-in-out both}
 .sc-awake .sc-rig{animation:sc-aw-rig 4.2s ease-in-out both}
@@ -344,9 +421,14 @@ const CSS = `
 .sc-awake .sc-leg-fl{animation:sc-aw-front 4.2s ease-in-out both}
 .sc-awake .sc-leg-fn{animation:sc-aw-front 4.2s ease-in-out both,sc-wave 2.4s ease-in-out 4.2s infinite}
 .sc-awake .sc-tuck,.sc-awake .sc-fpaws{opacity:0;animation:sc-aw-tuck 4.2s linear both}
-.sc-awake .sc-tail{animation:sc-wag .45s ease-in-out infinite alternate}
-.sc-awake .sc-ear{animation:sc-ear .5s ease-in-out infinite alternate}
-.sc-awake .sc-captail{animation:sc-capsway 1.6s ease-in-out infinite}
+.sc-awake .sc-tail{animation:sc-sway 2.4s ease-in-out infinite}
+.sc-awake .sc-ear{animation:sc-twitch 3.1s ease-in-out 1.4s infinite}
+.sc-awake .sc-captail{transform:rotate(0deg);animation:sc-ant-aw 4.2s ease-in-out both,sc-twitch 2.6s ease-in-out 4.2s infinite}
+.sc-awake .sc-tip{fill:#34D399;animation:sc-tip-aw 4.2s linear both,sc-tipbeat 1.2s ease-in-out 4.2s infinite}
+.sc-awake .sc-led{animation:sc-aw-led .35s ease-out both;animation-delay:calc(1s + var(--i) * .2s)}
+.sc-awake .sc-led-b{animation:sc-aw-led .35s ease-out both,sc-blink 1.4s steps(1,end) infinite;animation-delay:calc(1s + var(--i) * .2s),calc(2.6s + var(--i) * .3s)}
+.sc-awake .sc-flash{animation:sc-aw-flash 4.2s linear both}
+.sc-awake .sc-scan{animation:sc-aw-scan 4.2s linear both}
 .sc-awake .sc-brow{transform:translateY(-3px);animation:sc-aw-brow 4.2s ease-in-out both}
 .sc-awake .sc-closed{opacity:0;animation:sc-aw-sc 4.2s linear both}
 .sc-awake .sc-half{animation:sc-aw-sh 4.2s linear both}
@@ -358,11 +440,20 @@ const CSS = `
 @keyframes sc-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.045)}}
 @keyframes sc-snot{0%,100%{transform:scale(.25);opacity:.4}50%{transform:scale(1);opacity:1}}
 @keyframes sc-z{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-14px)}}
-@keyframes sc-capsway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes sc-ant-sleep{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(-34deg)}}
+@keyframes sc-tipsleep{0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes sc-ledsleep{0%,100%{opacity:.15}50%{opacity:.5}}
 @keyframes sc-earsway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-2deg)}}
 @keyframes sc-ear{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}
-@keyframes sc-capflap{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
-@keyframes sc-wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes sc-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes sc-twitch{
+0%,62%,100%{transform:rotate(0deg)}
+66%{transform:rotate(-14deg)}
+70%{transform:rotate(10deg)}
+74%{transform:rotate(-7deg)}
+78%{transform:rotate(0deg)}}
+@keyframes sc-tipbeat{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes sc-blink{0%{opacity:1}50%{opacity:.2}}
 @keyframes sc-orbit{to{transform:rotate(360deg)}}
 @keyframes sc-star{
 0%{transform:translate(32px,0)}
@@ -376,6 +467,23 @@ const CSS = `
 @keyframes sc-kick{
 from{transform:rotate(calc(var(--s) * -20deg))}
 to{transform:rotate(calc(var(--s) * 20deg))}}
+
+/* ---------- stir: antenna, tip light and rack LEDs ---------- */
+@keyframes sc-ant-stir{
+0%,14%{transform:rotate(-38deg)}
+18%{transform:rotate(10deg)}
+30%{transform:rotate(14deg)}
+36%{transform:rotate(-14deg)}
+42%{transform:rotate(16deg)}
+48%{transform:rotate(-12deg)}
+54%{transform:rotate(14deg)}
+60%{transform:rotate(-10deg)}
+66%{transform:rotate(8deg)}
+74%{transform:rotate(-4deg)}
+82%,100%{transform:rotate(-38deg)}}
+@keyframes sc-tip-stir{0%,14%{opacity:.5}18%,74%{opacity:1}80%,100%{opacity:.5}}
+@keyframes sc-led-flop{0%,14%{opacity:.25}18%,72%{opacity:1}78%,100%{opacity:.25}}
+@keyframes sc-led-flip{0%,14%{opacity:.25}18%,90%{opacity:1}94%,100%{opacity:.25}}
 
 /* ---------- stir: walk about ---------- */
 @keyframes sc-walk{
@@ -517,6 +625,183 @@ to{transform:rotate(calc(var(--s) * 20deg))}}
 76%,90%{opacity:1;transform:scale(1.2,2.4)}
 94%,100%{opacity:0;transform:scale(1.2,1)}}
 
+/* ---------- glitch ---------- */
+@keyframes sc-g-rgb{
+0%{filter:none}
+6%{filter:drop-shadow(4px 0 0 rgba(255,0,80,.9)) drop-shadow(-4px 0 0 rgba(0,240,255,.9))}
+11%{filter:none}
+16%{filter:drop-shadow(-7px 0 0 rgba(255,0,80,.9)) drop-shadow(7px 0 0 rgba(0,240,255,.9))}
+21%{filter:none}
+31%{filter:drop-shadow(5px 2px 0 rgba(255,0,80,.9)) drop-shadow(-5px -2px 0 rgba(0,240,255,.9))}
+35%{filter:none}
+41%{filter:drop-shadow(-9px 0 0 rgba(255,0,80,.9)) drop-shadow(9px 0 0 rgba(0,240,255,.9))}
+44%{filter:none}
+52%{filter:drop-shadow(6px -2px 0 rgba(255,0,80,.9)) drop-shadow(-6px 2px 0 rgba(0,240,255,.9))}
+57%{filter:none}
+60%{filter:drop-shadow(-8px 0 0 rgba(255,0,80,.9)) drop-shadow(8px 0 0 rgba(0,240,255,.9))}
+64%{filter:none}
+76%{filter:drop-shadow(5px 0 0 rgba(255,0,80,.9)) drop-shadow(-5px 0 0 rgba(0,240,255,.9))}
+79%,100%{filter:none}}
+
+@keyframes sc-g-jit{
+0%,5%{transform:none}
+6%{transform:translate(-4px,0) skewX(-8deg)}
+9%{transform:translate(5px,1px) skewX(6deg)}
+11%{transform:none}
+16%{transform:translate(-6px,0) skewX(10deg)}
+18%{transform:translate(3px,-1px) skewX(-4deg)}
+21%{transform:none}
+31%{transform:translate(6px,0) skewX(-10deg)}
+34%{transform:translate(-3px,1px) skewX(4deg)}
+36%{transform:none}
+41%{transform:translate(-8px,0) skewX(12deg)}
+43%{transform:translate(4px,0) skewX(-6deg)}
+45%{transform:none}
+52%{transform:translate(5px,-1px) skewX(-8deg)}
+55%{transform:translate(-6px,1px) skewX(9deg)}
+57%{transform:none}
+60%{transform:translate(8px,0) skewX(-12deg)}
+62%{transform:translate(-4px,0) skewX(5deg)}
+64%{transform:none}
+76%{transform:translate(-5px,0) skewX(7deg)}
+78%{transform:translate(3px,1px) skewX(-3deg)}
+80%,100%{transform:none}}
+
+@keyframes sc-g-head{
+0%{transform:translate(0,0) rotate(0deg)}
+7%{transform:translate(2px,-3px) rotate(4deg)}
+12%{transform:translate(0,0) rotate(0deg)}
+17%{transform:translate(-2px,2px) rotate(-5deg)}
+22%{transform:translate(0,0) rotate(0deg)}
+42%{transform:translate(3px,-2px) rotate(6deg)}
+46%{transform:translate(0,0) rotate(0deg)}
+61%{transform:translate(-3px,3px) rotate(-6deg)}
+65%{transform:translate(0,0) rotate(0deg)}
+77%{transform:translate(2px,2px) rotate(3deg)}
+80%,100%{transform:translate(0,0) rotate(0deg)}}
+
+@keyframes sc-g-ant{
+0%{transform:rotate(-38deg)}
+6%{transform:rotate(18deg)}
+9%{transform:rotate(-30deg)}
+12%{transform:rotate(-38deg)}
+17%{transform:rotate(30deg)}
+20%{transform:rotate(-20deg)}
+24%{transform:rotate(25deg)}
+28%{transform:rotate(-38deg)}
+33%{transform:rotate(15deg)}
+37%{transform:rotate(-38deg)}
+41%{transform:rotate(35deg)}
+44%{transform:rotate(-10deg)}
+47%{transform:rotate(40deg)}
+52%{transform:rotate(-38deg)}
+59%{transform:rotate(28deg)}
+62%{transform:rotate(-25deg)}
+66%{transform:rotate(10deg)}
+70%,100%{transform:rotate(-38deg)}}
+
+@keyframes sc-g-ear{
+0%{transform:rotate(0deg)}
+6%{transform:rotate(14deg)}
+10%{transform:rotate(-6deg)}
+17%{transform:rotate(16deg)}
+22%{transform:rotate(0deg)}
+41%{transform:rotate(14deg)}
+45%{transform:rotate(0deg)}
+59%{transform:rotate(12deg)}
+63%,100%{transform:rotate(0deg)}}
+
+@keyframes sc-g-tip{
+0%{opacity:.5}
+6%{opacity:1}
+10%{opacity:.2}
+14%{opacity:1}
+20%{opacity:.2}
+26%{opacity:1}
+34%{opacity:.2}
+42%{opacity:1}
+50%{opacity:.2}
+58%{opacity:1}
+66%{opacity:.2}
+70%{opacity:1}
+74%,100%{opacity:.5}}
+
+@keyframes sc-g-led{
+0%{opacity:.25}
+6%{opacity:1}
+9%{opacity:.1}
+12%{opacity:1}
+17%{opacity:.1}
+20%{opacity:1}
+30%{opacity:.1}
+34%{opacity:1}
+40%{opacity:.1}
+44%{opacity:1}
+52%{opacity:.1}
+56%{opacity:1}
+62%{opacity:.1}
+66%{opacity:1}
+70%{opacity:.1}
+74%,100%{opacity:.25}}
+
+@keyframes sc-g-closed{
+0%,6%{opacity:1}
+7%,11%{opacity:0}
+12%,16%{opacity:1}
+17%,36%{opacity:0}
+37%,40%{opacity:1}
+41%,75%{opacity:0}
+76%,100%{opacity:1}}
+
+@keyframes sc-g-half{0%,24%{opacity:0}25%,32%{opacity:1}33%,100%{opacity:0}}
+
+@keyframes sc-g-open{
+0%,6%{opacity:0;transform:none}
+7%,11%{opacity:1;transform:none}
+12%,16%{opacity:0;transform:none}
+17%,24%{opacity:1;transform:none}
+25%,32%{opacity:0;transform:none}
+33%,36%{opacity:1;transform:none}
+37%,40%{opacity:0;transform:none}
+41%,46%{opacity:1;transform:none}
+47%,52%{opacity:0;transform:none}
+53%,59%{opacity:1;transform:none}
+63%{opacity:1;transform:scale(1.3,.07)}
+68%{opacity:1;transform:scale(.06,.07)}
+70%,100%{opacity:0;transform:scale(.06,.07)}}
+
+@keyframes sc-g-x{0%,46%{opacity:0}47%,52%{opacity:1}53%,100%{opacity:0}}
+
+@keyframes sc-g-noise{
+0%,5%{opacity:0}
+6%,12%{opacity:1}
+13%,16%{opacity:0}
+17%,26%{opacity:1}
+27%,32%{opacity:0}
+33%,37%{opacity:1}
+38%,40%{opacity:0}
+41%,58%{opacity:1}
+59%,66%{opacity:.6}
+67%,72%{opacity:1}
+73%,100%{opacity:0}}
+
+@keyframes sc-g-shift{
+0%{transform:translateX(0)}
+25%{transform:translateX(5px)}
+50%{transform:translateX(-4px)}
+75%{transform:translateX(3px)}}
+
+@keyframes sc-g-flash{
+0%,6%{opacity:0}
+7%{opacity:.8}
+9%,16%{opacity:0}
+17%{opacity:.7}
+19%,40%{opacity:0}
+41%{opacity:.8}
+43%,58%{opacity:0}
+59%{opacity:.7}
+61%,100%{opacity:0}}
+
 /* ---------- awake ---------- */
 @keyframes sc-aw-rig{
 0%,10%{transform:rotate(0deg) translateY(0)}
@@ -560,13 +845,28 @@ to{transform:rotate(calc(var(--s) * 20deg))}}
 @keyframes sc-aw-so{0%,9%{opacity:0}10%,25%{opacity:1}26%,47%{opacity:0}48%,100%{opacity:1}}
 @keyframes sc-yawn{
 0%,28%{opacity:0;transform:scale(1.2,1)}
-32%,44%{opacity:1;transform:scale(1.4,5)}
+32%,44%{opacity:1;transform:scale(1.4,3.2)}
 48%,100%{opacity:0;transform:scale(1.2,1)}}
+@keyframes sc-ant-aw{
+0%,8%{transform:rotate(-38deg)}
+20%{transform:rotate(10deg)}
+28%{transform:rotate(-6deg)}
+36%,100%{transform:rotate(0deg)}}
+@keyframes sc-tip-aw{0%,8%{opacity:.5}20%,100%{opacity:1}}
+@keyframes sc-aw-led{from{opacity:.25}to{opacity:1}}
+@keyframes sc-aw-flash{0%,8%{opacity:0}10%{opacity:.7}16%,100%{opacity:0}}
+@keyframes sc-aw-scan{
+0%,8%{opacity:0;transform:translateY(0)}
+9%{opacity:1;transform:translateY(0)}
+18%{opacity:1;transform:translateY(38px)}
+19%,100%{opacity:0;transform:translateY(38px)}}
 @keyframes sc-bpop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 @keyframes sc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
 // @media (prefers-reduced-motion:reduce){
-// .sc *{animation:none!important}
+// .sc,.sc *{animation:none!important}
 // .sc-asleep .sc-zzz text{opacity:1}
+// .sc-awake .sc-bubble{opacity:1}
+// .sc-awake .sc-led,.sc-awake .sc-tip{opacity:1}
 // }
 // `;
