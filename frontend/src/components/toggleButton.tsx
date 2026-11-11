@@ -1,11 +1,27 @@
+type toggleDetails = {
+  type: "button" | "submit" | "reset";
+  onClick: () => void;
+  ariaPressed?: boolean;
+  'aria-checked'?: boolean;
+  disabled: boolean;
+  role: string;
+};
 
-
-export default function Toggle({enabled, setEnabled} : {enabled:boolean, setEnabled: React.Dispatch<React.SetStateAction<boolean>>}) {
+export default function Toggle({
+  enabled,
+  toggleDetails,
+}: {
+  enabled: boolean;
+  toggleDetails: toggleDetails;
+}) {
   return (
     <button
-      type="button"
-      onClick={() => setEnabled((prev) => !prev)}
-      aria-pressed={enabled}
+      type={toggleDetails.type}
+      onClick={toggleDetails.onClick}
+      aria-pressed={toggleDetails.ariaPressed ? toggleDetails.ariaPressed : undefined}
+      aria-checked={toggleDetails['aria-checked'] ? toggleDetails['aria-checked'] : undefined}
+      disabled={toggleDetails.disabled}
+      role={toggleDetails.role}
       className={`relative h-6 w-11 rounded-full transition-colors ${
         enabled ? "bg-brand" : "bg-gray-300"
       }`}
@@ -16,5 +32,5 @@ export default function Toggle({enabled, setEnabled} : {enabled:boolean, setEnab
         }`}
       />
     </button>
-  )
+  );
 }

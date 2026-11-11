@@ -93,41 +93,6 @@ export default function SocketProvider({
     };
   }, []);
 
-  // Connection status depends on the server answering, not on the socket
-  useEffect(() => {
-    let cancelled = false;
-
-    async function check() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4000);
-      try {
-        const res = await fetch(`${API_URL}/api/health`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!cancelled) {
-          useTraceStore
-            .getState()
-            .setConnectionStatus(res.ok ? "connected" : "disconnected");
-        }
-      } catch {
-        if (!cancelled) {
-          useTraceStore.getState().setConnectionStatus("disconnected");
-        }
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    check();
-    const id = setInterval(check, 5000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-      useTraceStore.getState().setConnectionStatus("idle");
-    };
-  }, []);
-
   // When device sleeps or there is change of tab
   useEffect(() => {
     let cancelled = false;

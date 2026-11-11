@@ -1,10 +1,32 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { isGateEnabled } from "./accessGate.js";
 import { getSetting, incrementSetting } from "./settings.js";
 import rateLimit from "express-rate-limit";
 
 export const router = Router();
+
+// Many students can share one campus IP, so this limit is generous
+const visitLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post("/access/visit", visitLimiter, async (req, res) => {
+  try {
+    // Only counts while the app is public. With the gate on, visits are
+    // counted when the code is entered.
+    if (await isGateEnabled()) return res.status(204).end();
+    await incrementSetting("total_visits");
+  } catch (err) {
+    // a counting problem should never bother a visitor
+    console.error("Could not count visit:", err);
+  }
+  return res.status(204).end();
+});
 
 router.post("/access/verify", async (req, res) => {
   const { code } = req.body ?? {};
@@ -47,23 +69,13 @@ router.post("/access/verify", async (req, res) => {
   }
 });
 
-// Many students can share one campus IP, so this limit is generous
-const visitLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 200,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-router.post("/access/visit", visitLimiter, async (req, res) => {
+// Public: the frontend asks this before deciding whether to show the code screen
+router.get("/access/status", async (req, res) => {
+  res.set("Cache-Control", "no-store");
   try {
-    // Only counts while the app is public. With the gate on, visits are
-    // counted when the code is entered.
-    if (await isGateEnabled()) return res.status(204).end();
-    await incrementSetting("total_visits");
+    res.json({ gateEnabled: await isGateEnabled() });
   } catch (err) {
-    // a counting problem should never bother a visitor
-    console.error("Could not count visit:", err);
+    console.error("Could not read gate status:", err);
+    res.json({ gateEnabled: true }); // fail safe: stay locked
   }
-  return res.status(204).end();
 });

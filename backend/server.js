@@ -46,14 +46,23 @@ io.use(async (socket, next) => {
 
   // Read the token if there is one
   let payload = null;
+
+  // Read the token if there is one
+  let payload = null;
   try {
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
     payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
   } catch {
     // missing, forged, expired or unreadable token
   }
+  } catch {
+    // missing, forged, expired or unreadable token
+  }
 
+  try {
+    if (payload?.role === "admin") {
   try {
     if (payload?.role === "admin") {
       socket.data.role = "admin";
@@ -62,12 +71,23 @@ io.use(async (socket, next) => {
 
     // Entered with a valid code
     if (payload?.role === "visitor") {
+    // Entered with a valid code
+    if (payload?.role === "visitor") {
       const currentVersion = (await getSetting("access_code_version")) ?? "0";
       if (payload.v === currentVersion) {
         socket.data.role = "visitor";
         return next();
       }
     }
+
+    // Gate off: let them in, but remember they came through the open door
+    if (!(await isGateEnabled())) {
+      socket.data.role = "visitor";
+      socket.data.publicEntry = true;
+      return next();
+    }
+  } catch (err) {
+    console.error("Socket auth check failed:", err);
 
     // Gate off: let them in, but remember they came through the open door
     if (!(await isGateEnabled())) {
