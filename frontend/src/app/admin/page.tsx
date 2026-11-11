@@ -187,7 +187,7 @@ export default function AdminPage() {
         <IndexingToggle token={token} />
 
         {/* Access section */}
-        <section className="rounded-2xl border border-border bg-card p-6">
+        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-6">
           {/* Switch public access */}
           <AccessToggle token={token} />
           <h2 className="text-lg font-bold">Change access code</h2>
