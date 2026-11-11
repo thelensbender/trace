@@ -9,6 +9,7 @@ import GateShell, {
 } from "@/components/gateShell";
 import VehicleManager from "@/components/vehicleManager";
 import IndexingToggle from "@/components/indexingToggle";
+import AccessToggle from "@/components/accessToggle";
 
 type Stats = { connectedNow: number; totalVisits: number };
 
@@ -182,9 +183,13 @@ export default function AdminPage() {
             </p>
           </div>
         </section>
+        {/* Switch indexing */}
         <IndexingToggle token={token} />
 
+        {/* Access section */}
         <section className="rounded-2xl border border-border bg-card p-6">
+          {/* Switch public access */}
+          <AccessToggle token={token} />
           <h2 className="text-lg font-bold">Change access code</h2>
           <p className="mt-1 text-sm text-muted">
             Everyone currently unlocked is signed out as soon as you save.
