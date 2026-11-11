@@ -50,7 +50,7 @@ export default function IndexingToggle({ token }: { token: string }) {
     "aria-checked": allow,
   };
   return (
-    <section className="flex items-center justify-between rounded-2xl border border-border bg-card p-6">
+    <section className="flex items-center justify-between rounded-2xl bg-card">
       <div>
         <h3 className="text-lg font-bold">Search engines</h3>
         <p className="mt-1 text-sm text-muted">
