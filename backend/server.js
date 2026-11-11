@@ -5,11 +5,11 @@ import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import helmet from "helmet";
+import jwt from "jsonwebtoken";
 
 import { router as feedbackRoute } from "./feedbackRoute.js";
 import { router as adminRouter } from "./adminRoutes.js";
 import { router as accessRouter } from "./accessRoutes.js";
-import jwt from "jsonwebtoken";
 import { getSetting } from "./settings.js";
 import {
   accessLimiter,
@@ -43,31 +43,40 @@ initVehicleManager(io);
 app.set("io", io);
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
+
+  // Read the token if there is one
+  let payload = null;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
+  } catch {
+    // missing, forged, expired or unreadable token
+  }
 
-    if (payload.role === "admin") {
+  try {
+    if (payload?.role === "admin") {
       socket.data.role = "admin";
       return next();
     }
 
-    if (payload.role === "visitor") {
+    // Entered with a valid code
+    if (payload?.role === "visitor") {
       const currentVersion = (await getSetting("access_code_version")) ?? "0";
-      console.log(
-        "VISITOR CONNECT: token v =",
-        payload.v,
-        "| current =",
-        currentVersion,
-      );
       if (payload.v === currentVersion) {
         socket.data.role = "visitor";
         return next();
       }
     }
-  } catch {
-    // missing, forged, expired or unreadable token: fall through
+
+    // Gate off: let them in, but remember they came through the open door
+    if (!(await isGateEnabled())) {
+      socket.data.role = "visitor";
+      socket.data.publicEntry = true;
+      return next();
+    }
+  } catch (err) {
+    console.error("Socket auth check failed:", err);
   }
   return next(new Error("Not authorized"));
 });
@@ -118,6 +127,7 @@ const emitTick = (vehicle) => {
     speed: vehicle.trip.speed,
   };
 };
+
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
