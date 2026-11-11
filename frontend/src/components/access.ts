@@ -40,3 +40,19 @@ export function subscribeToken(callback: () => void) {
     window.removeEventListener("storage", callback);
   };
 }
+
+const VISIT_KEY = "trace_visit_counted";
+const VISIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// Public mode: count this browser once a day
+export function countPublicVisit() {
+  try {
+    const last = Number(localStorage.getItem(VISIT_KEY) ?? 0);
+    if (Date.now() - last < VISIT_WINDOW_MS) return;
+    // mark it first so two quick renders can't both count
+    localStorage.setItem(VISIT_KEY, String(Date.now()));
+  } catch {
+    return;
+  }
+  fetch(`${API_URL}/api/access/visit`, { method: "POST" }).catch(() => {});
+}

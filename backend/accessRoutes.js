@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { isGateEnabled } from "./accessGate.js";
 import { getSetting, incrementSetting } from "./settings.js";
 
 export const router = Router();
@@ -43,5 +44,16 @@ router.post("/access/verify", async (req, res) => {
   } catch (err) {
     console.error("Access check failed:", err);
     return res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+// Public: the frontend asks this before deciding whether to show the code screen
+router.get("/access/status", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    res.json({ gateEnabled: await isGateEnabled() });
+  } catch (err) {
+    console.error("Could not read gate status:", err);
+    res.json({ gateEnabled: true }); // fail safe: stay locked
   }
 });

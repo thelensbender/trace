@@ -1,9 +1,14 @@
 "use client";
 
-import { FormEvent, useState, useSyncExternalStore } from "react";
-import { API_URL, saveToken, getToken, subscribeToken } from "./access";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  API_URL,
+  saveToken,
+  getToken,
+  subscribeToken,
+  countPublicVisit,
+} from "./access";
 import GateShell, { inputClass, primaryButton } from "./gateShell";
-import WakeGate from "./wakeGate";
 
 export default function AccessGate({
   children,
@@ -17,9 +22,42 @@ export default function AccessGate({
     () => null,
   );
 
+  // null = still asking the server, true = code needed, false = app is public
+  const [gateOn, setGateOn] = useState<boolean | null>(null);
+
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Ask once, and again whenever the token changes (lock() or a new code)
+  useEffect(() => {
+    let cancelled = false;
+
+    function check() {
+      fetch(`${API_URL}/api/access/status`, { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("bad status");
+          return res.json();
+        })
+        .then((data) => {
+          if (cancelled) return;
+          const on = data.gateEnabled !== false;
+          setGateOn(on);
+          // public and no code entered: count this visit
+          if (!on && getToken() === null) countPublicVisit();
+        })
+        .catch(() => {
+          if (!cancelled) setGateOn(true); // can't tell: stay locked
+        });
+    }
+
+    check();
+    const unsubscribe = subscribeToken(check);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -52,6 +90,8 @@ export default function AccessGate({
 
   if (hasToken === null) return null;
   if (hasToken) return <>{children}</>;
+  if (gateOn === null) return null;
+  if (!gateOn) return <>{children}</>;
 
   return (
     <GateShell

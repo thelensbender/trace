@@ -69,7 +69,7 @@ router.put("/admin/access-code", requireAdmin, async (req, res) => {
     // Disconnect visitors who are connected right now
     const io = req.app.get("io");
     for (const s of io.sockets.sockets.values()) {
-      if (s.data.role === "visitor") {
+      if (s.data.role === "visitor" && !s.data.publicEntry) {
         s.emit("access-revoked");
         s.disconnect(true);
       }
@@ -192,5 +192,34 @@ router.get("/admin/indexing", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.json({ allowIndexing: false }); // fail safe: stay hidden
+  }
+});
+
+router.put("/admin/access-gate", requireAdmin, async (req, res) => {
+  const { gateEnabled } = req.body ?? {};
+  if (typeof gateEnabled !== "boolean") {
+    return res
+      .status(400)
+      .json({ error: "gateEnabled must be true or false." });
+  }
+  try {
+    await setSetting("access_gate_enabled", String(gateEnabled));
+
+    // Gate switched ON: send out everyone who came in without a code.
+    // People who entered the code stay connected.
+    if (gateEnabled) {
+      const io = req.app.get("io");
+      for (const s of io.sockets.sockets.values()) {
+        if (s.data.publicEntry) {
+          s.emit("access-revoked");
+          s.disconnect(true);
+        }
+      }
+    }
+
+    res.json({ gateEnabled });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not save the setting." });
   }
 });
