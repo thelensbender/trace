@@ -55,7 +55,7 @@ export default function AccessToggle({ token }: { token: string }) {
   };
 
   return (
-    <section className="flex items-center justify-between rounded-2xl border bg-card">
+    <section className="flex items-center justify-between rounded-2xl bg-card">
       <div>
         <h3 className="text-lg font-bold">Public Access</h3>
         <p className="mt-1 text-sm text-muted">
