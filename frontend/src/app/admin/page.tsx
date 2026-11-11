@@ -187,43 +187,45 @@ export default function AdminPage() {
         <IndexingToggle token={token} />
 
         {/* Access section */}
-        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-6">
+        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6">
           {/* Switch public access */}
           <AccessToggle token={token} />
-          <h2 className="text-lg font-bold">Change access code</h2>
-          <p className="mt-1 text-sm text-muted">
-            Everyone currently unlocked is signed out as soon as you save.
-          </p>
-          <form
-            onSubmit={handleChangeCode}
-            className="mt-5 flex flex-col gap-4"
-          >
-            <input
-              type="text"
-              value={newCode}
-              onChange={(e) => setNewCode(e.target.value)}
-              placeholder="New code (at least 10 characters)"
-              autoComplete="off"
-              className={inputClass}
-            />
-            {codeMessage && (
-              <p
-                role="alert"
-                className={`text-sm ${
-                  codeIsError ? "text-error" : "text-live"
-                }`}
-              >
-                {codeMessage}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={saving || newCode.length === 0}
-              className={`${primaryButton} self-start`}
+          <div>
+            <h2 className="text-lg font-bold">Change access code</h2>
+            <p className="mt-1 text-sm text-muted">
+              Everyone currently unlocked is signed out as soon as you save.
+            </p>
+            <form
+              onSubmit={handleChangeCode}
+              className="mt-5 flex flex-col gap-4"
             >
-              {saving ? "Saving..." : "Save new code"}
-            </button>
-          </form>
+              <input
+                type="text"
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value)}
+                placeholder="New code (at least 10 characters)"
+                autoComplete="off"
+                className={inputClass}
+              />
+              {codeMessage && (
+                <p
+                  role="alert"
+                  className={`text-sm ${
+                    codeIsError ? "text-error" : "text-live"
+                  }`}
+                >
+                  {codeMessage}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={saving || newCode.length === 0}
+                className={`${primaryButton} self-start`}
+              >
+                {saving ? "Saving..." : "Save new code"}
+              </button>
+            </form>
+          </div>
         </section>
         <VehicleManager token={token} setToken={setToken} />
       </div>

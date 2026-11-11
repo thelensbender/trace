@@ -103,7 +103,7 @@ export default function NavBar() {
         {/* Settings */}
         <Link
           href={"/settings"}
-          className="hidden sm:flex items-center justify-center h-10 w-10 shrink-0 cursor-pointer rounded-full shadow transition-all duration-150 active:scale-85"
+          className="hidden sm:flex items-center justify-center h-10 w-10 shrink-0 cursor-pointer rounded-full shadow transition-all duration-150 hover:bg-buttonThover active:scale-85"
         >
           <Settings size={20} />
         </Link>
