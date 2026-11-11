@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { isGateEnabled } from "./accessGate.js";
 import { getSetting, incrementSetting } from "./settings.js";
+import rateLimit from "express-rate-limit";
 
 export const router = Router();
 

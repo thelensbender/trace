@@ -5,7 +5,6 @@ import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
 
 import { router as feedbackRoute } from "./feedbackRoute.js";
@@ -47,14 +46,23 @@ io.use(async (socket, next) => {
 
   // Read the token if there is one
   let payload = null;
+
+  // Read the token if there is one
+  let payload = null;
   try {
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
     payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
   } catch {
     // missing, forged, expired or unreadable token
   }
+  } catch {
+    // missing, forged, expired or unreadable token
+  }
 
+  try {
+    if (payload?.role === "admin") {
   try {
     if (payload?.role === "admin") {
       socket.data.role = "admin";
@@ -63,12 +71,23 @@ io.use(async (socket, next) => {
 
     // Entered with a valid code
     if (payload?.role === "visitor") {
+    // Entered with a valid code
+    if (payload?.role === "visitor") {
       const currentVersion = (await getSetting("access_code_version")) ?? "0";
       if (payload.v === currentVersion) {
         socket.data.role = "visitor";
         return next();
       }
     }
+
+    // Gate off: let them in, but remember they came through the open door
+    if (!(await isGateEnabled())) {
+      socket.data.role = "visitor";
+      socket.data.publicEntry = true;
+      return next();
+    }
+  } catch (err) {
+    console.error("Socket auth check failed:", err);
 
     // Gate off: let them in, but remember they came through the open door
     if (!(await isGateEnabled())) {
@@ -129,25 +148,6 @@ const emitTick = (vehicle) => {
   };
 };
 
-// Many students can share one campus IP, so this limit is generous
-const visitLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 200,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-router.post("/access/visit", visitLimiter, async (req, res) => {
-  try {
-    // Only counts while the app is public. With the gate on, visits are
-    // counted when the code is entered.
-    if (await isGateEnabled()) return res.status(204).end();
-    await incrementSetting("total_visits");
-  } catch (err) {
-    // a counting problem should never bother a visitor
-    console.error("Could not count visit:", err);
-  }
-  return res.status(204).end();
-});
 
 // This fires once per client that connects.
 io.on("connection", (socket) => {
