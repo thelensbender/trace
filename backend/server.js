@@ -5,6 +5,7 @@ import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import helmet from "helmet";
+import jwt from "jsonwebtoken";
 
 import { router as feedbackRoute } from "./feedbackRoute.js";
 import { router as adminRouter } from "./adminRoutes.js";
