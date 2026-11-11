@@ -4,10 +4,10 @@ export const inputClass =
   "w-full rounded-lg border border-[color:var(--border)] bg-[var(--page-bg)] px-4 py-3 text-sm text-[color:var(--text)] placeholder:text-[color:var(--text-muted)] focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand)]";
 
 export const primaryButton =
-  "rounded-full bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
 
 export const ghostButton =
-  "rounded-full border border-[color:var(--border)] px-4 py-2 text-sm font-medium text-[color:var(--text)] transition-colors hover:bg-[var(--button-T-hover)]";
+  "rounded-full border border-[color:var(--border)] px-4 py-2 text-sm font-medium text-[color:var(--text)] transition-colors hover:bg-[var(--button-T-hover)] cursor-pointer";
 
 export default function GateShell({
   title,

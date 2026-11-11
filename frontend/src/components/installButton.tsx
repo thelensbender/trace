@@ -10,7 +10,7 @@ export default function InstallButton() {
   return (
     <button
       onClick={install}
-      className="w-full rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white"
+      className="w-full rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white cursor-pointer hover:brand-hover active:scale-95 transition-all duration-150"
     >
       Install app
     </button>
