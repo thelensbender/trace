@@ -6,6 +6,27 @@ import { getSetting, incrementSetting } from "./settings.js";
 
 export const router = Router();
 
+// Many students can share one campus IP, so this limit is generous
+const visitLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post("/access/visit", visitLimiter, async (req, res) => {
+  try {
+    // Only counts while the app is public. With the gate on, visits are
+    // counted when the code is entered.
+    if (await isGateEnabled()) return res.status(204).end();
+    await incrementSetting("total_visits");
+  } catch (err) {
+    // a counting problem should never bother a visitor
+    console.error("Could not count visit:", err);
+  }
+  return res.status(204).end();
+});
+
 router.post("/access/verify", async (req, res) => {
   const { code } = req.body ?? {};
 
