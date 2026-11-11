@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Toggle from "./toggleButton";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -9,6 +10,7 @@ export default function IndexingToggle({ token }: { token: string }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
 
   useEffect(() => {
     fetch(`${API}/api/admin/indexing`)
@@ -40,6 +42,13 @@ export default function IndexingToggle({ token }: { token: string }) {
     }
   }
 
+  const toggleDetails = {
+    type: "button" as const,
+    onClick: toggle,
+    disabled: loading || saving,
+    role: "switch",
+    "aria-checked": allow,
+  };
   return (
     <section className="flex items-center justify-between rounded-2xl border border-border bg-card p-6">
       <div>
@@ -51,22 +60,7 @@ export default function IndexingToggle({ token }: { token: string }) {
         </p>
       </div>
       {error && <p className="text-error">{error}</p>}
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={loading || saving}
-        role="switch"
-        aria-checked={allow}
-        className={`relative h-6 w-11 rounded-full transition-colors cursor-pointer ${
-          allow ? "bg-brand" : "bg-gray-300"
-        }`}
-      >
-        <span
-          className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-hardbg transition-transform ${
-            allow ? "translate-x-5" : "translate-x-0"
-          }`}
-        />
-      </button>
+      <Toggle toggleDetails={toggleDetails} enabled={allow} />
     </section>
   );
 }

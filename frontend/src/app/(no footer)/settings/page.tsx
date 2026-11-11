@@ -50,6 +50,17 @@ export default function SettingsPage() {
       setAppearance(value as "system" | "light" | "dark");
     else setVehicleChoice(value as "all" | "bus" | "keke");
   }
+  function setEnabledFunction() {
+    setEnabled((prev) => !prev);
+  }
+
+  const toggleDetails = {
+    type: "button" as const,
+    onClick: setEnabledFunction,
+    ariaPressed: enabled,
+    disabled: false,
+    role: "switch",
+  }
   return (
     <div className="md:w-4/5 lg:w-6/11 py-8 px-5 select-none overflow-y-scroll scrollbar-none">
       <div className="w-full flex flex-col gap-5">
@@ -145,7 +156,7 @@ export default function SettingsPage() {
               {/* Sound */}
               <div className="flex items-center justify-between">
                 <p className="text-xs lg:text-base font-semibold">Sound</p>
-                <Toggle enabled={enabled} setEnabled={setEnabled} />
+                <Toggle enabled={enabled} toggleDetails={toggleDetails} />
               </div>
             </div>
           </div>
