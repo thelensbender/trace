@@ -20,6 +20,7 @@ import { getRouteProgress } from "../shared/routeMath.js";
 import { vehicles, initVehicleManager } from "./vehicleManager.js";
 import { tick, startNextTrip } from "./simulation.js";
 import { tripEnd } from "./routes.js";
+import { isGateEnabled } from "./accessGate.js";
 
 for (const name of ["JWT_SECRET", "ADMIN_PASSWORD", "DATABASE_URL"]) {
   if (!process.env[name]) {
